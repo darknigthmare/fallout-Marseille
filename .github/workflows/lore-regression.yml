@@ -1,12 +1,12 @@
 name: Lore regression
 on:
   pull_request:
-    paths: ['LORE.md', 'docs/*LORE*', 'src/v046/04_lore.js', 'src/v050/10*.js', 'src/v050/16_iconic_ordnance.js', 'src/v050/18_iconic_mines.js', 'tests/expansion/lore_*.cjs', 'tests/expansion/compagnons_fixture.cjs', 'tests/expansion/*browser_smoke.py', 'tests/expansion/*cold_save_smoke.py', 'tools/build_single.py', '.github/workflows/lore-regression.yml']
+    paths: ['LORE.md', 'README.md', 'docs/**', 'src/**', 'index.html', 'JOUER_FALLOUT_MISTRAL_v0.50.html', 'sw.js', 'tests/expansion/**', 'tools/build_single.py', 'tools/verify_lore_registry.py', 'tools/audit_regional_content.py', 'tools/regional_catalog_snapshot.cjs', 'tools/validate_arsenal.py', '.github/workflows/lore-regression.yml']
   push:
     branches: [main, 'feature/**']
-    paths: ['LORE.md', 'docs/*LORE*', 'src/v046/04_lore.js', 'src/v050/10*.js', 'src/v050/16_iconic_ordnance.js', 'src/v050/18_iconic_mines.js', 'tests/expansion/lore_*.cjs', 'tests/expansion/compagnons_fixture.cjs', 'tests/expansion/*browser_smoke.py', 'tests/expansion/*cold_save_smoke.py', 'tools/build_single.py', '.github/workflows/lore-regression.yml']
+    paths: ['LORE.md', 'README.md', 'docs/**', 'src/**', 'index.html', 'JOUER_FALLOUT_MISTRAL_v0.50.html', 'sw.js', 'tests/expansion/**', 'tools/build_single.py', 'tools/verify_lore_registry.py', 'tools/audit_regional_content.py', 'tools/regional_catalog_snapshot.cjs', 'tools/validate_arsenal.py', '.github/workflows/lore-regression.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: lore-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,87 +22,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Syntaxe des modules de lore et de la trêve
-        run: for source in src/v050/10*.js src/v050/16_iconic_ordnance.js src/v050/18_iconic_mines.js; do node --check "$source"; done
-      - name: Tests de lore et des institutions
-        run: node --test tests/expansion/lore_*.cjs
-      - name: Reconstruction du jeu
-        run: python3 tools/build_single.py
-      - name: Vérification du bundle généré
+      - name: Refuser une livraison ou un inventaire perime avant reconstruction
         run: |
-          node --check src/game.js
-          python3 tools/build_single.py --check
-          for model in MistralMadame MistralCouncil MistralPoste MistralPharmacy MistralRadieuse MistralMutuelle MistralNotaires MistralVoisins MistralDevoir MistralLys MistralParts MistralSecours MistralCigales MistralRats MistralBoules; do grep -q "const $model" src/game.js; done
-          grep -q 'LES DENTS DU RÉSEAU' JOUER_FALLOUT_MISTRAL_v0.50.html
-          grep -q 'LA MÈNE DES CENT TRÊVES' JOUER_FALLOUT_MISTRAL_v0.50.html
-      - name: Régressions du territoire sur le bundle reconstruit
-        run: |
-          node tests/expansion/city_streaming.cjs
-          node tests/expansion/city_wait_cancel.test.cjs
-          node tests/expansion/city_partition_seams.test.cjs
-          node tests/expansion/city_geometry_identity.test.cjs
-      - name: Installer le navigateur de vérification isolée
+          python tools/build_single.py --check
+          python tools/audit_regional_content.py --check
+      - name: Installer le navigateur isole
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-      - name: Rats - reprise à froid avec un véritable profil Chromium
-        run: python tests/expansion/rats_cold_save_smoke.py --html index.html --output verification/cochonnet/ci/rats-cold
-      - name: COCHONNET - reprise à froid en vol et après la mesure
-        run: python tests/expansion/cochonnet_cold_save_smoke.py --html index.html --output verification/cochonnet/ci/cochonnet-cold
-      - name: Treize parcours navigateur instrumentés
+      - name: Lore, arsenal, bible, territoire, dix-huit parcours et reprises a froid
+        run: python tools/validate_arsenal.py --cold --jobs 2 --output verification/arsenal/ci
+      - name: COCHONNET - logique, navigation et reprise a froid
         run: |
-          for suite in cochonnet rats cigales secours parts lys compagnons voisins notaires mutuelle radieuse poste pharmacie; do
-            python "tests/expansion/${suite}_browser_smoke.py" --html index.html --output "verification/cochonnet/ci/${suite}"
-          done
-      - name: Rapports et captures navigateur
+          node --check src/v050/10t_cochonnet.js
+          node --check src/v050/10u_cochonnet_runtime.js
+          node --test tests/expansion/lore_cochonnet.cjs
+          python tests/expansion/cochonnet_browser_smoke.py --html index.html --output verification/cochonnet/ci/browser
+          python tests/expansion/cochonnet_cold_save_smoke.py --html index.html --output verification/cochonnet/ci/cold
+
+      - name: Rapports et captures y compris en cas d echec
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mistral-cochonnet-browser-${{ github.sha }}
+          name: mistral-arsenal-browser-${{ github.sha }}
           if-no-files-found: ignore
           retention-days: 14
-          path: verification/cochonnet/ci/
-      - name: Artefact du jeu et des sources de lore
+          path: |
+            verification/arsenal/ci/
+            verification/arsenal/QA.json
+            verification/cochonnet/ci/
+      - name: Programme canonique, sources et bible
         uses: actions/upload-artifact@v4
         with:
-          name: fallout-mistral-cochonnet-${{ github.sha }}
+          name: fallout-mistral-arsenal-${{ github.sha }}
           if-no-files-found: error
           retention-days: 14
           path: |
-            JOUER_FALLOUT_MISTRAL_v0.50.html
-            src/game.js
             index.html
+            JOUER_FALLOUT_MISTRAL_v0.50.html
             sw.js
+            src/
+            tools/
+            tests/expansion/
+            docs/
             LORE.md
-            src/v050/10*.js
-            src/v050/16_iconic_ordnance.js
-            src/v050/18_iconic_mines.js
-            src/v042/00_catalog.js
-            src/v046/04_lore.js
-            src/v049/*.js
-            tests/expansion/lore_*.cjs
-            tests/expansion/compagnons_fixture.cjs
-            tests/expansion/*browser_smoke.py
-            tests/expansion/*cold_save_smoke.py
-            docs/LORE*.md
-            docs/ETAT_LORE_MANQUANTS.md
-            docs/BIBLE_LORE_FALLOUT_MISTRAL.md
-            verification/cochonnet/ci/cochonnet/
-            verification/cochonnet/ci/cochonnet-cold/
-      - name: Synchroniser les sorties générées de la branche
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/')
-        run: |
-          remote_head=$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)
-          if [ "$remote_head" != "$GITHUB_SHA" ]; then
-            echo 'La branche a avancé : aucune écriture sur une révision périmée.'
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/game.js JOUER_FALLOUT_MISTRAL_v0.50.html index.html sw.js
-          if git diff --cached --quiet; then
-            echo 'Les sorties générées sont déjà synchronisées.'
-          else
-            git commit -m 'build(lore): refresh generated game'
-            git push origin HEAD:${GITHUB_REF_NAME}
-          fi
+            README.md
+            AGENTS.md
+            verification/arsenal/QA.json
+            verification/arsenal/LIVRAISON.md

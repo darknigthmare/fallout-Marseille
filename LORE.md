@@ -97,3 +97,43 @@ Les individus réemploient le modèle régional existant, ses ailes, pattes et p
 Patrouilles, morsures annoncées, tirs et blessures sont persistants. L’isolation, le volet et l’appât réservé permettent le départ progressif des survivants. Les morts ne sont pas effacés. Deux gaines doivent ensuite être posées aux armoires et le tableau réarmé : six lampes se stabilisent réellement. Les trois constats sont calculés à partir des pertes ; 60 capsules récompensent la réception une seule fois.
 
 `v072Rats` reste distinct des autres registres. La scène ne remet pas de train en circulation et ne simule ni un réseau d’égouts complet ni la vie entière des animaux réfugiés. Le chapitre détaille les limites, les contrôles de sauvegarde et les scénarios validés.
+
+
+## Les objets trouvés — consigne des gabians
+
+[Chapitre de la consigne](docs/LORE_GABIANS_OBJETS_TROUVES.md) : Nora, deux gabians du modèle existant, trois objets personnels, paniers mobiles, restitution finie et conséquences persistantes. Lot historiquement livré après `8924be65`, puis publié dans la PR 18 avec les pigeons et les propriétaires. Consulter les rapports de livraison pour le statut de fusion. Pas de vol dans l’inventaire ordinaire ni de nouvelle espèce de pigeon annoncée.
+
+## Courrier de voisinage — La bonne adresse
+
+[**La bonne adresse**](docs/LORE_PIGEONS_POSTE_RESTANTE.md) prolonge la livraison locale des gabians par une mission indépendante de Poste Restante, accessible depuis Saint-Charles. Mirette, Aïcha et Marin habitent une cour fictionnelle à deux niveaux. Deux pigeons bagués retournent à leurs colombiers respectifs avec un pli, ou le joueur porte les plis par la passerelle. Le mauvais oiseau n’apprend pas une nouvelle adresse par simple étiquette.
+
+Le registre `v074Pigeons` sépare le départ, l’arrivée physique et la signature. Les vols et leurs positions, les trappes, les enveloppes et les reçus se sauvegardent. La clôture conserve les réponses sous pli ou affiche un bilan sans noms ; 50 capsules sont versées une fois. Les messages racontent des besoins locaux sans prétendre construire un hôpital ou réparer une pompe régionale. Ces oiseaux sont des acteurs neutres, pas la réalisation des pigeons hostiles ou du Général Biset.
+
+## Les affaires retrouvent leurs propriétaires
+
+[De main en main](docs/LORE_GABIANS_RESTITUTIONS.md) approfondit la consigne : Éloi, Mina et Rachid sont présents au comptoir, avec remise directe ou depuis le dépôt de Nora, reçus persistants et épilogue facultatif. La récupération conserve sa prime unique de 45 capsules ; une ancienne partie terminée ne recommence pas la mission.
+
+
+## Les gestes retrouvés
+
+[Gestes et objets conservés](docs/LORE_CONSIGNE_GESTES.md) : après une remise sauvegardée, Éloi garde sa clef, Mina remet sa bague et Rachid accroche son sifflet. Les trois accessoires sont reconstruits au chargement ; les gestes restent transitoires et respectent la réduction des mouvements. L'épilogue complet pointe ensuite vers la sortie du Vieux-Port, sans seconde prime.
+
+
+## Une place dans la cour
+
+[Promenades et souvenirs des propriétaires](docs/LORE_CONSIGNE_VIE.md) : après une remise personnelle, le joueur peut proposer à Éloi de rejoindre sa table de cartes, à Mina de souffler près du banc et à Rachid de rejoindre l'ardoise des passages. Les trajets physiques restent dans la cour, s'arrêtent devant les obstacles et conservent leur progression. On peut demander d'attendre puis de reprendre. Trois conversations à l'arrivée développent leurs histoires, sans nouveau bateau, seconde prime ou emploi du temps régional.
+
+Sources issues de la livraison locale depuis `a589d8de`, désormais préparées pour une compilation complète sur la base fusionnée `cfa5edd4`. Les résultats locaux restent dans `verification/consigne-vie/QA.json` ; la nouvelle validation et ses limites sont séparées dans `verification/bible-sync/QA.json`. Ne pas transférer les résultats d’une édition à l’autre.
+
+
+## Registre actuel — la bible et le jeu se vérifient ensemble
+
+La [section 68 de la bible](docs/BIBLE_LORE_FALLOUT_MISTRAL.md#68-registre-des-incarnations-et-règle-de-publication) rassemble les vingt ensembles narratifs ci-dessus et leurs vingt et une annexes. [REGISTRE_LORE.json](docs/REGISTRE_LORE.json) associe les vingt-sept modules `src/v050/10*.js`, leurs modèles et leurs tests ; `tools/verify_lore_registry.py --bundle src/game.js` contrôle la couverture documentaire après compilation.
+
+Le [rapport de consolidation](docs/AUDIT_BIBLE_2026_11_11.md) distingue les fondations préservées, la PR 18 fusionnée, la cour issue du lot local et les branches parallèles. Le contrôle des liens et symboles ne constitue pas une vérification automatique du canon officiel ou de chaque concept encore documentaire.
+
+## Carnet des ateliers — portée documentaire 1.3
+
+[Armes régionales : histoire et présentation](docs/LORE_ARSENAL_REGIONAL.md) · [Inventaire détaillé des armes et désignations du bestiaire](docs/INVENTAIRE_ARSENAL_BESTIAIRE.md) · [Données et empreintes](docs/INVENTAIRE_ARSENAL_BESTIAIRE.json).
+
+Les 55 IDs existaient déjà. Trois profils supplémentaires et le carnet consultable ne terminent pas toutes les armes, leurs voies d’acquisition ou les créatures seulement conçues. Le registre narratif précédent reste inchangé.
