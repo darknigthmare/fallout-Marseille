@@ -10,7 +10,7 @@
     {
       "pr": 17,
       "name": "COCHONNET physique",
-      "status": "branche parallèle non intégrée par cette livraison"
+      "status": "proposition COCHONNET en validation sur la PR #17 ; intégration à main non encore attestée"
     }
   ],
   "entries": [
@@ -321,6 +321,22 @@
       "logic_test": "tests/expansion/lore_consigne_vie.cjs",
       "delivered": "Trois promenades choisies, attente/reprise et souvenirs à destination.",
       "open_limit": "Mina reste debout ; pas de ferry, départ hors champ ou emploi du temps régional."
+    },
+    {
+      "id": "cochonnet",
+      "title": "COCHONNET — La mène des Cent Trêves",
+      "status": "implemented-local-scope",
+      "model": "MistralBoules",
+      "sources": [
+        "src/v050/10t_cochonnet.js",
+        "src/v050/10u_cochonnet_runtime.js"
+      ],
+      "chapters": [
+        "docs/LORE_COCHONNET_TERRAIN.md"
+      ],
+      "logic_test": "tests/expansion/lore_cochonnet.cjs",
+      "delivered": "Cour fictive, arbitrage Nelly, simulation de trois boules par camp, sauvegardes des lancers et trêve sans mise.",
+      "open_limit": "Pas de terrain IGN réel, de championnat, de manette physique certifiée ni de campagne complète."
     }
   ]
 }
