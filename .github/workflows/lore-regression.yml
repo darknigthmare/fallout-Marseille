@@ -32,6 +32,14 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Lore, arsenal, bible, territoire, dix-huit parcours et reprises a froid
         run: python tools/validate_arsenal.py --cold --jobs 2 --output verification/arsenal/ci
+      - name: COCHONNET - logique, navigation et reprise a froid
+        run: |
+          node --check src/v050/10t_cochonnet.js
+          node --check src/v050/10u_cochonnet_runtime.js
+          node --test tests/expansion/lore_cochonnet.cjs
+          python tests/expansion/cochonnet_browser_smoke.py --html index.html --output verification/cochonnet/ci/browser
+          python tests/expansion/cochonnet_cold_save_smoke.py --html index.html --output verification/cochonnet/ci/cold
+
       - name: Rapports et captures y compris en cas d echec
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,6 +50,7 @@ jobs:
           path: |
             verification/arsenal/ci/
             verification/arsenal/QA.json
+            verification/cochonnet/ci/
       - name: Programme canonique, sources et bible
         uses: actions/upload-artifact@v4
         with:

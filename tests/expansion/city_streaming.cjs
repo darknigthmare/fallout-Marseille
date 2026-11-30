@@ -124,7 +124,8 @@ test('Cancelled optional commune terrain loads cannot return a resource to a can
  const f=files(),optional=optionalCityTerrain(f.data),c=sandbox(f.data);await run(c,'v051CityReady()');let release;const fetch=c.fetch;
  c.fetch=url=>url===optional?new Promise(resolve=>{release=()=>fetch(url).then(resolve);}):fetch(url);c.controller=new AbortController();
  const pending=run(c,"v046Resource('dem:geo_marseille_commune',controller.signal)");
- for(let turn=0;!release&&turn<100;turn++)await new Promise(resolve=>setImmediate(resolve));assert.equal(typeof release,'function');c.controller.abort();release();await assert.rejects(pending,/annulé/);assert.equal(run(c,'V046.terrain.grids.size'),0);
+ // Give the real async digest/fetch pipeline time to reach the blocked partition on loaded CI workers.
+  for(let turn=0;!release&&turn<400;turn++)await new Promise(resolve=>setTimeout(resolve,5));assert.equal(typeof release,'function');c.controller.abort();release();await assert.rejects(pending,/annulé/);assert.equal(run(c,'V046.terrain.grids.size'),0);
 });
 
 test('same full road survives both adjoining source coverages', async()=>{

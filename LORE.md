@@ -20,6 +20,7 @@ Cet index est volontairement distinct des chapitres complets. Leur contenu reste
 
 | Chapitre | Contenu et portée |
 |---|---|
+| [COCHONNET — La mène des Cent Trêves](docs/LORE_COCHONNET_TERRAIN.md) | Cour fictionnelle depuis le Vieux-Port, Nelly, lanceur mécanique, trois boules chacun, collisions et mesure physique, trêve effective et sauvegarde en vol. Exposition sans mise, pas un championnat officiel. |
 | [A‑03 et M.A.D.A.M.E.](docs/LORE_A03_MADAME.md) | Avis 04‑771‑C, présence, traces d’A‑03, Odette, choix d’AUB‑04 et registre des sept réseaux. |
 | [Conseil régional](docs/LORE_CONSEIL_REGIONAL.md) | Treize délégations, quatre motions, huit projets de charte, majorité de sept voix et neuf diapositives sauvegardées. Les projections ne sont pas une reconstruction automatique de toutes les villes. |
 | [Continuité du lore](docs/LORE_CONTINUITE.md) | Dossiers, preuves sur place, coûts, choix exclusifs et contre-dons des factions déjà raccordées. |
@@ -127,7 +128,7 @@ Sources issues de la livraison locale depuis `a589d8de`, désormais préparées 
 
 ## Registre actuel — la bible et le jeu se vérifient ensemble
 
-La [section 68 de la bible](docs/BIBLE_LORE_FALLOUT_MISTRAL.md#68-registre-des-incarnations-et-règle-de-publication) rassemble les vingt ensembles narratifs ci-dessus et leurs vingt et une annexes. [REGISTRE_LORE.json](docs/REGISTRE_LORE.json) associe les vingt-sept modules `src/v050/10*.js`, leurs modèles et leurs tests ; `tools/verify_lore_registry.py --bundle src/game.js` contrôle la couverture documentaire après compilation.
+La [section 68 de la bible](docs/BIBLE_LORE_FALLOUT_MISTRAL.md#68-registre-des-incarnations-et-règle-de-publication) rassemble les vingt et un ensembles narratifs documentés et leurs vingt-deux annexes. [REGISTRE_LORE.json](docs/REGISTRE_LORE.json) associe les vingt-neuf modules `src/v050/10*.js`, leurs modèles et leurs tests ; `tools/verify_lore_registry.py --bundle src/game.js` contrôle la couverture documentaire après compilation.
 
 Le [rapport de consolidation](docs/AUDIT_BIBLE_2026_11_11.md) distingue les fondations préservées, la PR 18 fusionnée, la cour issue du lot local et les branches parallèles. Le contrôle des liens et symboles ne constitue pas une vérification automatique du canon officiel ou de chaque concept encore documentaire.
 

@@ -87,6 +87,13 @@ Base : `38a0bd2aff02303dc6c80357915eaf45225eeef2` (Le faux midi fusionné après
 **Ce qui reste ouvert chez les Aiguilleurs :** fonctionnement des trains, trafic, dépôts supplémentaires et campagne de souveraineté ferroviaire. Les circuits de cette annexe ne remettent aucun train en service. Les campagnes politiques, opérations maritimes, recrutements et vérification réelle des accès IGN demeurent des chantiers distincts.
 
 
+## Mise à jour COCHONNET — 10 novembre 2026
+
+La recommandation antérieure d’auditer COCHONNET a été appliquée sur `8924be65`. Le panneau France utilisait `v046PlayBoule`, une résolution probabiliste. Le nouveau chapitre [La mène des Cent Trêves](LORE_COCHONNET_TERRAIN.md) ajoute une cour jouable reliée au Vieux-Port : trajectoires, chocs, mesure, lanceur adverse, trois boules chacun, trêve et registre `v073Boules`. Les anciens résultats et dossiers sont conservés ; les nouveaux boutons ne permettent plus un résultat à distance.
+
+Le jeu physique local est donc présent, mais le championnat jusqu’à 13, les équipes, adversaires humains animés, variantes de terrains, équipements de boules et conséquences diplomatiques prolongées restent ouverts. Ce lot ne clôt ni toute la faction COCHONNET, ni la pétanque de toute la région. Les résultats de validation se trouvent dans les rapports de la livraison, sans déduire une réussite de la seule présence des scripts.
+
+
 ## Actualisation — Les objets trouvés (livraison locale)
 
 Base confirmée : `8924be65a69f7335364b09934bc908bf17d0973e`. Le nouveau [chapitre des gabians](LORE_GABIANS_OBJETS_TROUVES.md) incarne la récupération de trois objets personnels dans une consigne fictionnelle raccordée au relais existant du Vieux-Port. Nora est le seul nouveau PNJ ; les deux gabians réutilisent le modèle régional et les trois propriétaires sont des personnes évoquées, pas trois acteurs déjà placés.
