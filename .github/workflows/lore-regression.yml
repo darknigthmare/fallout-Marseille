@@ -45,6 +45,7 @@ jobs:
           node tests/expansion/renderer_batches.cjs
           node tests/expansion/osm_world.cjs
           node tests/expansion/terrain_seam.cjs
+          node --test tests/expansion/sculpt.cjs
           python tests/expansion/next_gen_browser.py
 
       - name: Rapports et captures y compris en cas d echec

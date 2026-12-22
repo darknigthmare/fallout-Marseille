@@ -117,6 +117,8 @@ def main():
             healthy('eau et sol OSM : aucun repli', frame())
             water = debug('v060WaterInfo')
             check('Vieux-Port : masque d’eau, berges et sol peints', water['mask'] and water['shores'] > 0 and water['paints'] > 0, water)
+            sea = debug('v061Sea')
+            check('mer : FFT GPU conforme à la somme directe', sea and sea['peak'] > .02 and sea['worst'] < .01, sea)
             check('OSM : objets et provenance présents', len(port['ids']) > 100 and 'OpenStreetMap' in port['source']['attribution'] and not port['errors'], port['errors'])
             check('OSM : identités uniques', len(set(port['ids'])) == len(port['ids']))
             east = visit(43.2811, 5.3939)
@@ -153,6 +155,11 @@ def main():
                 debug('v046SetTime', hour, 100)
                 debug('v059Weather', weather)
                 healthy(f'Aubagne {quality} {weather} {hour} h', frame(2))
+            def built():
+                return page.evaluate('''async()=>{for(let i=0;i<120;i++){__MISTRAL_DEBUG.v046Render();const m=__MISTRAL_DEBUG.v061Info();
+                  if(i>2&&m&&m.built&&!m.queued)return m;await new Promise(r=>setTimeout(r,100));}return __MISTRAL_DEBUG.v061Info();}''')
+            models = built()
+            check('modèles sculptés : fabriqués et dessinés', models and models['built'] and models['drawn'] and not models['queued'] and not models.get('error'), models)
             page.set_viewport_size({'width': 480, 'height': 300})
             page.wait_for_timeout(300)
             healthy('redimensionnement', frame(2))

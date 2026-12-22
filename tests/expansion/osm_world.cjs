@@ -20,5 +20,13 @@ test('objets : géométrie finie, faces vers l’extérieur, deux niveaux de dé
  const q=kit.at(O.Kit.frame(0,0,0,90),0,0,1);assert.ok(Math.abs(q[0]-1)<1e-9&&Math.abs(q[2])<1e-9,'azimut 90° = est');});
 test('quartier : le plus petit polygone gagne, puis le lieu proche',()=>{const sq=(r,name)=>({name,rings:[[[[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]]]],box:[-r,r,-r,r]}),P=[sq(100,'grand'),sq(10,'petit'),{name:'point',point:[400,0]}];assert.equal(O.quarter(P,0,0,inside).name,'petit');assert.equal(O.quarter(P,50,0,inside).name,'grand');assert.equal(O.quarter(P,300,0,inside).name,'point');assert.equal(O.quarter(P,3000,0,inside),null);});
 test('eau : niveau dérivé, berge jusqu’au sol, coupe de tuile ignorée',()=>{assert.equal(W.level([null,NaN]),null);assert.equal(W.level([9,5,6,7,8,20]),5);const ring=[[0,0],[12,0],[12,12],[0,12],[0,0]],all=W.bank([ring],0,()=>1.5);assert.equal(all.faces.length,16);assert.ok(all.vertices.every(v=>v[1]===-1.2||v[1]===1.5));assert.ok(W.bank([ring],0,()=>1.5,m=>m[1]===0).faces.length===12);assert.equal(W.bank([ring],0,()=>null).faces.length,0);assert.equal(W.bank([ring],2,()=>1).faces.length,0);});
-test('vagues : bornées, plus fortes par mistral, réduites à la demande',()=>{const top=l=>l.reduce((n,w)=>n+w.amp,0),a=W.waves([4,3]),b=W.waves([7,20]);assert.ok(top(a)<.5&&top(b)>top(a)*1.5&&top(b)<1.6);assert.ok(Math.abs(top(W.waves([7,20],.35))/top(b)-.35)<1e-9);assert.equal(W.height(b,3,4,5),W.height(b,3,4,5));});
+test('mer : variance du spectre conforme au JONSWAP, croissante avec le vent, réductible',()=>{
+ // Énergie attendue : intégrale numérique de la même densité. Hs = 4·√variance.
+ const variance=d=>{let s=0;for(let i=0;i<d.length;i+=4)s+=2*(d[i]**2+d[i+1]**2);return s;},Hs=w=>4*Math.sqrt(variance(W.spectrum(w)));
+ const wind=[8,6];let want=0;for(let c=0;c<3;c++){const dk=2*Math.PI/W.LENGTHS[c];for(let y=-63;y<64;y++)for(let x=-63;x<64;x++){const k=Math.hypot(x,y)*dk;if(k>=W.BANDS[c]&&k<W.BANDS[c+1])want+=W.energy(x*dk,y*dk,wind)*dk*dk;}}
+ const got=variance(W.spectrum(wind));assert.ok(Math.abs(got/want-1)<.3,got+' / '+want);
+ assert.ok(Hs([3,0])<.5&&Hs([12,0])>Hs([5,0])*1.6&&Hs([20,0])<4,[Hs([3,0]),Hs([5,0]),Hs([12,0]),Hs([20,0])].join());
+ assert.ok(Math.abs(variance(W.spectrum(wind,.35))/got-.1225)<1e-3);
+});
+test('mer : tirage fixe et champ réel (symétrie hermitienne)',()=>{const a=W.spectrum([5,2]),N=W.N;assert.deepEqual(a,W.spectrum([5,2]));for(const[x,y,c]of[[3,7,0],[20,1,1],[40,100,2]]){const o=(y*N*3+c*N+x)*4,m=((N-y)*N*3+c*N+N-x)*4;assert.equal(a[o+2],a[m]);assert.equal(a[o+3],-a[m+1]);}});
 console.log(n+' contrôles');

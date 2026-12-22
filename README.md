@@ -2,7 +2,7 @@
 
 ## Rendu WebGL2 — 22 décembre 2026
 
-Ciel physique, nuages volumétriques, météo continue, ombres en cascade, éclairage indirect en espace écran et streaming par cellules : [fonctionnement, repli, mesures et limites](docs/RENDU_NEXT_GEN.md). L'ancien rendu reste actif sans WebGL2 ou en qualité basse. Aucune mesure sur GPU réel n'a encore été faite.
+Ciel physique, nuages volumétriques, météo continue, ombres en cascade, éclairage indirect en espace écran, mer simulée par FFT, monde OpenStreetMap, personnages et créatures sculptés, streaming par cellules : [fonctionnement, repli, mesures et limites](docs/RENDU_NEXT_GEN.md). L'ancien rendu reste actif sans WebGL2 ou en qualité basse. Aucune mesure sur GPU réel n'a encore été faite.
 
 ## Carnet des ateliers — 11 novembre 2026
 
