@@ -1,5 +1,9 @@
 # FALLOUT Marseille — MISTRAL
 
+## Rendu WebGL2 — 22 décembre 2026
+
+Ciel physique, nuages volumétriques, météo continue, ombres en cascade, éclairage indirect en espace écran et streaming par cellules : [fonctionnement, repli, mesures et limites](docs/RENDU_NEXT_GEN.md). L'ancien rendu reste actif sans WebGL2 ou en qualité basse. Aucune mesure sur GPU réel n'a encore été faite.
+
 ## Carnet des ateliers — 11 novembre 2026
 
 La [bible 1.3](docs/BIBLE_LORE_FALLOUT_MISTRAL.md) relie désormais les [55 armes régionales existantes](docs/LORE_ARSENAL_REGIONAL.md) et l’[inventaire des concepts d’armes et du bestiaire](docs/INVENTAIRE_ARSENAL_BESTIAIRE.md). Le Pip-Boy propose **DATA → ATELIERS · ARMES**, une lecture filtrable sans distribution d’équipement. Les trois présentations supplémentaires et les corrections de famille conservent les statistiques. [Résultats et limites de cette livraison](verification/arsenal/QA.json).

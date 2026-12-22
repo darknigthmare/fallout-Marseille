@@ -39,6 +39,11 @@ jobs:
           node --test tests/expansion/lore_cochonnet.cjs
           python tests/expansion/cochonnet_browser_smoke.py --html index.html --output verification/cochonnet/ci/browser
           python tests/expansion/cochonnet_cold_save_smoke.py --html index.html --output verification/cochonnet/ci/cold
+      - name: Rendu WebGL2 - modele, lots et navigateur
+        run: |
+          node tests/expansion/atmosphere.cjs
+          node tests/expansion/renderer_batches.cjs
+          python tests/expansion/next_gen_browser.py
 
       - name: Rapports et captures y compris en cas d echec
         if: always()

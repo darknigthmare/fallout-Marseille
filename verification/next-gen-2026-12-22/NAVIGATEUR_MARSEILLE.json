@@ -1,0 +1,94 @@
+{
+ "scope": "Smoke navigateur du rendu WebGL2 sur la page de production.\n\nSans argument : Aubagne, Abri 113, repli, qualités, sauvegarde (aucune carte requise).\n--url http://127.0.0.1:8765/index.html (serve_game.py + pack IGN) : ajoute un\naller-retour dans Marseille. Positions scriptées, rendu logiciel : ni partie\nhumaine, ni mesure de performance GPU.\n",
+ "passed": 4,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "Marseille : pipeline actif sans erreur",
+   "ok": true,
+   "detail": {
+    "glError": 0,
+    "min": 13,
+    "max": 210.33333333333334,
+    "active": true,
+    "error": null,
+    "software": true,
+    "tier": 0,
+    "scale": 1,
+    "weather": {
+     "cover": 0.36,
+     "density": 0.75,
+     "wind": [
+      4,
+      3
+     ],
+     "haze": 1,
+     "precip": 0,
+     "rad": 0,
+     "cirrus": 0.35,
+     "wet": 0,
+     "offset": [
+      0,
+      0
+     ],
+     "type": "clear"
+    },
+    "exposure": 0.23664365273035914,
+    "sun": [
+     0.6984011233337103,
+     0.6155629386344343,
+     0.3651275660723952
+    ],
+    "r": {
+     "backend": "WebGL2 HDR",
+     "customMeshes": 8796,
+     "triangles": 139246,
+     "bufferGroups": 268,
+     "drawCalls": 103,
+     "shadowCalls": 321,
+     "instances": 36,
+     "culled": 167,
+     "batchedMeshes": 8776,
+     "batchGroups": 218,
+     "batchBuilds": 218,
+     "resolution": [
+      640,
+      360
+     ],
+     "tier": 0,
+     "cpu": {
+      "gather": 2258.6,
+      "total": 2361.4
+     }
+    }
+   }
+  },
+  {
+   "name": "second aller-retour : moins de 15 % des lots refaits",
+   "ok": true,
+   "detail": [
+    218,
+    265,
+    300,
+    328,
+    328,
+    340,
+    351,
+    351,
+    363,
+    374,
+    385
+   ]
+  },
+  {
+   "name": "retour au départ : même image",
+   "ok": true,
+   "detail": 0.147569444444444
+  },
+  {
+   "name": "aucune erreur de page",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

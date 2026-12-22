@@ -703,6 +703,8 @@ const WEATHER_INFO = {
   clear:{name:'Ciel clair',wind:1,storm:0,fog:0,rad:0},
   mistral:{name:'Mistral violent',wind:2.2,storm:.08,fog:-.08,rad:0},
   haze:{name:'Brume sèche',wind:.45,storm:.12,fog:.14,rad:0},
+  cloudy:{name:'Ciel couvert',wind:1.1,storm:.2,fog:-.03,rad:0},
+  rain:{name:'Pluie du large',wind:1.35,storm:.4,fog:.02,rad:0},
   radstorm:{name:'Orage radioactif',wind:1.65,storm:.72,fog:.08,rad:.18}
 };
 function xpNeeded(level=state.player.level||1){return 90+level*45}
@@ -837,7 +839,7 @@ function applyStatus(id,duration){state.status[id]=Math.max(state.status[id]||0,
 
 function updateWeather(dt){
   if(!state.weather)state.weather={type:'clear',timer:210};state.weather.timer-=dt;
-  if(state.weather.timer<=0){const pool=world?.env?.indoor?['clear']:['clear','clear','mistral','haze',...(state.quest.main>=15?['radstorm']:[])];state.weather.type=pick(pool);state.weather.timer=170+Math.random()*180;toast(`Météo : ${WEATHER_INFO[state.weather.type].name}.`,state.weather.type==='radstorm'?'bad':'')}
+  if(state.weather.timer<=0){const pool=world?.env?.indoor?['clear']:['clear',pick(['clear','cloudy','rain']),'mistral','haze',...(state.quest.main>=15?['radstorm']:[])];state.weather.type=pick(pool);state.weather.timer=170+Math.random()*180;toast(`Météo : ${WEATHER_INFO[state.weather.type].name}.`,state.weather.type==='radstorm'?'bad':'')}
   if(world&&!world.env.indoor&&state.weather.type==='radstorm'){const resist=Math.min(.7,(state.perks.mariner||0)*.2);state.player.rad=clamp(state.player.rad+dt*WEATHER_INFO.radstorm.rad*(1-resist),0,100)}
 }
 function isZoneUnlocked(id){
@@ -979,13 +981,14 @@ function wedgeData(){return flatMesh([
 class GLStaticGeometryBatches {
   constructor(geometry, upload, dispose){
     this.geometry=geometry;this.upload=upload;this.dispose=dispose;
-    this.entries=new Map();this.sourceData=new WeakMap();this.builds=0;
+    this.entries=new Map();this.sourceData=new WeakMap();this.groups=new WeakMap();this.builds=0;
     this.stats={groups:0,sources:0,uploads:0,builds:0,hits:0};
   }
   stamp(d){
     return[d.revision||0,d.baseY,d.height,d.pos?.[1],d.rings,d.vertices,d.faces,
       d.color?.[0],d.color?.[1],d.color?.[2]];
   }
+  current(d,s){const c=d.color;return s[0]===(d.revision||0)&&s[1]===d.baseY&&s[2]===d.height&&s[3]===d.pos?.[1]&&s[4]===d.rings&&s[5]===d.vertices&&s[6]===d.faces&&s[7]===c?.[0]&&s[8]===c?.[1]&&s[9]===c?.[2];}
   same(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i]);}
   data(d,stamp){
     let e=this.sourceData.get(d);
@@ -1021,32 +1024,39 @@ class GLStaticGeometryBatches {
     const runs=[],batchRuns=new Set(),ordinals=new Map();let run=null;
     for(const d of draws){
       if(!candidate(d)){runs.push(d);run=null;continue;}
-      const group=JSON.stringify([d.v046Tile||'terrain',d.emissive||0]);
+      // Ten thousand draws reach this loop every frame: only rebuild a key on change.
+      let id=this.groups.get(d);
+      if(!id||id.tile!==d.v046Tile||id.emissive!==d.emissive||id.cell!==d.v059Cell)this.groups.set(d,id={tile:d.v046Tile,emissive:d.emissive,cell:d.v059Cell,group:JSON.stringify([d.v046Tile||'terrain',d.emissive||0,d.v059Cell?.key])});
+      const group=id.group;
       if(!run||run.group!==group){
         const ordinal=ordinals.get(group)||0;ordinals.set(group,ordinal+1);
         run={group,key:group+':'+ordinal,sources:[]};runs.push(run);batchRuns.add(run);
       }
       run.sources.push(d);
     }
+    this.frame=(this.frame||0)+1;
     const active=new Set(),prepared=[];let hits=0,sources=0,uploads=0;
     for(const item of runs){
       if(!batchRuns.has(item)){prepared.push(item);continue;}
       if(item.sources.length<2){prepared.push(item.sources[0]);continue;}
-      const key=item.key,stamps=item.sources.map(d=>this.stamp(d));let entry=this.entries.get(key);
-      if(entry&&entry.sources.length===item.sources.length&&entry.sources.every((d,i)=>d===item.sources[i]&&this.same(entry.stamps[i],stamps[i]))){hits++;}
+      const key=item.key;let entry=this.entries.get(key);
+      if(entry&&entry.sources.length===item.sources.length&&item.sources.every((d,i)=>d===entry.sources[i]&&this.current(d,entry.stamps[i]))){hits++;}
       else{
-        const meshes=[];
+        const meshes=[],stamps=item.sources.map(d=>this.stamp(d));
         try{for(const data of this.pack(item.sources,stamps))meshes.push(this.upload(data));}
         catch(error){for(const mesh of meshes)this.dispose(mesh);throw error;}
         if(entry)for(const mesh of entry.meshes)this.dispose(mesh);
         entry={sources:item.sources.slice(),stamps,meshes};this.entries.set(key,entry);this.builds++;
       }
-      active.add(key);sources+=item.sources.length;uploads+=entry.meshes.length;
+      entry.used=this.frame;active.add(key);sources+=item.sources.length;uploads+=entry.meshes.length;
       // Absolute geographic vertices already include their model transform.
       // Keep a representative position for the unchanged lighting uniforms.
       prepared.push({...item.sources[0],mesh:'staticGeoBatch',color:[0,0,0],_v018Batch:entry});
     }
-    for(const[key,entry]of this.entries)if(!active.has(key)){
+    // A world cell behind the player often comes back: keep the last 192 on the GPU until the city itself is left.
+    const idle=[...this.entries].filter(([key])=>!active.has(key)),cells=idle.filter(([,e])=>e.sources[0].v059Cell).sort((x,y)=>y[1].used-x[1].used);
+    const keep=new Set(cells.slice(0,active.size?192:0).map(([key])=>key));
+    for(const[key,entry]of idle)if(!keep.has(key)){
       for(const mesh of entry.meshes)this.dispose(mesh);this.entries.delete(key);
     }
     this.stats={groups:active.size,sources,uploads,builds:this.builds,hits};return prepared;
@@ -1057,7 +1067,7 @@ class GLStaticGeometryBatches {
 
 class GLRenderer {
   constructor(canvas){
-    this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
+    this.canvas=canvas;const options={alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true};this.gl=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
     if(!this.gl) throw new Error('WebGL indisponible');
     const gl=this.gl;
     const vs=`attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aColor;uniform mat4 uViewProj;uniform mat4 uModel;varying vec3 vN;varying vec3 vW;varying vec3 vColor;void main(){vec4 w=uModel*vec4(aPosition,1.0);vW=w.xyz;vColor=aColor;vN=normalize(mat3(uModel)*aNormal);gl_Position=uViewProj*w;}`;
