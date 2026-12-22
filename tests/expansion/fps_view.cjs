@@ -14,3 +14,11 @@ test('le mouvement réduit supprime le roulis et limite le recul',()=>{const D=R
 test('une rafale montre une balle après l’autre',()=>{const D=R.prepare(G.make('frelonPanier',POOL.frelonPanier)),s=R.fresh();for(let i=0;i<30;i++)R.step(s,D,O);R.shoot(s,D,.24,3,false);let n=0,frames=0;for(let i=0;i<12;i++){const f=R.step(s,D,{...O,dt:.02}).fired.length;n+=f;if(f)frames++;}assert.equal(n,3);assert.equal(frames,3);});
 test('les armes des ateliers ont un vendeur, un prix, une munition et une description uniques',()=>{const L=Object.entries(A.WEAPONS);assert.equal(L.length,8);assert.equal(new Set(L.map(([,w])=>w.desc)).size,8);for(const[id,w]of L){assert(A.stock(w.merchant)[id]===1,id);assert(w.value>0&&w.damage>0&&w.range>0,id);assert(w.melee||w.ammoId,id);assert(!Object.hasOwn(B.WEAPONS,id));assert.equal(typeof G.BUILD[w.view],'function',id);}});
 test('le registre des stocks tolère une ancienne sauvegarde ou un contenu invalide',()=>{for(const raw of[undefined,null,7,{},{stocked:{aubagne:'oui',inconnu:true}}])assert.deepEqual(A.migrate(raw).stocked,{});assert.deepEqual(A.migrate({stocked:{aubagne:true}}).stocked,{aubagne:true});});
+
+test('une image lente montre la flamme de bouche avant de l’éteindre',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../src/v050/25c_view_fx.js'),'utf8');
+ const at=src.indexOf('class V064Fx'),Fx=require('node:vm').runInNewContext('const world=null;('+src.slice(at,src.indexOf('\n}',at)+2)+')',{});
+ const fx=Object.assign(Object.create(Fx.prototype),{owner:null,lamps:[],list:[{kind:1,age:0,life:.045,pos:[0,0,0],vel:[0,0,0],g:0,drag:0,rot:0,spin:0}]});
+ fx.update(.1);assert.equal(fx.list.length,1,'affichée une fois');
+ fx.update(.1);assert.equal(fx.list.length,0,'puis éteinte');
+});

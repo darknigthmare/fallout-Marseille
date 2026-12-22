@@ -69,7 +69,7 @@ def main():
                 page.evaluate('()=>{for(let i=0;i<45;i++)__MISTRAL_DEBUG.v020Tick(.1,true)}')
                 fired = page.evaluate(FIRE)
                 rules.setdefault(weapon, []).append((fired['ok'], fired['rolls'], fired['used']))
-                after = frame(2)
+                after = frame(1)  # une seule image : même lente, elle doit montrer la flamme et la fumée
                 if nextgen:
                     melee = weapon in ('trancheThon', 'griffesDocker')
                     check(weapon + ' : modèle et effets', info['weapon'] and info['weapon']['id'] == weapon

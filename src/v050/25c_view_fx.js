@@ -9,7 +9,7 @@ class V064Fx{
  light(pos,color,power,life=.07,r=9){if(settings.reducedFlashes)return;this.lamps.push({pos:pos.slice(),color,power,life,t:life,r});if(this.lamps.length>6)this.lamps.shift();}
  lights(cam,exposure){return this.lamps.slice(-4).map(l=>({p:vSub(l.pos,cam),r:l.r,c:l.color.map(v=>v*l.power*(l.t/l.life)/exposure)}));}
  update(dt){if(this.owner!==world){this.owner=world;this.list=[];this.lamps=[];}for(const l of this.lamps)l.t-=dt;this.lamps=this.lamps.filter(l=>l.t>0);
-  for(const p of this.list){p.age+=dt;if(p.rest)continue;p.vel[1]-=p.g*dt;const d=Math.exp(-p.drag*dt);for(let i=0;i<3;i++){p.vel[i]*=d;p.pos[i]+=p.vel[i]*dt;}p.rot+=p.spin*dt;
+  for(const p of this.list){if(!p.shown){p.shown=1;continue;}/* une image lente doit montrer la flamme avant de la vieillir */p.age+=dt;if(p.rest)continue;p.vel[1]-=p.g*dt;const d=Math.exp(-p.drag*dt);for(let i=0;i<3;i++){p.vel[i]*=d;p.pos[i]+=p.vel[i]*dt;}p.rot+=p.spin*dt;
    if(p.floor!==undefined&&p.pos[1]<p.floor){p.pos[1]=p.floor;if(p.kind===6){if(p.vel[1]<-.7){if(!p.rang&&p.ring){p.rang=1;audio.tone(p.ring,.05,'sine',.012,-300);}p.vel=[p.vel[0]*.55,-p.vel[1]*.32,p.vel[2]*.55];p.spin*=.6;}else{p.rest=true;p.axis[1]=0;const l=Math.hypot(...p.axis)||1;p.axis=p.axis.map(v=>v/l);}}else if(p.kind===2||p.kind===9||p.kind===10){p.vel=[p.vel[0]*.4,-p.vel[1]*.25,p.vel[2]*.4];if(p.kind===10)p.age=p.life;}}
    if(p.kind===6&&!p.rest){const a=dt*p.spin,[x,y,z]=p.axis;p.axis=vNorm([x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z+.2*a*x]);}}
   this.list=this.list.filter(p=>p.age<p.life);}
