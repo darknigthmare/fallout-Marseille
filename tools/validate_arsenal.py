@@ -6,7 +6,7 @@ QA files are not rewritten. Cold restart tests are optional locally but required
 from pathlib import Path
 import argparse, concurrent.futures, hashlib, json, os, re, subprocess, sys, time
 ROOT=Path(__file__).resolve().parents[1]
-SUITES='arsenal consigne_vie gestes retrouvailles pigeons gabians rats cigales secours parts lys compagnons voisins notaires mutuelle radieuse poste pharmacie'.split()
+SUITES='arsenal consigne_vie gestes retrouvailles pigeons gabians rats cigales secours parts lys compagnons voisins notaires mutuelle radieuse poste pharmacie bible'.split()
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'verification/arsenal/ci');p.add_argument('--cold',action='store_true');p.add_argument('--jobs',type=int,default=2);a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=True);started=time.monotonic();stages=[]
  def run(name,cmd):
@@ -21,7 +21,7 @@ def main():
   stage('inventory',['python','tools/audit_regional_content.py','--check'])
   stage('registry',['python','tools/verify_lore_registry.py','--bundle','src/game.js','--output',str(out/'REGISTRY.json')])
   lore=sorted(str(x.relative_to(ROOT)) for x in (ROOT/'tests/expansion').glob('lore_*.cjs'))
-  stage('lore',['node','--test',*lore]);stage('first-person',['node','tests/expansion/first_person.cjs']);stage('bestiary',['node','tests/expansion/regional_bestiary.cjs'])
+  stage('lore',['node','--test',*lore]);stage('bible',['node','--test','tests/expansion/bible_content.cjs']);stage('first-person',['node','tests/expansion/first_person.cjs']);stage('bestiary',['node','tests/expansion/regional_bestiary.cjs'])
   for key in ['lore_registry','regional_inventory']:stage(key,['python','-m','unittest','discover','-s','tests/expansion','-p','test_'+key+'.py','-v'])
   for key in ['city_streaming.cjs','city_wait_cancel.test.cjs','city_partition_seams.test.cjs','city_geometry_identity.test.cjs']:stage(key,['node','tests/expansion/'+key])
   def browser(s):return run(s,['python','tests/expansion/'+s+'_browser_smoke.py','--html','index.html','--output',str(out/s)])

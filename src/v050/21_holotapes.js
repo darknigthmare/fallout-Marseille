@@ -83,7 +83,7 @@ if(typeof window!=='undefined'&&typeof baseState==='function'){
   catch(error){if(state===owner){for(const k of Object.keys(owner))delete owner[k];Object.assign(owner,before);}runtime.error=String(error.message||error);try{toast('Collecte annulée : '+runtime.error,'bad');}catch{}return false;}
   finally{runtime.depth--;}
   // Persistence owns the result. A later rendering/toast failure cannot undo it.
-  try{bind(true);toast('Holobande conservée · RADIO → HOLODISQUES · '+entry.tape.title,'good');updateHUD();}catch(error){runtime.error='Présentation après sauvegarde : '+String(error.message||error);}return true;
+  try{bind(true);toast('Holobande conservée · RADIO → HOLODISQUES · '+entry.tape.title,'good');updateHUD();const n=Object.keys(state.lore.holotapes).length;if([10,30,60,81].includes(n))achievement('holotapes-'+n,n+' holodisques restaurés');}catch(error){runtime.error='Présentation après sauvegarde : '+String(error.message||error);}return true;
  }
  const collectLegacy=collectHolotape;collectHolotape=function(id){return M.known(id)?pickup(id):collectLegacy(...arguments);};
  const openLegacy=openHolotape;openHolotape=function(id){if(!M.known(id))return openLegacy(...arguments);if(!available()||!M.found(state,id))return false;if(!v027Open('radio','tapes'))return false;V027.selected=id;return v027TapeStart(id);};

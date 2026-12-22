@@ -30,7 +30,7 @@ jobs:
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-      - name: Lore, arsenal, bible, territoire, dix-huit parcours et reprises a froid
+      - name: Lore, arsenal, bible, territoire, dix-neuf parcours et reprises a froid
         run: python tools/validate_arsenal.py --cold --jobs 2 --output verification/arsenal/ci
       - name: COCHONNET - logique, navigation et reprise a froid
         run: |

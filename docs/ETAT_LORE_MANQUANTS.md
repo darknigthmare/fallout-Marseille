@@ -155,3 +155,9 @@ La compilation complète, les reprises à froid propres à la cour et les contr�
 Les 55 IDs explicitement régionaux sont inventoriés, sans en faire 55 nouveaux modèles. L’Arc salin, le Juge civique et les autres associations ne reposent plus sur le seul texte de leur nom. Trois profils couvrent les aiguilles pneumatiques, le disque réfractaire et la charge de mortier de 40 mm. Le carnet lit les vraies données et la possession sans récompense ni nouveau registre de sauvegarde.
 
 L’inventaire détaille 49 concepts d’armes et 98 désignations de bestiaire ; il garde les alias incertains et les concepts sans correspondance exacte. Il ne certifie pas toutes les apparitions ou voies d’obtention. Restent ouverts : modèles et alimentations individuels de nombreux outils, armures, acquisition naturelle de chaque arme, équilibrage, Général Biset, Midi-Zéro, agrégat du Rat-couronné, autres variantes et boss. La PR 17 COCHONNET reste indépendante.
+
+## Actualisation après La bible en jeu — 22 décembre 2026
+
+Les [modules 26 à 30](BIBLE_EN_JEU.md) ferment plusieurs lignes ouvertes ci-dessus : armes et espèces nommées sans entrée, compagnons non recrutables, Général Biset, Roi des Égouts, Midi-Zéro et nymphes, factions de la priorité 3 sans aucune scène, badges d’holobandes.
+
+**Reste ouvert :** sièges et campagnes complètes des factions, opérations maritimes et trains, écologie régionale, animations de métiers et de repas, doublage, conduite d’autres véhicules, accès réels sur les données IGN et test humain de l’équilibrage.
