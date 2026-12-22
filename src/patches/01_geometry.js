@@ -46,6 +46,17 @@ function v018Triangulate(rings){
   }
   return triangles;
 }
+/* Couture entre deux quadrilatères, côtés droits ou à peine courbes (contours fermés, même sens, départ au même coin).
+   Chaque point des deux bords reste un sommet : v018Triangulate saute ceux des
+   bords horizontaux et tendait une corde droite au-dessus du relief. */
+function v060Stitch(outer,inner){
+  const sides=ring=>{const c=[0];for(let i=1;i<ring.length-1;i++){const a=ring[i-1],b=ring[i],d=ring[i+1];if(Math.abs((b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]))>.5*Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(d[0]-b[0],d[1]-b[1]))c.push(i);}c.push(ring.length-1);return c.slice(1).map((e,k)=>ring.slice(c[k],e+1));};
+  const o=sides(outer),n=sides(inner),triangles=[];if(o.length!==4||n.length!==4)throw new Error('Couture : quatre coins attendus');
+  for(let s=0;s<4;s++){const a=o[s],b=n[s];let i=0,j=0;while(i<a.length-1||j<b.length-1){
+    if(j===b.length-1||i<a.length-1&&(i+1)/(a.length-1)<=(j+1)/(b.length-1)){triangles.push([a[i],a[i+1],b[j]]);i++;}
+    else{triangles.push([b[j],a[i],b[j+1]]);j++;}}}
+  return triangles;
+}
 function v018MeshData(d){
   const tris=[],push=(a,b,c)=>tris.push(...a,...b,...c);
   if(d.mesh==='terrain'||d.mesh==='geoSurface'){

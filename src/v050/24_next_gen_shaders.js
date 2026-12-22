@@ -29,11 +29,16 @@ float cloudShadow(vec3 rel){if(uCover<.02)return 1.;float y=max(uL.y,.14);vec3 p
 layout(location=3)in vec4 i0;layout(location=4)in vec4 i1;layout(location=5)in vec4 i2;layout(location=6)in vec3 i3;uniform mat4 uVP;
 vec3 turn(vec3 p){return vec3(i0.w*p.x+i1.w*p.z,p.y,-i1.w*p.x+i0.w*p.z);}
 `;
- const sceneV=head+attrs+`uniform vec3 uDetailCam;uniform float uObject;
+ const sceneV=head+attrs+`uniform vec3 uDetailCam;uniform float uObject,uTime;uniform vec4 uWet;
 out vec3 vR,vN,vC,vD,vON;out vec4 vX;
-void main(){vec3 l=aPosition*i1.xyz;vR=turn(l)+i0.xyz;vN=turn(aNormal/i1.xyz);vON=aNormal;vC=i2.rgb+aColor;vX=vec4(i2.a,i3);vD=uObject>.5?l:vR+uDetailCam;gl_Position=uVP*vec4(vR,1.);}`;
- const depthV=head+attrs+'void main(){gl_Position=uVP*vec4(turn(aPosition*i1.xyz)+i0.xyz,1.);}';
- const depthF=head+'void main(){}';
+void main(){vec3 l=aPosition*i1.xyz;vR=turn(l)+i0.xyz;
+#ifdef LEAF
+ vec3 q=vR+uDetailCam;vR.xz+=(sin(uTime*1.7+q.xz*.35+q.y)+.5*sin(uTime*4.1+q.zx*1.3))*.07*uWet.w;
+#endif
+ vN=turn(aNormal/i1.xyz);vON=aNormal;vC=i2.rgb+aColor;vX=vec4(i2.a,i3);vD=uObject>.5?l:vR+uDetailCam;gl_Position=uVP*vec4(vR,1.);}`;
+ const depthV=head+attrs+'out vec3 vR;void main(){vR=turn(aPosition*i1.xyz)+i0.xyz;gl_Position=uVP*vec4(vR,1.);}';
+ const drown='\n#ifdef GROUND\n'+V060_WATER_GLSL.mask+'#endif\n#if defined(GROUND)||defined(ROAD)\n'+V060_GROUND_GLSL.read+'#endif\n';
+ const depthF=head+'in vec3 vR;\n#ifdef GROUND\n'+V060_WATER_GLSL.mask+'#endif\nvoid main(){\n#ifdef GROUND\nif(drowned(vR))discard;\n#endif\n}';
  const shadow=`
 uniform sampler2DArrayShadow uShadow;uniform mat4 uSM[3];uniform vec3 uTexel;uniform float uShadowN,uShadowSize;
 float sunShadow(vec3 r,vec3 n,float dither){for(int i=0;i<3;i++){if(float(i)>=uShadowN)break;
@@ -41,20 +46,44 @@ float sunShadow(vec3 r,vec3 n,float dither){for(int i=0;i<3;i++){if(float(i)>=uS
  float a=dither*6.2832,s=0.;for(int k=0;k<SHADOW_TAPS;k++){float t=(float(k)+.5)/float(SHADOW_TAPS),w=float(k)*2.39996+a;s+=texture(uShadow,vec4(p.xy+vec2(cos(w),sin(w))*sqrt(t)*(i==0?2.4:1.5)/uShadowSize,float(i),p.z-.00035));}
  s/=float(SHADOW_TAPS);return i==int(uShadowN)-1?mix(s,1.,smoothstep(.42,.485,max(e.x,e.y))):s;}return 1.;}
 `;
- const sceneF=head+common+shadow+`
+ const sceneF=head+common+shadow+drown+`
 in vec3 vR,vN,vC,vD,vON;in vec4 vX;layout(location=0)out vec4 o;
 uniform sampler2D uDetail;uniform float uIndoor,uEmis,uAnalytic,uRain;uniform vec4 uWet;uniform vec2 uEdge;uniform vec3 uWater,uFogC,uLegacyL;
 uniform vec3 uWristPos,uWristColor;uniform float uWristOn;uniform int uLights;uniform vec4 uLP[12];uniform vec3 uLC[12];
 void main(){
+#ifdef GROUND
+ if(drowned(vR))discard;
+#endif
  float dist=length(vR);vec3 V=-vR/max(dist,1e-4),N=normalize(vN);if(dot(N,V)<0.)N=-N;
+#ifdef LEAF
+ float tuft=0.;{vec3 p=vD;vec4 t=texture(uDetail,p.xy*.46),u=texture(uDetail,p.zy*.46+.37),w=texture(uDetail,p.xz*.5+.71);tuft=(t.a+u.a+w.a)/3.;float edge=1.-abs(dot(N,V)),near=1.-smoothstep(60.,170.,dist);if(tuft<.5+(.09*edge-.075)*1.6*near-.02&&near>.02)discard;N=normalize(N+(vec3(t.x,u.y,w.x)-.5)*2.6*mix(.35,1.,near)+vec3(0.,.35,0.));}
+#endif
  vec3 a=abs(vON);vec2 uv=a.y>=max(a.x,a.z)?vD.xz:a.x>a.z?vD.zy:vD.xy;
  vec4 d1=texture(uDetail,uv/8.),d2=texture(uDetail,uv.yx+.31);
  vec3 T=normalize(cross(N,abs(N.y)>.9?vec3(1,0,0):vec3(0,1,0))),B=cross(N,T);
- vec3 base=pow(max(vC,vec3(0.)),vec3(2.2));base=mix(vec3(lum(base)),base,.86);bool water=distance(vC,uWater)<.012&&N.y>.9;
+ vec3 base=pow(max(vC,vec3(0.)),vec3(2.2));base=mix(vec3(lum(base)),base,.86);bool water=distance(vC,uWater)<.012&&N.y>.9;float gloss=0.;
+#if defined(GROUND)||defined(ROAD)
+ {vec4 z,m;zoneAt(vR.xz,z,m);vec2 q=vD.xz;float close=1.-smoothstep(25.,90.,dist);
+#ifdef GROUND
+  vec3 zc=pow(z.rgb/max(z.a,.01),vec3(2.2));base=mix(base,zc,z.a*.94);
+  float blade=texture(uDetail,q*1.9).a*.6+texture(uDetail,q.yx*.37).b*.8;base*=mix(1.,.52+.72*blade,m.g*(.35+.65*close));base=mix(base,base*vec3(1.22,1.05,.80),m.g*smoothstep(.45,.75,texture(uDetail,q/32.).b)*.7);
+gloss=m.a;
+#endif
+#ifdef ROAD
+  // Un chemin sans revêtement connu prend celui de la place qui le contient.
+  float trail=z.a*smoothstep(.05,.09,vC.r-vC.b)*(1.-m.g);base=mix(base,pow(z.rgb/max(z.a,.01),vec3(2.2)),trail);m.b*=trail;
+#endif
+  vec2 s=vec2(q.x*1.25+step(1.,mod(q.y*2.5,2.))*.5,q.y*2.5),j=abs(fract(s)-.5);float w=fwidth(s.x)+fwidth(s.y),jt=smoothstep(.46-w,.5,max(j.x,j.y));base*=1.-m.b*close*(jt*.38+.16*(fract(sin(dot(floor(s),vec2(12.99,78.23)))*43758.5)-.5));
+  float worn=smoothstep(.36,.60,texture(uDetail,q/3.).a*.6+texture(uDetail,q*1.3).a*.4);base=mix(base,vec3(.46,.45,.41),m.r*(.25+.6*worn));}
+#endif
  float emissive=vX.x,rough=.85,wet=uWet.x*uWet.y;vec3 G=N;
+#ifdef GROUND
+ {vec4 m=textureLod(uMask,maskUV(vR),1.6);if(m.r>.01)base*=mix(1.,.62,smoothstep(0.,.4,m.r)*smoothstep(2.2,.3,vR.y+uMaskAt.w-m.g/m.r));}
+#endif
  if(water){vec2 w=vD.xz;float t=uTime;vec2 s=(texture(uDetail,w/16.+vec2(t*.021,t*.013)).xy+texture(uDetail,w.yx/8.-vec2(t*.034,-t*.019)).xy+texture(uDetail,w/2.+vec2(-t*.09,t*.07)).xy*.6-1.3)*uWet.w/(1.+dist*.006);N=normalize(vec3(s.x,1.,s.y));base*=.35;rough=.08;wet=1.;}
  else{vec2 b=(d1.xy-.5)*.35+(d2.xy-.5)*.3;N=normalize(N+(T*b.x+B*b.y)*(emissive>.05?0.:1.));base*=(.70+.42*d1.z+.22*d2.w)*mix(1.,.93+.14*d2.z,step(.5,N.y));
-  if(wet>.001){float flat_=smoothstep(.93,.99,G.y),pud=flat_*smoothstep(.57,.68,d1.z+wet*.10)*wet;base*=mix(1.,.55,wet*mix(.6,1.,flat_));rough=mix(mix(.85,.42,wet),.05,pud);
+  if(gloss>.01){N=normalize(mix(N,G+vec3(d1.x-.5,0.,d1.y-.5)*.12,gloss));rough=mix(rough,.06,gloss);}
+  else if(wet>.001){float flat_=smoothstep(.93,.99,G.y),pud=flat_*smoothstep(.57,.68,d1.z+wet*.10)*wet;base*=mix(1.,.55,wet*mix(.6,1.,flat_));rough=mix(mix(.85,.42,wet),.05,pud);
    if(pud>.01){vec2 r=vec2(0.);if(uRain>.01&&dist<28.){vec2 c=uv*3.,f=fract(c)-.5;float h=fract(sin(dot(floor(c),vec2(12.99,78.23)))*43758.5),t=fract(uTime*1.3+h),l=length(f);r=f/max(l,.02)*sin((l-t*.5)*42.)*smoothstep(.09,0.,abs(l-t*.5))*(1.-t)*uRain*.35;}
     N=normalize(mix(N,G+vec3(r.x,0.,r.y),pud));}}}
  vec3 amb,sunl;float direct=0.;
@@ -63,12 +92,15 @@ void main(){
   sunl=uSunC*direct;float up=N.y*.5+.5;vec3 bounce=(uAmbS+uSunC*max(uL.y,0.)*.55)*vec3(.20,.175,.135);
   vec3 side=sky(normalize(vec3(N.x,.12,N.z)))*3.14159;
   amb=mix(bounce,uAmbS,up)*.72+side*(1.-abs(N.y))*.22;}
+#ifdef LEAF
+ sunl+=uSunC*pow(max(dot(-V,uL),0.),3.)*.35*vec3(.8,1.,.35)*step(1e-5,uSunC.g);amb*=.95+.7*tuft;
+#endif
  amb*=vX.z;sunl*=vX.z;vec3 L=vec3(0.);
  for(int i=0;i<12;i++){if(i>=uLights)break;vec3 p=uLP[i].xyz-vR;float r=uLP[i].w,q=dot(p,p),f=max(1.-q*q/(r*r*r*r),0.);L+=uLC[i]*f*f/(q+1.)*max(dot(N,p)*inversesqrt(q+1e-4)*.8+.2,0.);}
  vec3 wp=uWristPos-vR;float wd=length(wp);L+=uWristColor*(pow(max(0.,1.-wd/11.),1.65)*1.25*max(.12,dot(N,wp/max(wd,.01)))*uWristOn*vX.y);
  vec3 col=base/3.14159*(amb+sunl+L);
  if(uIndoor>.5)col*=3.14159;
- if(wet>.001||water){float f0=water?.02:.03,F=f0+(1.-f0)*pow(1.-max(dot(N,V),0.),5.);F*=water?1.:(1.-rough)*.75;vec3 R=reflect(-V,N);R.y=abs(R.y);
+ if(wet>.001||water||gloss>.01){float f0=water?.02:.03,F=f0+(1.-f0)*pow(1.-max(dot(N,V),0.),5.);F*=water?1.:(1.-rough)*.75;vec3 R=reflect(-V,N);R.y=abs(R.y);
   vec3 env=uIndoor>.5?uFogC*.4:sky(R)*mix(1.,.55,uAir.y*.4);vec3 H=normalize(uL+V);float g=rough*rough,nh=max(dot(N,H),0.),D=g*g/(3.1416*pow(nh*nh*(g*g-1.)+1.,2.));
   col=mix(col,env,F)+(uIndoor>.5?vec3(0.):uSunC*min(D,60.)*F*.25*direct);}
  col+=base*emissive*uEmis;
@@ -141,5 +173,6 @@ void main(){vec4 s=texture(uColor,vUV);float z=eye(vUV),d=textureLod(uDepth,vUV,
  if(uRain>.003){vec3 dir=normalize(uF+uR*(vUV.x*2.-1.)*uTan.x+uU*(vUV.y*2.-1.)*uTan.y);float q=length(dir.xz),r=0.;if(q>.12)for(int i=0;i<4;i++){float D=2.5*pow(2.,float(i));if(D/q>z*length(vec3((vUV*2.-1.)*uTan,1.)))break;vec2 p=vec2(atan(dir.x,-dir.z)*(26.+D*9.),dir.y/q*D*.55);p.x+=p.y*dot(uWindV,vec2(-dir.z,dir.x)/q)*.55;p.y+=uTime*(5.2+float(i)*.3)+h21(vec2(floor(p.x),i))*17.;vec2 g=floor(p);float n=h21(g+float(i)*7.);vec2 l=fract(p);r+=step(1.-uRain*.55,n)*smoothstep(.055,.0,abs(l.x-.5))*smoothstep(0.,.3,l.y)*smoothstep(1.,.6,l.y)*(.5-.07*float(i));}c+=uRainC*r*.55;}
  c*=uExposure;c=uIndoor>.5?mix(c,1.-.4*exp(-(c-.6)/.4),step(.6,c)):aces(c);float y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,mix(1.08,.80,uNight));c*=mix(vec3(1.01,1.,.965),vec3(.90,.97,1.09),uNight*(1.-uIndoor));
  c=pow(c,vec3(1./2.2));c+=(h21(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.;o=vec4(c,uIndoor>.5&&d>=1.?0.:1.);}`;
- return{full,sceneV,sceneF,depthV,depthF,noiseF,cloudF,skyF,giF,blurF,downF,upF,finalF};
+ const waterV=V060_WATER_GLSL.vertex(head,attrs),waterF=V060_WATER_GLSL.fragment(head,common,shadow);
+ return{waterV,waterF,full,sceneV,sceneF,depthV,depthF,noiseF,cloudF,skyF,giF,blurF,downF,upF,finalF};
 })();

@@ -9,8 +9,9 @@ function v059AssignCells(w){
  if(!w?.v046)return;const cells=new Map(),groups=new Map(),rest=[];
  for(const d of w.staticDraws){
   if(!(d.v046Tile||d.v046Terrain)||!['prism','geoSurface','terrain','flatpoly'].includes(d.mesh)){rest.push(d);continue;}
+  const kind=v060Layer(d); // une couche par lot : le sol est percé par l'eau, pas les murs
   // Les sols se recouvrent : leur ordre d'origine reste entier dans la tuile.
-  const key=(d.v046Tile||'terrain')+'|'+(d.mesh==='flatpoly'?'sol':Math.floor(d.pos[0]/V059_CELL)+'|'+Math.floor(d.pos[2]/V059_CELL)),b=d.v046Bounds||(d.v046Bounds=v046DrawBounds(d));
+  const key=(d.v046Tile||'terrain')+'|'+(d.mesh==='flatpoly'?'sol'+(d.v060Sea?':mer':''):(kind==='solid'?'':kind+'|')+Math.floor(d.pos[0]/V059_CELL)+'|'+Math.floor(d.pos[2]/V059_CELL)),b=d.v046Bounds||(d.v046Bounds=v046DrawBounds(d));
   let c=cells.get(key);if(!c){cells.set(key,c={key,minX:b.minX,maxX:b.maxX,minZ:b.minZ,maxZ:b.maxZ});groups.set(key,[]);}
   c.minX=Math.min(c.minX,b.minX);c.maxX=Math.max(c.maxX,b.maxX);c.minZ=Math.min(c.minZ,b.minZ);c.maxZ=Math.max(c.maxZ,b.maxZ);d.v059Cell=c;groups.get(key).push(d);
  }
@@ -27,7 +28,7 @@ class V059Pipeline{
   this.programs={};this.targets=[];this.fbo=gl.createFramebuffer();this.cascades=[];
   this.noise=this.makeNoise();this.detail=this.makeDetail();
   this.skyTex=this.tex2D(MistralSky.LW,MistralSky.LH,gl.RGBA16F);this.skyKey='';this.ambient=null;
-  this.inst=gl.createBuffer();this.vaos=new WeakMap();
+  this.water=new V060Water(this);this.ground=new V060Ground(this);this.inst=gl.createBuffer();this.vaos=new WeakMap();
   this.lods={cube:[r.meshes.cube],roof:[r.meshes.roof],wedge:[r.meshes.wedge],
    sphere:[r.createMesh(sphereData(14,22)),r.meshes.sphere,r.createMesh(sphereData(4,6))],
    cylinder:[r.createMesh(cylinderData(24)),r.meshes.cylinder,r.createMesh(cylinderData(5))],cone:[r.meshes.cone,r.meshes.cone,r.createMesh(coneData(5))]};
@@ -57,7 +58,7 @@ class V059Pipeline{
  pass(target,prog,...values){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.f:null);gl.viewport(0,0,target?target.w:this.r.canvas.width,target?target.h:this.r.canvas.height);this.use(prog,values);gl.drawArrays(gl.TRIANGLES,0,3);}
  options(){const high=settings.quality==='high',t=V059.tier;return{shadow:high&&t<1?2048:1024,cascades:t<2?3:2,taps:high&&t<1?12:6,gi:t<2,vol:high&&t<1,giTaps:high?10:6,samples:high&&t<1?4:t<2?2:0,cloud:high&&t<1?44:t<2?28:18,light:high&&t<1?5:3,cloudDiv:t<1?2.5:3.5};}
  resize(o){const gl=this.gl,w=Math.max(64,Math.round(this.r.canvas.width*V059.scale)),h=Math.max(64,Math.round(this.r.canvas.height*V059.scale)),key=[w,h,o.samples,o.shadow,o.cascades,o.cloudDiv].join();if(key===this.key)return;this.dispose();this.key=key;this.w=w;this.h=h;
-  const hdr=gl.RGBA16F,half=[Math.ceil(w/2),Math.ceil(h/2)];this.scene=this.target(w,h,[hdr],true);
+  const hdr=gl.RGBA16F,half=[Math.ceil(w/2),Math.ceil(h/2)];this.scene=this.target(w,h,[hdr],true);this.back=this.target(w,h,[hdr],true);
   if(o.samples){const f=gl.createFramebuffer(),n=Math.min(o.samples,...gl.getInternalformatParameter(gl.RENDERBUFFER,hdr,gl.SAMPLES).slice(0,1));this.ms={f,w,h,rb:[]};gl.bindFramebuffer(gl.FRAMEBUFFER,f);for(const[format,at]of[[hdr,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const b=gl.createRenderbuffer();this.ms.rb.push(b);gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,format,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,at,gl.RENDERBUFFER,b);}if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Antialiasing HDR indisponible');}
   this.gi=[0,1].map(()=>this.target(...half,[hdr,hdr]));const cw=Math.ceil(w/o.cloudDiv),ch=Math.ceil(h/o.cloudDiv);this.clouds=[0,1].map(()=>this.target(cw,ch,[hdr]));this.history=0;
   this.bloom=[];for(let i=0,bw=half[0],bh=half[1];i<5&&bw>8&&bh>8;i++,bw=Math.ceil(bw/2),bh=Math.ceil(bh/2))this.bloom.push(this.target(bw,bh,[gl.R11F_G11F_B10F]));
@@ -68,13 +69,13 @@ class V059Pipeline{
  /* Trie une fois les objets de l'image : primitives instanciables d'un côté,
     géométrie géographique de l'autre. Les positions deviennent relatives. */
  gather(draws,cam){
-  const{prepared}=v018PrepareGL(this.r,draws),prims=[],geo=[],clear=[],lamps=new Map(),slots={},fake={uniform3fv(){},uniform1f(k,v){slots[k]=v;}},probe={gl:fake,_v028U:{uWristPos:'p',uWristColor:'c',uWristOn:'on',uWristVisible:'visible',uLocalAmbient:'ambient'}};
+  const{prepared}=v018PrepareGL(this.r,draws),prims=[],geo=[],ground=[],road=[],leaf=[],water=[],clear=[],lamps=new Map(),slots={},fake={uniform3fv(){},uniform1f(k,v){slots[k]=v;}},probe={gl:fake,_v028U:{uWristPos:'p',uWristColor:'c',uWristOn:'on',uWristVisible:'visible',uLocalAmbient:'ambient'}};
   for(const d of prepared){if(d.hidden)continue;v028SetGLPiece(probe,d);const visible=slots.visible,ambient=slots.ambient;
-   if(d._v018Batch||v018Custom(d)){const item={d,meshes:d._v018Batch?d._v018Batch.meshes:v018GeoMeshes(this.r,d),visible,ambient,alpha:d.alpha??1};(item.alpha<1?clear:geo).push(item);continue;}
+   if(d._v018Batch||v018Custom(d)){const item={d,meshes:d._v018Batch?d._v018Batch.meshes:v018GeoMeshes(this.r,d),visible,ambient,alpha:d.alpha??1};if(item.alpha<1)clear.push(item);else{const k=world?.v046?v060Layer(d):'solid';if(k==='sea')continue;({ground,road,leaf,water}[k]||geo).push(item);}continue;}
    const s=d.scale||[1,1,1],rel=vSub(d.pos,cam),item={d,s,rel,radius:Math.hypot(s[0],s[1],s[2])*.5,visible,ambient,alpha:d.alpha??1};if(!this.lods[d.mesh||'cube'])continue;(item.alpha<1?clear:prims).push(item);
    if((d.emissive||0)>=.15&&Math.max(...s)<3){const q=vLen(rel);if(q<75){const c=d.color||COLORS.white,k=d.pos.map(v=>Math.round(v/3)).join();let l=lamps.get(k);if(!l)lamps.set(k,l={p:[0,0,0],c:[0,0,0],w:0});const w=Math.max(.35,d.emissive)*Math.min(1.5,.35+item.radius);for(let i=0;i<3;i++){l.p[i]+=rel[i]*w;l.c[i]=Math.max(l.c[i],c[i]**2.2*w);}l.w+=w;}}
   }
-  return{prims,geo,clear,lamps:[...lamps.values()].map(l=>{const p=l.p.map(v=>v/l.w);return{p,c:l.c,q:vLen(p)};}).sort((a,b)=>a.q-b.q).slice(0,12)};
+  return{prims,geo,ground,road,leaf,water,clear,lamps:[...lamps.values()].map(l=>{const p=l.p.map(v=>v/l.w);return{p,c:l.c,q:vLen(p)};}).sort((a,b)=>a.q-b.q).slice(0,12)};
  }
  /* px : pixels par radian. Moins d'un pixel → non dessiné ; sinon maillage selon la taille. */
  instances(prims,test,px,minPixels){const groups=new Map();for(const it of prims){const dist=Math.max(.1,vLen(it.rel)-it.radius),size=it.radius*2*px/dist;if(size<minPixels||!test(it.rel,it.radius))continue;const name=it.d.mesh||'cube',set=this.lods[name],m=set[Math.min(set.length-1,size>90?0:size>9?1:2)];let g=groups.get(m);if(!g)groups.set(m,g=[]);g.push(it);}return groups;}
@@ -94,13 +95,14 @@ class V059Pipeline{
   const V=new Float32Array([right[0],up[0],-f[0],0,right[1],up[1],-f[1],0,right[2],up[2],-f[2],0,0,0,0,1]),VP=m4Multiply(m4Perspective(fov,this.w/this.h,near,far),V);
   const g=this.gather(draws,cam),tGather=performance.now();
   const hs=Math.hypot(sun.s[0],sun.s[2])||1,air=.00016*w.haze+(world?.geoMacro?0:.0004),shared={uL:sun.L,uSunC:outdoor?sun.sunC:[0,0,0],uSunTop:sun.sunTop,uAmbS:sun.sky,uAmbH:sun.hor,uAir:[air,sun.over,sun.night,w.rad],uCover:w.cover,uDens:w.density,uTime:(this.time||0)%3600,uFrame:this.frame%1024,uSky:this.skyTex,uN3:this.noise,uSunAz:[sun.s[0]/hs,sun.s[2]/hs],uCloudCam:[mod(cam[0]-w.offset[0]*3,30000),0,mod(cam[2]-w.offset[1]*3,30000)],uF:f,uR:right,uU:up,uTan:[tx,ty],uNF:[near,far]};
+  const maskU=this.water.update(cam),zoneU=this.ground.update(cam),GROUND='#define GROUND 1\n';
   // 1. Ombres : la cascade lointaine est réutilisée tant qu'elle couvre la vue.
   let shadowCalls=0;const lit=outdoor&&Math.max(...sun.sunC)>.01,splits=[0,16,64,world?.geoMacro?330:180],mats=new Float32Array(48),texel=[0,0,0];
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
-  if(lit){const depth=this.program('ombre',V059_GLSL.depthV,V059_GLSL.depthF);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,3);
+  if(lit){const depth=this.program('ombre',V059_GLSL.depthV,V059_GLSL.depthF),depthG=this.program('ombre',V059_GLSL.depthV,V059_GLSL.depthF,GROUND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,3);
    for(let i=0;i<o.cascades;i++){const old=this.cascades[i],interval=i===2?12:i===1?2:1,moved=!old||old.world!==world||vDot(old.L,sun.L)<.99998||vLen(vSub(old.cam,cam))>(i===2?14:2)||vDot(old.f,f)<(i===2?.985:.999);let c=old;
     if(!old||old.world!==world||(this.frame-old.at>=interval&&(moved||i<2))){c=this.cascades[i]=MistralSky.cascade(cam,f,Math.hypot(tx,ty),i?splits[i]*.8:0,splits[i+1]*(i===2?1.08:1),sun.L,o.shadow);Object.assign(c,{at:this.frame,cam:cam.slice(),f,world});const m=MistralSky.cascadeMatrix(c,cam),test=(p,r)=>Math.abs(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])<1+r/c.r&&Math.abs(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])<1+r/c.r;
-     gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowF[i]);gl.viewport(0,0,o.shadow,o.shadow);gl.clear(gl.DEPTH_BUFFER_BIT);this.use(depth,[{uVP:m}]);shadowCalls+=this.drawGeo(g.geo,cam,test).calls;const groups=this.instances(g.prims,(p,r)=>r>c.texel*.7&&test(p,r),px,0);shadowCalls+=this.drawInstances(groups).calls;}
+     gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowF[i]);gl.viewport(0,0,o.shadow,o.shadow);gl.clear(gl.DEPTH_BUFFER_BIT);this.use(depth,[{uVP:m}]);for(const list of[g.geo,g.road,g.leaf])shadowCalls+=this.drawGeo(list,cam,test).calls;this.use(depthG,[{uVP:m},maskU]);shadowCalls+=this.drawGeo(g.ground,cam,test).calls;this.use(depth,[{uVP:m}]);const groups=this.instances(g.prims,(p,r)=>r>c.texel*.7&&test(p,r),px,0);shadowCalls+=this.drawInstances(groups).calls;}
     mats.set(MistralSky.cascadeMatrix(c,cam),i*16);texel[i]=c.texel;}
    gl.disable(gl.POLYGON_OFFSET_FILL);}
   const shadow={uShadow:this.shadowTex,uSM:mats,uTexel:texel,uShadowN:lit?o.cascades:0,uShadowSize:o.shadow},taps=`#define SHADOW_TAPS ${o.taps}\n`;
@@ -112,9 +114,18 @@ class V059Pipeline{
   const main=this.ms||this.scene;gl.bindFramebuffer(gl.FRAMEBUFFER,main.f);gl.viewport(0,0,this.w,this.h);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const exposure=outdoor?sun.exposure:1.2,scene=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps),lp=new Float32Array(48),lc=new Float32Array(36),glow=outdoor?320*sun.night/exposure:2.2;g.lamps.forEach((l,i)=>{lp.set([...l.p,15],i*4);const k=glow*clamp((75-l.q)/12,0,1);lc.set(l.c.map(v=>v*k),i*3);});
   const wrist=v028LampOrigin(),wristK=outdoor?1.3/exposure:1,uniforms={uVP:VP,uDetail:this.detail,uDetailCam:[mod(cam[0],64),mod(cam[1],64),mod(cam[2],64)],uIndoor:outdoor?0:1,uEmis:outdoor?(.55+sun.night*9)/exposure:1.25,uAnalytic:o.vol?0:1,uRain:w.precip*(1-V059.shelter),uWet:[w.wet,outdoor?1:0,0,settings.reduceMotion?.25:.4+.35*Math.min(1,Math.hypot(...w.wind)/20)],uEdge:world?.geoMacro?[520,712]:[110,330],uWater:COLORS.water,uFogC:(env.fog||[.45,.58,.58]).map(v=>v**2.2),uLegacyL:vNorm(env.sunDir||[.4,.8,.2]),uWristPos:vSub(wrist,cam),uWristColor:v028LampColor().map(v=>v**2.2*2.2*wristK),uWristOn:v028LampActive()?1:0,uLights:outdoor&&sun.night<.02?0:g.lamps.length,uLP:lp,uLC:lc};
-  this.use(scene,[shared,shadow,uniforms]);scene.u.uObject?.(0);const a=this.drawGeo(g.geo,cam,inView);gl.enable(gl.CULL_FACE);scene.u.uObject?.(1);const b=this.drawInstances(this.instances(g.prims,inView,px,.8));
+  const e={calls:0,tris:0,culled:0};for(const[define,list]of[['GROUND',g.ground],['ROAD',g.road],['LEAF',g.leaf]]){if(!list.length)continue;const p=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps+`#define ${define} 1\n`);this.use(p,[shared,shadow,uniforms,maskU,zoneU]);p.u.uObject?.(0);const n=this.drawGeo(list,cam,inView);for(const k in e)e[k]+=n[k];}
+  this.use(scene,[shared,shadow,uniforms]);scene.u.uObject?.(0);const a=this.drawGeo(g.geo,cam,inView);for(const k in e)a[k]+=e[k];gl.enable(gl.CULL_FACE);scene.u.uObject?.(1);const b=this.drawInstances(this.instances(g.prims,inView,px,.8));
   if(outdoor){const depth=gl.LEQUAL;this.flat();gl.enable(gl.DEPTH_TEST);gl.depthFunc(depth);this.use(this.program('ciel',V059_GLSL.full,V059_GLSL.skyF),[shared,{uSun:sun.s,uMoon:sun.m,uSunDisc:sun.disc,uCloud:this.cloud}]);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);}
-  let clearCalls=0;if(g.clear.length){gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);this.use(scene,[shared,shadow,uniforms]);for(const it of g.clear){if(it.meshes){gl.disable(gl.CULL_FACE);scene.u.uObject?.(0);clearCalls+=this.drawGeo([it],cam,inView).calls;}else{gl.enable(gl.CULL_FACE);scene.u.uObject?.(1);clearCalls+=this.drawInstances(this.instances([it],inView,px,.8)).calls;}}}
+  // Eau : relit l'image opaque pour ses reflets et sa transparence.
+  let clearCalls=0;if(outdoor&&world?.v046&&(this.water.any||g.water.length)){
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,main.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.back.f);gl.blitFramebuffer(0,0,this.w,this.h,0,0,this.w,this.h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,main.f);gl.viewport(0,0,this.w,this.h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.CULL_FACE);
+   const p=this.program('eau',V059_GLSL.waterV,V059_GLSL.waterF,taps+`#define SSR_STEPS ${o.samples?26:14}\n`);this.use(p,[shared,shadow,uniforms,maskU,this.water.waves(w.wind,cam,this.time||0),{uBack:this.back.tex[0],uBackZ:this.back.depth,uWind:Math.hypot(...w.wind),uOpen:settings.reduceMotion?.5:1,uTint:[1,1,1],uGrid:0}]);
+   clearCalls+=this.drawGeo(g.water,cam,inView).calls;
+   if(this.water.any){p.u.uGrid(1);this.vao(this.water.grid,false);gl.drawElements(gl.TRIANGLES,this.water.grid.count,gl.UNSIGNED_SHORT,0);clearCalls++;}
+  }
+  if(g.clear.length){gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);this.use(scene,[shared,shadow,uniforms]);for(const it of g.clear){if(it.meshes){gl.disable(gl.CULL_FACE);scene.u.uObject?.(0);clearCalls+=this.drawGeo([it],cam,inView).calls;}else{gl.enable(gl.CULL_FACE);scene.u.uObject?.(1);clearCalls+=this.drawInstances(this.instances([it],inView,px,.8)).calls;}}}
   if(this.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.scene.f);gl.blitFramebuffer(0,0,this.w,this.h,0,0,this.w,this.h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);}
   // 4. Indirect écran, rayons de lumière, halo, puis image finale.
   this.flat();const color=this.scene.tex[0],depth=this.scene.depth;
@@ -148,10 +159,11 @@ const v059BaseRender=GLRenderer.prototype.render;GLRenderer.prototype.render=fun
  catch(error){console.warn('Rendu avancé indisponible, retour au rendu historique.',error);V059.error=String(error?.message||error);try{this.v059?.dispose();this.v059?.release();}catch{}return v059BaseRender.call(this,draws,camera,env);}
 };
 function v059AtmosphereAfterInit(){
+ v060OsmAfterInit();
  const publish=v046Publish;v046Publish=function(w,...a){const r=publish(w,...a);v059AssignCells(w);return r;};
  if(renderer?.gl){const gl=renderer.gl,x=gl.getExtension('WEBGL_debug_renderer_info');renderer.v059Software=/swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)));}
  if(new URLSearchParams(location.search).get('render')==='nextgen')V059.force=true;
  // Le ciel 2D reste la solution de repli et le fond des intérieurs.
  const draw=sky.draw.bind(sky);sky.draw=function(env,ts){if(!v059Active()||!v059Outdoor(env))return draw(env,ts);const s=MistralSky.sun(state.worldTime??12),c=getCamera(ts/1000);V046.sky={worldAzimuth:Math.atan2(s[0],-s[2]),worldElevation:Math.asin(s[1]),cameraDirection:vNorm(c.dir),screen:null};};
- Object.assign(window.__MISTRAL_DEBUG,{v059Force:v=>{V059.force=v;V059.error=null;return v059Active();},v059Weather:type=>{state.weather={type,timer:9999};V059.weather=null;return type;},v059Quality:(quality,tier=0,scale=1)=>{settings.quality=quality;V059.tier=tier;V059.scale=scale;},v059Info:()=>({active:v059Active(),error:V059.error,software:!!renderer?.v059Software,tier:V059.tier,scale:V059.scale,weather:V059.weather&&deepClone(V059.weather),exposure:V059.sun?.exposure,sun:V059.sun?.s})});
+ Object.assign(window.__MISTRAL_DEBUG,{v060WaterInfo:()=>({mask:!!renderer?.v059?.water.any,paints:renderer?.v059?.ground.paints||0,builds:renderer?.v059?.water.builds||0,meshes:renderer?.v059?.water.meshes.size||0,shores:world?.staticDraws.filter(d=>d.geoLayer==='shore').length||0}),v059Force:v=>{V059.force=v;V059.error=null;return v059Active();},v059Weather:type=>{state.weather={type,timer:9999};V059.weather=null;return type;},v059Quality:(quality,tier=0,scale=1)=>{settings.quality=quality;V059.tier=tier;V059.scale=scale;},v059Info:()=>({active:v059Active(),error:V059.error,software:!!renderer?.v059Software,tier:V059.tier,scale:V059.scale,weather:V059.weather&&deepClone(V059.weather),exposure:V059.sun?.exposure,sun:V059.sun?.s})});
 }

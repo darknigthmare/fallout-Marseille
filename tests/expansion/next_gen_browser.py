@@ -102,6 +102,44 @@ def main():
             check('second aller-retour : moins de 15 % des lots refaits', revisit < visit * .15, builds)
             diff = sum(abs(a - b) for a, b in zip(back[-1]['grid'], home['grid'])) / len(home['grid'])
             check('retour au départ : même image', diff < 6, diff)
+
+            def osm_ready():
+                return page.evaluate('''async()=>{const D=__MISTRAL_DEBUG;for(let i=0;i<900;i++){D.v060OsmTick();const o=D.v060OsmInfo();
+                  if(o.present&&!o.queue&&o.cells.length&&o.tiles.every(t=>t[1]||t[2]))break;await new Promise(r=>setTimeout(r,20));}
+                  const o=D.v060OsmInfo();o.ids.sort();return o;}''')
+
+            def visit(lat, lon):
+                debug('v046Load', lat, lon)
+                page.wait_for_timeout(200)
+                city_ready()
+                return osm_ready()
+            port = visit(43.2951, 5.3740)
+            healthy('eau et sol OSM : aucun repli', frame())
+            water = debug('v060WaterInfo')
+            check('Vieux-Port : masque d’eau, berges et sol peints', water['mask'] and water['shores'] > 0 and water['paints'] > 0, water)
+            check('OSM : objets et provenance présents', len(port['ids']) > 100 and 'OpenStreetMap' in port['source']['attribution'] and not port['errors'], port['errors'])
+            check('OSM : identités uniques', len(set(port['ids'])) == len(port['ids']))
+            east = visit(43.2811, 5.3939)
+            check('OSM : autre quartier chargé', east['ids'] != port['ids'] and not east['errors'])
+            returned = visit(43.2951, 5.3740)
+            check('OSM : aller-retour, mêmes identités', returned['ids'] == port['ids'], [len(port['ids']), len(returned['ids'])])
+            debug('v060OsmClear')
+            for _ in range(3):
+                page.evaluate('async()=>{__MISTRAL_DEBUG.v060OsmTick();await new Promise(r=>setTimeout(r,40));__MISTRAL_DEBUG.v060OsmTick()}')
+                debug('v060OsmClear')
+            check('OSM : annulation, couche vide', not debug('v060OsmInfo')['ids'])
+            reloaded = osm_ready()
+            check('OSM : rechargement après annulation identique', reloaded['ids'] == port['ids'] and not reloaded['errors'], reloaded['errors'])
+            page.route('**/data/osm/**', lambda r: r.fulfill(status=404, body=''))
+            debug('v060OsmClear')
+            page.wait_for_timeout(300)
+            healthy('atlas OSM absent : territoire toujours rendu', frame(2))
+            check('atlas OSM absent : couche vide sans erreur', not debug('v060OsmInfo')['ids'] and not debug('v060OsmInfo')['errors'])
+            page.unroute('**/data/osm/**')
+            page.route('**/data/osm/tile-*', lambda r: r.fulfill(status=200, body='{}'))
+            debug('v060OsmClear')
+            broken = osm_ready()
+            check('tuile OSM altérée : refusée et signalée', not broken['ids'] and broken['errors'], broken['errors'])
         else:
             boot('')
             legacy = frame()
