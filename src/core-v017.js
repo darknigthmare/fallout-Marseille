@@ -3645,7 +3645,7 @@ function bindUI(){
   $('hackAbort').onclick=()=>closeHack();$('hackCheck').onclick=checkHack;$('projectionAbort').onclick=()=>closeProjection();$('projectionCheck').onclick=checkProjection;$('btnContinueExplore').onclick=continueExplore;$('btnEndingMenu').onclick=()=>{$('endingScreen').classList.remove('active');showMenu()};
   document.querySelectorAll('#pipTabs button').forEach(b=>b.onclick=()=>setPipTab(b.dataset.tab));
   $('gameCanvas').addEventListener('click',()=>{audio.ensure();if(mode==='PLAYING'&&document.pointerLockElement!==$('gameCanvas')&&matchMedia('(pointer:fine)').matches)$('gameCanvas').requestPointerLock?.()});
-  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===$('gameCanvas')&&mode==='PLAYING'){state.player.yaw+=e.movementX*.0018*settings.sensitivity;state.player.pitch=clamp(state.player.pitch-e.movementY*.0016*settings.sensitivity,-1.3,1.3)}});
+  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===$('gameCanvas')&&mode==='PLAYING'){const k=settings.sensitivity/(globalThis.v064Zoom||1);state.player.yaw+=e.movementX*.0018*k;state.player.pitch=clamp(state.player.pitch-e.movementY*.0016*k,-1.3,1.3)}});
   document.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===$('gameCanvas')&&mode==='PLAYING')fireWeapon()});
   document.addEventListener('keydown',handleKeyDown);document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchMove={x:0,y:0}});window.addEventListener('resize',()=>{renderer?.resize();sky?.resize()});setupTouch();
 }

@@ -47,7 +47,9 @@ jobs:
           node tests/expansion/terrain_seam.cjs
           node --test tests/expansion/sculpt.cjs
           node --test tests/expansion/cover.cjs
+          node --test tests/expansion/fps_view.cjs
           python tests/expansion/next_gen_browser.py
+          python tests/expansion/fps_view_browser.py
 
       - name: Rapports et captures y compris en cas d echec
         if: always()

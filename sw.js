@@ -1,5 +1,5 @@
 /* v0.50: cache the application shell, never substitute HTML for missing PBF/DEM. */
-const CACHE='fallout-mistral-v050-7796a9f5bb2a923a';
+const CACHE='fallout-mistral-v050-bc1135c83f8f249e';
 const CORE=['./','./index.html','./JOUER_FALLOUT_MISTRAL_v0.50.html','./manifest.webmanifest','./icons/mistral-192.png','./icons/mistral-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('fallout-mistral-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
