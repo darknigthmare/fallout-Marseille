@@ -58,12 +58,33 @@ Tout est sculpté par le code, sans fichier importé ni service payant (`23d_scu
   et goule ; six variantes de visage et de carrure ; squelette de 13 os.
 - **Bêtes** : douze gabarits dédiés et un griffemort ; les autres espèces reçoivent une peau
   continue tirée de leur assemblage d'origine.
-- **Objets** : arêtes biseautées et usées, métal, feuillages, conifères, rochers, massifs de fond.
+- **Espèces et robots de la bible** : une sculpture propre à chacun (`23d_sculpt_species.js`) :
+  insectes, oiseaux, rongeurs, crustacés, poissons, plantes, agents, véhicules automates. Gilet,
+  armure de chantier et parure royale sont moulés sur le corps au lieu d'être des blocs.
+- **Objets** : arêtes biseautées et usées, métal, feuillages, conifères, rochers.
 - **Arme en main** : même géométrie, lissée et éclairée par la scène.
 
 Un Worker fabrique les maillages ; l'assemblage d'origine reste visible en attendant et au-delà de
 60 m. Zones de tir, collisions et IA lisent toujours cet assemblage : la silhouette affichée peut
-donc différer légèrement de la zone touchée. Robots et drones gardent leurs pièces, biseautées.
+donc différer légèrement de la zone touchée. Les robots et drones plus anciens que la bible gardent
+leurs pièces, biseautées.
+
+## Sol et massifs
+
+- **Couvert végétal** (`23f_cover.js`) : touffes, coussins de garrigue et cailloux instanciés autour du
+  joueur, agités par le vent. Portée 34 m en qualité haute, 22 m en moyenne ; absent en qualité basse.
+  Le tirage dépend de la cellule de 8 m du monde : même endroit, même herbe.
+- Sur le territoire réel, l'herbe suit les zones végétales OpenStreetMap et les bois de l'IGN ; jamais
+  sur une voie, un bâtiment, l'eau ou une altitude inconnue. L'emplacement de chaque touffe est décoratif.
+- Dans les instances, seulement sur les sols de terre ou d'herbe. Aucune collision, aucun effet de jeu.
+- **Massifs de fond** : les pics coniques des instances sont dessinés en chaînons calcaires. Ce décor
+  fictif ne représente aucun relief mesuré.
+
+## Sens du regard
+
+Un acteur visant une cible sur le côté était dessiné en miroir et percevait du même mauvais côté. Il
+regarde maintenant sa cible, et son cône de vue suit son regard. **Effet de jeu** : l'approche dans le
+dos fonctionne là où l'ennemi tourne réellement le dos. Angles, distances et dégâts sont inchangés.
 
 ## Repli
 
@@ -96,6 +117,7 @@ node tests/expansion/renderer_batches.cjs
 node tests/expansion/osm_world.cjs
 node tests/expansion/terrain_seam.cjs
 node --test tests/expansion/sculpt.cjs
+node --test tests/expansion/cover.cjs
 python tests/expansion/next_gen_browser.py
 # avec serve_game.py lancé et les cartes installées :
 python tests/expansion/next_gen_browser.py --url http://127.0.0.1:8765/index.html
@@ -103,7 +125,7 @@ python tests/expansion/next_gen_browser.py --url http://127.0.0.1:8765/index.htm
 
 [Captures avant et après](../verification/next-gen-2026-12-22/) : pages réelles du jeu,
 positions, heures et météos choisies par script.
-Les deux images `galerie_*` alignent des personnages et créatures placés par script, sans interface.
+Les images `galerie_*` alignent des personnages et créatures placés par script, sans interface.
 
 ## Limites
 
@@ -111,5 +133,7 @@ Les deux images `galerie_*` alignent des personnages et créatures placés par s
 - Les reflets de l'eau ne voient que l'image ; le sol mouillé reflète seulement le ciel.
 - L'ancien rendu ne reçoit ni la nouvelle eau, ni le sol peint, ni les modèles sculptés.
 - Modèles sans photogrammétrie ni capture de mouvement ; pas d'expression faciale ni de tissu simulé.
+- Le remplissage d'une cellule d'herbe prend environ 3 ms sur ce processeur au repos, 5 ms au pire
+  (parc Borély, 36 cellules), une par image au plus après le premier affichage.
 - Pendant un geste de la main, un personnage reprend son assemblage d'origine.
 - Après un aller-retour, de petites façades peuvent être refaites : leur cache est plafonné à 8 Mo.

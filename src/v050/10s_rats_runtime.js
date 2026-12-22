@@ -67,7 +67,7 @@ if(typeof baseState==='function'&&typeof MistralRats!=='undefined'){
    const fleeing=M.retreating(owner.v072Rats),p=owner.player.pos,origin=[e.pos[0],.55,e.pos[2]],d=Math.hypot(p[0]-e.pos[0],p[2]-e.pos[2]);
    if(fleeing){e.r72Wind=null;e.alerted=false;}
    else if(e.r72Wind){combat=true;e.r72Wind.elapsed+=dt;e.state='windup';if(e.r72Wind.elapsed>=.65){if(M.bite(origin,e.r72Wind.target,p,lineOfSight(origin,p)))hurtPlayer(7*(1-a.arms/100),e.name+' · morsure');e.r72Wind=null;e.r72Cooldown=2.1;updateHUD();}continue;}
-   else{e.r72Cooldown=Math.max(0,(e.r72Cooldown||0)-dt);if(d<=2.4&&Math.abs(p[1]-.55)<2.1&&lineOfSight(origin,p)){combat=true;if(e.r72Cooldown<=0){e.r72Wind={target:p.slice(),elapsed:0};e.yaw=Math.atan2(p[0]-e.pos[0],-(p[2]-e.pos[2]));e.state='windup';subtitle(e.name,'MORSURE — reculez ou quittez l’axe.',900);continue;}}}
+   else{e.r72Cooldown=Math.max(0,(e.r72Cooldown||0)-dt);if(d<=2.4&&Math.abs(p[1]-.55)<2.1&&lineOfSight(origin,p)){combat=true;if(e.r72Cooldown<=0){e.r72Wind={target:p.slice(),elapsed:0};e.yaw=Math.atan2(e.pos[0]-p[0],e.pos[2]-p[2]);e.state='windup';subtitle(e.name,'MORSURE — reculez ou quittez l’axe.',900);continue;}}}
    const step=M.move(owner.v072Rats,e.r72Id,Math.max(1,Math.round(dt*(fleeing?1600:650)*(1-a.legs/100)*(a.slow>0?.55:1))));
    if(collidesAt(step.position[0],step.position[2],.46,1.65))continue;
    const before=step.arrived?copy(owner):null;owner.v072Rats=step.ledger;if(step.arrived&&!checkpoint(owner,w,before,'Arrivée au refuge non sauvegardée.'))break;

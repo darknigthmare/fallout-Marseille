@@ -1,94 +1,281 @@
 {
- "scope": "Smoke navigateur du rendu WebGL2 sur la page de production.\n\nSans argument : Aubagne, Abri 113, repli, qualités, sauvegarde (aucune carte requise).\n--url http://127.0.0.1:8765/index.html (serve_game.py + pack IGN) : ajoute un\naller-retour dans Marseille. Positions scriptées, rendu logiciel : ni partie\nhumaine, ni mesure de performance GPU.\n",
- "passed": 4,
- "failed": 0,
- "checks": [
-  {
-   "name": "Marseille : pipeline actif sans erreur",
-   "ok": true,
-   "detail": {
-    "glError": 0,
-    "min": 13,
-    "max": 210.33333333333334,
-    "active": true,
-    "error": null,
-    "software": true,
-    "tier": 0,
-    "scale": 1,
-    "weather": {
-     "cover": 0.36,
-     "density": 0.75,
-     "wind": [
-      4,
-      3
-     ],
-     "haze": 1,
-     "precip": 0,
-     "rad": 0,
-     "cirrus": 0.35,
-     "wet": 0,
-     "offset": [
-      0,
-      0
-     ],
-     "type": "clear"
+  "scope": "Smoke navigateur du rendu WebGL2 sur la page de production.\n\nSans argument : Aubagne, Abri 113, repli, qualités, sauvegarde (aucune carte requise).\n--url http://127.0.0.1:8765/index.html (serve_game.py + pack IGN) : ajoute un\naller-retour dans Marseille. Positions scriptées, rendu logiciel : ni partie\nhumaine, ni mesure de performance GPU.\n",
+  "passed": 16,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Marseille : pipeline actif sans erreur",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 15,
+        "max": 239.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.36,
+          "density": 0.75,
+          "wind": [
+            4,
+            3
+          ],
+          "haze": 1,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.35,
+          "wet": 0,
+          "offset": [
+            0,
+            0
+          ],
+          "type": "clear"
+        },
+        "exposure": 0.23664365273035914,
+        "sun": [
+          0.6984011233337103,
+          0.6155629386344343,
+          0.3651275660723952
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 10490,
+          "triangles": 601616,
+          "bufferGroups": 368,
+          "drawCalls": 166,
+          "shadowCalls": 435,
+          "instances": 18,
+          "culled": 202,
+          "batchedMeshes": 10439,
+          "batchGroups": 285,
+          "batchBuilds": 285,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 2040.4,
+            "total": 2492.4
+          }
+        }
+      }
     },
-    "exposure": 0.23664365273035914,
-    "sun": [
-     0.6984011233337103,
-     0.6155629386344343,
-     0.3651275660723952
-    ],
-    "r": {
-     "backend": "WebGL2 HDR",
-     "customMeshes": 8796,
-     "triangles": 139246,
-     "bufferGroups": 268,
-     "drawCalls": 103,
-     "shadowCalls": 321,
-     "instances": 36,
-     "culled": 167,
-     "batchedMeshes": 8776,
-     "batchGroups": 218,
-     "batchBuilds": 218,
-     "resolution": [
-      640,
-      360
-     ],
-     "tier": 0,
-     "cpu": {
-      "gather": 2258.6,
-      "total": 2361.4
-     }
+    {
+      "name": "second aller-retour : moins de 15 % des lots refaits",
+      "ok": true,
+      "detail": [
+        285,
+        344,
+        385,
+        428,
+        440,
+        452,
+        463,
+        475,
+        487,
+        500,
+        511
+      ]
+    },
+    {
+      "name": "retour au départ : même image",
+      "ok": true,
+      "detail": 1.6250000000000002
+    },
+    {
+      "name": "eau et sol OSM : aucun repli",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 15,
+        "max": 239.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.36,
+          "density": 0.75,
+          "wind": [
+            4,
+            3
+          ],
+          "haze": 1,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.35,
+          "wet": 0,
+          "offset": [
+            11,
+            8.25
+          ],
+          "type": "clear"
+        },
+        "exposure": 0.23664365273035914,
+        "sun": [
+          0.6984011233337103,
+          0.6155629386344343,
+          0.3651275660723952
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 10888,
+          "triangles": 730762,
+          "bufferGroups": 521,
+          "drawCalls": 229,
+          "shadowCalls": 65,
+          "instances": 594,
+          "culled": 298,
+          "batchedMeshes": 10800,
+          "batchGroups": 400,
+          "batchBuilds": 637,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 434,
+            "total": 461.4
+          }
+        }
+      }
+    },
+    {
+      "name": "Vieux-Port : masque d’eau, berges et sol peints",
+      "ok": true,
+      "detail": {
+        "mask": true,
+        "paints": 28,
+        "builds": 4,
+        "meshes": 4,
+        "shores": 459
+      }
+    },
+    {
+      "name": "mer : FFT GPU conforme à la somme directe",
+      "ok": true,
+      "detail": {
+        "worst": 4.299418791470222e-05,
+        "peak": 0.2585765639529379
+      }
+    },
+    {
+      "name": "OSM : objets et provenance présents",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "OSM : identités uniques",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "OSM : autre quartier chargé",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "OSM : aller-retour, mêmes identités",
+      "ok": true,
+      "detail": [
+        398,
+        398
+      ]
+    },
+    {
+      "name": "OSM : annulation, couche vide",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "OSM : rechargement après annulation identique",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "atlas OSM absent : territoire toujours rendu",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 9,
+        "max": 240.33333333333334,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.36,
+          "density": 0.75,
+          "wind": [
+            4,
+            3
+          ],
+          "haze": 1,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.35,
+          "wet": 0,
+          "offset": [
+            13,
+            9.75
+          ],
+          "type": "clear"
+        },
+        "exposure": 0.23664365273035914,
+        "sun": [
+          0.6984011233337103,
+          0.6155629386344343,
+          0.3651275660723952
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 10490,
+          "triangles": 644796,
+          "bufferGroups": 368,
+          "drawCalls": 176,
+          "shadowCalls": 57,
+          "instances": 856,
+          "culled": 202,
+          "batchedMeshes": 10439,
+          "batchGroups": 285,
+          "batchBuilds": 922,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 16.4,
+            "total": 33.6
+          }
+        }
+      }
+    },
+    {
+      "name": "atlas OSM absent : couche vide sans erreur",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tuile OSM altérée : refusée et signalée",
+      "ok": true,
+      "detail": [
+        "Taille de source incohérente",
+        "Taille de source incohérente",
+        "Taille de source incohérente",
+        "Taille de source incohérente"
+      ]
+    },
+    {
+      "name": "aucune erreur de page",
+      "ok": true,
+      "detail": []
     }
-   }
-  },
-  {
-   "name": "second aller-retour : moins de 15 % des lots refaits",
-   "ok": true,
-   "detail": [
-    218,
-    265,
-    300,
-    328,
-    328,
-    340,
-    351,
-    351,
-    363,
-    374,
-    385
-   ]
-  },
-  {
-   "name": "retour au départ : même image",
-   "ok": true,
-   "detail": 0.147569444444444
-  },
-  {
-   "name": "aucune erreur de page",
-   "ok": true,
-   "detail": []
-  }
- ]
+  ]
 }

@@ -34,7 +34,7 @@ vec4 bone(float s,int k){return texelFetch(uBones,ivec2(int(uPart.x+s+.5)*4+k,in
 vec4 pose(inout vec3 p,inout vec3 n){vec4 q=vec4(p,1.),c=vec4(0.);vec3 P=vec3(0.),M=vec3(0.);for(int k=0;k<2;k++){float s=k<1?aColor.x:aColor.y,w=k<1?aColor.z:1.-aColor.z;if(w<.001)continue;vec4 a=bone(s,0),b=bone(s,1),d=bone(s,2),e=bone(s,3);P+=w*vec3(dot(a,q),dot(b,q),dot(d,q));M+=w*vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n));c.rgb+=w*e.rgb;if(k<1)c.a=e.a;}p=P;n=normalize(M);return c;}
 #endif
 `;
- const sceneV=head+attrs+`uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
+ const sceneV=head+'\n#ifdef GRASS\nuniform vec3 uShift;uniform float uReach;\n'+V060_WATER_GLSL.mask+V060_GROUND_GLSL.read+'#endif\n'+attrs+`uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
 out vec3 vR,vN,vC,vD,vON;out vec4 vX;
 #ifdef BEVEL
 flat out float vSmall;
@@ -49,6 +49,7 @@ void main(){
 #ifdef HELD
  vR=uR*aPosition.x+uU*aPosition.y-uF*aPosition.z;vN=uR*aNormal.x+uU*aNormal.y-uF*aNormal.z;vON=aNormal;vC=aColor;vX=vec4(0.,1.,1.,1.);vD=aPosition;gl_Position=uVP*vec4(aPosition,1.);return;
 #endif
+`+V063_COVER_GLSL+`
  vec3 l=aPosition*i1.xyz;
 #ifdef BEVEL
  {float m=min(i1.x,min(i1.y,i1.z));vSmall=1.-smoothstep(2.6,4.,max(i1.x,max(i1.y,i1.z)));l+=aColor*min(.045,m*.13);}

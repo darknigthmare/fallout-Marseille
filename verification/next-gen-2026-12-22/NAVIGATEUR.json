@@ -1,6 +1,6 @@
 {
   "scope": "Smoke navigateur du rendu WebGL2 sur la page de production.\n\nSans argument : Aubagne, Abri 113, repli, qualités, sauvegarde (aucune carte requise).\n--url http://127.0.0.1:8765/index.html (serve_game.py + pack IGN) : ajoute un\naller-retour dans Marseille. Positions scriptées, rendu logiciel : ni partie\nhumaine, ni mesure de performance GPU.\n",
-  "passed": 14,
+  "passed": 17,
   "failed": 0,
   "checks": [
     {
@@ -23,7 +23,7 @@
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 15,
+        "min": 13.666666666666666,
         "max": 197.33333333333334,
         "active": true,
         "error": null,
@@ -57,11 +57,11 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 46838,
+          "triangles": 308513,
           "bufferGroups": 0,
-          "drawCalls": 21,
-          "shadowCalls": 7,
-          "instances": 2633,
+          "drawCalls": 77,
+          "shadowCalls": 13,
+          "instances": 4678,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
@@ -72,8 +72,8 @@
           ],
           "tier": 0,
           "cpu": {
-            "gather": 12.4,
-            "total": 20.8
+            "gather": 8.9,
+            "total": 45.6
           }
         }
       }
@@ -83,7 +83,7 @@
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 17,
+        "min": 11.666666666666666,
         "max": 211.33333333333334,
         "active": true,
         "error": null,
@@ -117,11 +117,11 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 46838,
+          "triangles": 281409,
           "bufferGroups": 0,
-          "drawCalls": 21,
-          "shadowCalls": 8,
-          "instances": 2633,
+          "drawCalls": 53,
+          "shadowCalls": 17,
+          "instances": 3865,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
@@ -133,7 +133,7 @@
           "tier": 0,
           "cpu": {
             "gather": 6.3,
-            "total": 15.1
+            "total": 33.5
           }
         }
       }
@@ -143,7 +143,7 @@
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 7,
+        "min": 4,
         "max": 232.33333333333334,
         "active": true,
         "error": null,
@@ -177,11 +177,11 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 41798,
+          "triangles": 457307,
           "bufferGroups": 0,
-          "drawCalls": 20,
-          "shadowCalls": 8,
-          "instances": 2440,
+          "drawCalls": 60,
+          "shadowCalls": 22,
+          "instances": 3591,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
@@ -192,8 +192,8 @@
           ],
           "tier": 0,
           "cpu": {
-            "gather": 9.1,
-            "total": 11.6
+            "gather": 4.2,
+            "total": 6.5
           }
         }
       }
@@ -203,7 +203,7 @@
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 7.333333333333333,
+        "min": 6.333333333333333,
         "max": 236.66666666666666,
         "active": true,
         "error": null,
@@ -237,11 +237,11 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 46838,
+          "triangles": 468461,
           "bufferGroups": 0,
-          "drawCalls": 21,
-          "shadowCalls": 8,
-          "instances": 2633,
+          "drawCalls": 62,
+          "shadowCalls": 26,
+          "instances": 3790,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
@@ -252,19 +252,31 @@
           ],
           "tier": 0,
           "cpu": {
-            "gather": 3.7,
-            "total": 6.8
+            "gather": 2.6,
+            "total": 5.8
           }
         }
       }
     },
     {
-      "name": "redimensionnement",
+      "name": "modèles sculptés : fabriqués et dessinés",
+      "ok": true,
+      "detail": {
+        "built": 7,
+        "ms": 0,
+        "drawn": 11,
+        "queued": 0,
+        "rigs": 7,
+        "held": true
+      }
+    },
+    {
+      "name": "Aubagne : couvert végétal",
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 8,
-        "max": 236,
+        "min": 6,
+        "max": 236.66666666666666,
         "active": true,
         "error": null,
         "software": true,
@@ -283,8 +295,8 @@
           "cirrus": 0.5,
           "wet": 0,
           "offset": [
-            -3.75,
-            -3
+            -8.75,
+            -7
           ],
           "type": "cloudy"
         },
@@ -297,34 +309,44 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 42220,
+          "triangles": 717901,
           "bufferGroups": 0,
-          "drawCalls": 20,
-          "shadowCalls": 8,
-          "instances": 2402,
+          "drawCalls": 97,
+          "shadowCalls": 32,
+          "instances": 4529,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
           "batchBuilds": 0,
           "resolution": [
-            480,
-            300
+            640,
+            360
           ],
           "tier": 0,
           "cpu": {
-            "gather": 4.1,
-            "total": 10.3
+            "gather": 4,
+            "total": 6.8
           }
         }
       }
     },
     {
-      "name": "intérieur Abri 113",
+      "name": "couvert : touffes dessinées, portée bornée",
+      "ok": true,
+      "detail": {
+        "cells": 56,
+        "blades": 2014,
+        "filled": 78,
+        "reach": 34
+      }
+    },
+    {
+      "name": "redimensionnement",
       "ok": true,
       "detail": {
         "glError": 0,
-        "min": 13.333333333333334,
-        "max": 164.66666666666666,
+        "min": 5.666666666666667,
+        "max": 235.33333333333334,
         "active": true,
         "error": null,
         "software": true,
@@ -343,8 +365,68 @@
           "cirrus": 0.5,
           "wet": 0,
           "offset": [
-            -4.720999999998603,
-            -3.7767999999988824
+            -11.25,
+            -9
+          ],
+          "type": "cloudy"
+        },
+        "exposure": 9.011775748370463,
+        "sun": [
+          0.49384417029756883,
+          -0.5152244033242173,
+          -0.7004725188630245
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 681471,
+          "bufferGroups": 0,
+          "drawCalls": 71,
+          "shadowCalls": 29,
+          "instances": 3480,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            480,
+            300
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 3.5,
+            "total": 7
+          }
+        }
+      }
+    },
+    {
+      "name": "intérieur Abri 113",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 13.333333333333334,
+        "max": 179.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.7,
+          "density": 1,
+          "wind": [
+            -5,
+            -4
+          ],
+          "haze": 1.6,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.5,
+          "wet": 0,
+          "offset": [
+            -12.5,
+            -10
           ],
           "type": "cloudy"
         },
@@ -357,11 +439,11 @@
         "r": {
           "backend": "WebGL2 HDR",
           "customMeshes": 0,
-          "triangles": 38562,
+          "triangles": 171950,
           "bufferGroups": 0,
-          "drawCalls": 8,
+          "drawCalls": 17,
           "shadowCalls": 0,
-          "instances": 1367,
+          "instances": 1339,
           "culled": 0,
           "batchedMeshes": 0,
           "batchGroups": 0,
@@ -372,8 +454,8 @@
           ],
           "tier": 0,
           "cpu": {
-            "gather": 4.2,
-            "total": 5.3
+            "gather": 1.5,
+            "total": 3.6
           }
         }
       }
@@ -401,7 +483,7 @@
         "error": null,
         "software": true,
         "tier": 0,
-        "scale": 0.64,
+        "scale": 1,
         "weather": {
           "cover": 0.9,
           "density": 1.35,
@@ -415,16 +497,16 @@
           "cirrus": 0,
           "wet": 1,
           "offset": [
-            -47.222999999999985,
-            -41.976000000000006
+            -31.5,
+            -28
           ],
           "type": "rain"
         },
-        "exposure": 11.55151037816643,
+        "exposure": 11.548422416520062,
         "sun": [
-          0.9138842497582917,
-          -0.16535618930900356,
-          -0.3707733926550412
+          0.913031927435775,
+          -0.16686450400906486,
+          -0.3721947565250247
         ]
       }
     },

@@ -41,7 +41,7 @@ function v020Move(n,target,speed,dt){
   }else n.v020Route=null;
   let dx=aim[0]-n.pos[0],dz=aim[2]-n.pos[2],len=Math.hypot(dx,dz);if(len<.05)return true;const step=Math.min(len,speed*dt);dx=dx/len*step;dz=dz/len*step;
   const before=[...n.pos],tryMove=(x,z)=>{const y=groundHeightAt(x,z,n.pos[1]||0);if(Math.abs(y-(n.pos[1]||0))>.75||collidesAt(x,z,.36,y+1.5))return; n.pos=[x,y,z];};
-  tryMove(n.pos[0]+dx,n.pos[2]);tryMove(n.pos[0],n.pos[2]+dz);n.moving=dist2(before,n.pos)>.0001;if(n.moving)n.yaw=Math.atan2(dx,-dz);return n.moving;
+  tryMove(n.pos[0]+dx,n.pos[2]);tryMove(n.pos[0],n.pos[2]+dz);n.moving=dist2(before,n.pos)>.0001;if(n.moving)n.yaw=Math.atan2(-dx,-dz);return n.moving;
 }
 updateNPCSchedules=function(dt){
   if(!world||world.id==='vault')return;
@@ -75,7 +75,7 @@ updateCompanion=function(dt){
   if(d.id==='naima'&&dist2(a.pos,p)<5&&lineOfSight([a.pos[0],a.pos[1]+1.3,a.pos[2]],p)&&state.player.hp<state.player.maxHp*.4&&a.healCooldown<=0){state.player.hp=Math.min(state.player.maxHp,state.player.hp+18);a.healCooldown=35;subtitle('Naïma','Restez près de moi. Je comprime la blessure.');}
   if(c.fire==='defend'&&a.attackCooldown<=0){const origin=[a.pos[0],a.pos[1]+(d.type==='dog'?.55:1.35),a.pos[2]],range=d.type==='dog'?2.2:17;
     const targets=world.enemies.filter(e=>e.alive&&e.alerted&&dist2(a.pos,e.pos)<=range&&lineOfSight(origin,[e.pos[0],e.pos[1]+.9,e.pos[2]])).sort((x,y)=>dist2(a.pos,x.pos)-dist2(a.pos,y.pos));
-    if(targets.length){const e=targets[0];a.yaw=Math.atan2(e.pos[0]-a.pos[0],-(e.pos[2]-a.pos[2]));damageEnemy(e,(d.damage||8)*(1+companionLoyalty(d.id)/300),d.type==='dog'?'legs':'body');a.attackCooldown=d.cooldown||1.5;}
+    if(targets.length){const e=targets[0];a.yaw=Math.atan2(a.pos[0]-e.pos[0],a.pos[2]-e.pos[2]);damageEnemy(e,(d.damage||8)*(1+companionLoyalty(d.id)/300),d.type==='dog'?'legs':'body');a.attackCooldown=d.cooldown||1.5;}
   }
   if(d.type==='dog')state.flags.rouxPos=[...a.pos];
   else v020Separate(world.npcs.filter(n=>n.alive));

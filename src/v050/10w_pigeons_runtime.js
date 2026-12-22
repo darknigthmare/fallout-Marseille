@@ -118,7 +118,7 @@ if(typeof baseState==='function'&&typeof MistralPigeons!=='undefined'){
  // Their bespoke low-poly bodies and two wing poses are rendered here.
  function birdDraw(id,t){
   const l=state.v074Pigeons,m=l.mail[id],p=m.pos.map(n=>n/1000),fly=m.phase==='flying';
-  const out=[],target=fly?M.ROUTES[id][m.waypoint]:[m.pos[0],m.pos[1],m.pos[2]-1000],yaw=Math.atan2(target[0]-m.pos[0],-(target[2]-m.pos[2])),c=Math.cos(yaw),s=Math.sin(yaw);
+  const out=[],target=fly?M.ROUTES[id][m.waypoint]:[m.pos[0],m.pos[1],m.pos[2]-1000],yaw=Math.atan2(m.pos[0]-target[0],m.pos[2]-target[2]),c=Math.cos(yaw),s=Math.sin(yaw);
   const part=(mesh,off,size,color,emissive=0)=>out.push({mesh,pos:[p[0]+off[0]*c+off[2]*s,p[1]+off[1],p[2]-off[0]*s+off[2]*c],scale:size,color,rotY:yaw,emissive});
   const grey=id==='soins'?[.42,.46,.50]:[.51,.48,.44],ring=id==='soins'?[.20,.55,.70]:[.70,.33,.20];
   part('sphere',[0,.26,0],[.58,.55,.78],grey);part('sphere',[0,.59,-.28],[.33,.38,.35],[.34,.39,.41]);

@@ -28,7 +28,7 @@ class V059Pipeline{
   this.programs={};this.targets=[];this.fbo=gl.createFramebuffer();this.cascades=[];
   this.noise=this.makeNoise();this.detail=this.makeDetail();
   this.skyTex=this.tex2D(MistralSky.LW,MistralSky.LH,gl.RGBA16F);this.skyKey='';this.ambient=null;
-  this.water=new V060Water(this);this.ground=new V060Ground(this);this.models=new V061Models(this);this.hands=new V061Hands(this);this.inst=gl.createBuffer();this.vaos=new WeakMap();
+  this.water=new V060Water(this);this.ground=new V060Ground(this);this.models=new V061Models(this);this.cover=new V063Cover(this);this.hands=new V061Hands(this);this.inst=gl.createBuffer();this.vaos=new WeakMap();
   this.lods={...this.models.kinds,cube:[this.models.cube,r.meshes.cube,r.meshes.cube],roof:[r.meshes.roof],wedge:[r.meshes.wedge],
    sphere:[r.createMesh(sphereData(14,22)),r.meshes.sphere,r.createMesh(sphereData(4,6))],
    cylinder:[this.models.cyl[0],this.models.cyl[1],r.createMesh(cylinderData(5))],cone:[r.meshes.cone,r.meshes.cone,r.createMesh(coneData(5))]};
@@ -73,10 +73,10 @@ class V059Pipeline{
   const{prepared}=v018PrepareGL(this.r,draws),prims=[],geo=[],ground=[],road=[],leaf=[],water=[],clear=[],lamps=new Map(),slots={},fake={uniform3fv(){},uniform1f(k,v){slots[k]=v;}},probe={gl:fake,_v028U:{uWristPos:'p',uWristColor:'c',uWristOn:'on',uWristVisible:'visible',uLocalAmbient:'ambient'}};
   for(const d of prepared){if(d.hidden)continue;v028SetGLPiece(probe,d);const visible=slots.visible,ambient=slots.ambient;
    if(d._v018Batch||v018Custom(d)){const item={d,meshes:d._v018Batch?d._v018Batch.meshes:v018GeoMeshes(this.r,d),visible,ambient,alpha:d.alpha??1};if(item.alpha<1)clear.push(item);else{const k=world?.v046?v060Layer(d):'solid';if(k==='sea')continue;({ground,road,leaf,water}[k]||geo).push(item);}continue;}
-   const s=d.scale||[1,1,1],rel=vSub(d.pos,cam),item={d,s,rel,radius:Math.hypot(s[0],s[1],s[2])*.5,visible,ambient,alpha:d.alpha??1};if(!this.lods[d.mesh||'cube'])continue;if(d.v061){let l=tagged.get(d.v061);if(!l)tagged.set(d.v061,l=[]);l.push(item);}else(item.alpha<1?clear:d.v061Kind==='leaf'||d.v061Kind==='conifer'?leaves:prims).push(item);
+   const s=d.scale||[1,1,1],rel=vSub(d.pos,cam),item=d.v063Ridge?{d:d.v063Ridge,s:d.v063Ridge.scale,rel:vSub(d.v063Ridge.pos,cam),radius:Math.hypot(...d.v063Ridge.scale)*.5,visible,ambient,alpha:1}:{d,s,rel,radius:Math.hypot(s[0],s[1],s[2])*.5,visible,ambient,alpha:d.alpha??1};if(!this.lods[d.mesh||'cube'])continue;if(d.v061){let l=tagged.get(d.v061);if(!l)tagged.set(d.v061,l=[]);l.push(item);}else(item.alpha<1?clear:d.v061Kind==='leaf'||d.v061Kind==='conifer'?leaves:prims).push(item);
    if((d.emissive||0)>=.15&&Math.max(...s)<3){const q=vLen(rel);if(q<75){const c=d.color||COLORS.white,k=d.pos.map(v=>Math.round(v/3)).join();let l=lamps.get(k);if(!l)lamps.set(k,l={p:[0,0,0],c:[0,0,0],w:0});const w=Math.max(.35,d.emissive)*Math.min(1.5,.35+item.radius);for(let i=0;i<3;i++){l.p[i]+=rel[i]*w;l.c[i]=Math.max(l.c[i],c[i]**2.2*w);}l.w+=w;}}
   }
-  const actors=this.models.resolve(tagged,prims,cam);
+  const actors=this.models.resolve(tagged,prims,cam,leaves);
   return{prims,leaves,actors,geo,ground,road,leaf,water,clear,lamps:[...lamps.values()].map(l=>{const p=l.p.map(v=>v/l.w);return{p,c:l.c,q:vLen(p)};}).sort((a,b)=>a.q-b.q).slice(0,12)};
  }
  /* px : pixels par radian. Moins d'un pixel → non dessiné ; sinon maillage selon la taille. */
@@ -121,6 +121,7 @@ class V059Pipeline{
   {const p=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps+'#define BEVEL 1\n');this.use(p,[shared,shadow,uniforms]);p.u.uObject?.(1);add(this.drawInstances(near_,true));}
   if(g.actors.length){const p=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps+'#define SKIN 1\n');this.use(p,[shared,shadow,uniforms]);add(this.models.draw(g.actors,p,inView));}
   if(g.leaves.length){gl.disable(gl.CULL_FACE);const p=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps+'#define LEAF 1\n');this.use(p,[shared,shadow,uniforms]);p.u.uObject?.(0);add(this.drawInstances(this.instances(g.leaves,inView,px,.8)));}
+  if(outdoor){const list=this.cover.update(cam);if(list.length){gl.disable(gl.CULL_FACE);const p=this.program('scène',V059_GLSL.sceneV,V059_GLSL.sceneF,taps+'#define GRASS 1\n');this.use(p,[shared,shadow,uniforms,maskU,zoneU]);p.u.uObject?.(0);add(this.cover.draw(list,p,cam,inView));}}
   if(outdoor){const depth=gl.LEQUAL;this.flat();gl.enable(gl.DEPTH_TEST);gl.depthFunc(depth);this.use(this.program('ciel',V059_GLSL.full,V059_GLSL.skyF),[shared,{uSun:sun.s,uMoon:sun.m,uSunDisc:sun.disc,uCloud:this.cloud}]);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);}
   // Eau : relit l'image opaque pour ses reflets et sa transparence.
   let clearCalls=0;if(outdoor&&world?.v046&&(this.water.any||g.water.length)){const sea=this.water.sea(w.wind,cam,this.time||0);
@@ -172,5 +173,5 @@ function v059AtmosphereAfterInit(){
  if(new URLSearchParams(location.search).get('render')==='nextgen')V059.force=true;
  // Le ciel 2D reste la solution de repli et le fond des intérieurs.
  const draw=sky.draw.bind(sky);sky.draw=function(env,ts){if(!v059Active()||!v059Outdoor(env))return draw(env,ts);const s=MistralSky.sun(state.worldTime??12),c=getCamera(ts/1000);V046.sky={worldAzimuth:Math.atan2(s[0],-s[2]),worldElevation:Math.asin(s[1]),cameraDirection:vNorm(c.dir),screen:null};};
- Object.assign(window.__MISTRAL_DEBUG,{v061Info:()=>renderer?.v059?{...renderer.v059.models.stats,rigs:renderer.v059.models.rigs.size,held:!!v061Held()}:null,v061Sea:()=>renderer?.v059?.water.check(),v060WaterInfo:()=>({mask:!!renderer?.v059?.water.any,paints:renderer?.v059?.ground.paints||0,builds:renderer?.v059?.water.builds||0,meshes:renderer?.v059?.water.meshes.size||0,shores:world?.staticDraws.filter(d=>d.geoLayer==='shore').length||0}),v059Force:v=>{V059.force=v;V059.error=null;return v059Active();},v059Weather:type=>{state.weather={type,timer:9999};V059.weather=null;return type;},v059Quality:(quality,tier=0,scale=1)=>{settings.quality=quality;V059.tier=tier;V059.scale=scale;},v059Info:()=>({active:v059Active(),error:V059.error,software:!!renderer?.v059Software,tier:V059.tier,scale:V059.scale,weather:V059.weather&&deepClone(V059.weather),exposure:V059.sun?.exposure,sun:V059.sun?.s})});
+ Object.assign(window.__MISTRAL_DEBUG,{v063CoverInfo:()=>renderer?.v059?{...renderer.v059.cover.stats,reach:renderer.v059.cover.reach()}:null,v061Info:()=>renderer?.v059?{...renderer.v059.models.stats,rigs:renderer.v059.models.rigs.size,held:!!v061Held()}:null,v061Sea:()=>renderer?.v059?.water.check(),v060WaterInfo:()=>({mask:!!renderer?.v059?.water.any,paints:renderer?.v059?.ground.paints||0,builds:renderer?.v059?.water.builds||0,meshes:renderer?.v059?.water.meshes.size||0,shores:world?.staticDraws.filter(d=>d.geoLayer==='shore').length||0}),v059Force:v=>{V059.force=v;V059.error=null;return v059Active();},v059Weather:type=>{state.weather={type,timer:9999};V059.weather=null;return type;},v059Quality:(quality,tier=0,scale=1)=>{settings.quality=quality;V059.tier=tier;V059.scale=scale;},v059Info:()=>({active:v059Active(),error:V059.error,software:!!renderer?.v059Software,tier:V059.tier,scale:V059.scale,weather:V059.weather&&deepClone(V059.weather),exposure:V059.sun?.exposure,sun:V059.sun?.s})});
 }

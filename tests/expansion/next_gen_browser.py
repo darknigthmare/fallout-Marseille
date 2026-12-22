@@ -82,7 +82,7 @@ def main():
             debug('v046SetTime', 9, 100)
             debug('v059Weather', 'clear')
             debug('v059Quality', 'medium')
-            x, z, *_ = debug('v046Project', 'geo_marseille', 43.2951, 5.3740)
+            x, _, z = debug('v046Project', 'geo_marseille', 43.2951, 5.3740)
             y = (debug('v046Height', 43.2951, 5.3740) or {}).get('height') or 0
 
             def at(dx):
@@ -160,6 +160,11 @@ def main():
                   if(i>2&&m&&m.built&&!m.queued)return m;await new Promise(r=>setTimeout(r,100));}return __MISTRAL_DEBUG.v061Info();}''')
             models = built()
             check('modèles sculptés : fabriqués et dessinés', models and models['built'] and models['drawn'] and not models['queued'] and not models.get('error'), models)
+            debug('v059Quality', 'high')
+            healthy('Aubagne : couvert végétal', frame(2))
+            cover = debug('v063CoverInfo')
+            check('couvert : touffes dessinées, portée bornée', cover['blades'] > 100 and cover['reach'] <= 34, cover)
+            debug('v059Quality', 'medium')
             page.set_viewport_size({'width': 480, 'height': 300})
             page.wait_for_timeout(300)
             healthy('redimensionnement', frame(2))

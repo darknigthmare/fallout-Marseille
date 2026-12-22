@@ -57,4 +57,3 @@ Captures du jeu : `verification/bible/`.
 - Pas de doublage, pas d’animation de métier ou de repas.
 - Un seul véhicule terrestre se conduit.
 - « Roi-Couronne », nom cité par la liste des témoins, attend une décision éditoriale face au Roi des Égouts.
-- Défaut antérieur, non corrigé : les acteurs visant une cible sur le côté sont dessinés en miroir gauche-droite. Tir et image restent cohérents entre eux.

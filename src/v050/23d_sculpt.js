@@ -49,7 +49,7 @@ const v061SculptFactory=()=>{
  const bone=(s,k)=>3+(s>0?1:0)+k*2,side=(p,s)=>[p[0]*s,p[1],p[2]]; // k : 0 bras, 1 avant-bras, 2 cuisse, 3 tibia, 4 pied
  const ZONES=['body','body','head','arm_l','arm_r','arm_l','arm_r','leg_l','leg_r','leg_l','leg_r','leg_l','leg_r'];
  const linked=(a,b)=>{if(a>b)[a,b]=[b,a];return a===0&&(b===1||b===7||b===8)||a===1&&b<5||b===a+2&&a!==1&&a!==5&&a!==6;};
- function human(role,variant=0){
+ function human(role,variant=0,gear=''){
   const g=role==='ghoul',mut=role==='mutant',wide=mut?1.24:[1,.93,1.05,.97,1.08,.92][variant%6],fat=mut?1.2:[1,.92,1.16,1.02,1.1,.94][variant%6],slim=g?.84:1,body=[],face=[],hands=[],extras=[],C=role==='sailor'?'striped':role==='medic'?'coat':'cloth',S='skin',T='trousers',L='leather',f=.0032;
   const X=(bone,meshName,pos,scale,color,emissive=0)=>extras.push({bone,mesh:meshName,pos,scale,color,emissive});
   // Bassin et jambes
@@ -91,6 +91,11 @@ const v061SculptFactory=()=>{
    const D=[.13,.14,.13];X(CHE,'cube',[.11,1.23,.165],[.045,.50,.055],D);X(CHE,'cylinder',[.11,1.56,.165],[.020,.34,.020],D);X(CHE,'cube',[.11,.97,.165],[.040,.20,.075],[.35,.22,.12]);X(CHE,'cube',[.11,1.16,.205],[.030,.13,.055],D);}
   if(role==='sailor'){face.push(cut(ell(HEA,'beanie',[0,1.640,.020],[.090,.104,.108],.003,{fold:.002}),[[0,-1,-.12,-1.630]]),cap(HEA,'beanie',[-.066,1.640,-.052],[.066,1.640,-.052],.014,.014,.012));}
   if(role==='trader'){body.push(box(CHE,'pack',[0,1.16,.205],[.33,.43,.19],.05,.004,{fold:f}),cap(CHE,'roll',[-.19,1.42,.205],[.19,1.42,.205],.066,.066,.004,{fold:f*2}),box(CHE,L,[0,1.10,.310],[.22,.18,.05],.02,.003));for(const s of[-1,1])strap(body,CHE,L,[s*.108,1.40],[s*.125,1.12],.017);face.push(ell(HEA,'pack',[0,1.668,.012],[.150,.010,.160],.008),cut(ell(HEA,'pack',[0,1.668,.016],[.088,.090,.104],.004),[[0,-1,0,-1.668]]));}
+  // Tenues de la bible, moulées sur ce corps : gilet, armure de chantier, parure royale.
+  if(gear==='vest'){for(const[y,ry,k]of[[1.235,.150,.018],[1.065,.150,.016]])body.push(cut(ell(CHE,'hivis',[0,y,.006],[(y>1.2?.178*wide:.150*fat)*slim+k,ry,(y>1.2?.116:.108*fat)*slim+k],.012,{fold:f*2}),[[0,-1,0,-.955]]));for(const y of[1.05,1.17])body.push(cut(cut(ell(CHE,'white',[0,1.15,.006],[(.172*fat)*slim+.020,.24,.118*fat*slim+.022],.002),[[0,1,0,y+.022]]),[[0,-1,0,-y+.022]]));}
+  if(gear){const metal=gear==='vest'?0:1;if(metal){for(const s of[-1,1]){const h=s*.205*wide;for(const[y,r,k]of[[1.355,.118,0],[1.318,.108,.022],[1.282,.096,.040]])body.push(cut(ell(bone(s,0),'plate',[h+s*k,y,.010],[r,r*.86,r*1.04],.002),[[0,-1,0,-(y-.030)]]));body.push(ell(bone(s,1),'plate',[side(REST.elb,s)[0],side(REST.elb,s)[1],side(REST.elb,s)[2]+.012],[.066,.070,.066],.004),box(bone(s,3),'plate',[s*.108,.50,-.066],[.100,.130,.040],.018,.003),box(bone(s,3),'plate',[s*.112,.30,-.050],[.092,.200,.034],.016,.003));}
+    body.push(box(CHE,'plate',[0,1.235,-.098*fat],[.31*wide,.25,.070],.034,.004),box(CHE,'plate',[0,1.075,-.108*fat],[.25*wide,.085,.050],.018,.003),box(CHE,'pack',[0,1.17,.205],[.34,.42,.17],.045,.004,{fold:f}),box(CHE,'pack',[0,1.06,.300],[.24,.17,.06],.022,.003));for(const s of[-1,1])strap(body,CHE,L,[s*.115,1.40],[s*.125,1.12],.017);}
+   if(gear==='king'){body.push(box(PEL,'tabard',[0,.80,-.150*fat],[.27,.40,.022],.009,.004,{fold:f*3}));face.push(cut(cut(ell(HEA,'brass',[0,1.665,.016],[.110,.110,.128],.001),[[0,1,0,1.690]]),[[0,-1,0,-1.655]]));for(let k=0;k<8;k++){const a=k*Math.PI/4,x=sin(a)*.106,z=.016+cos(a)*.124;face.push(cap(HEA,k%2?'brass':'bottle',[x,1.685,z],[x*1.10,k%2?1.735:1.790,.016+(z-.016)*1.10],.013,k%2?.004:.006,.002));}}}
   return{meshes:[{shapes:body,cell:.0135},{shapes:face,cell:.0046},{shapes:hands,cell:.0062}],extras,zones:ZONES,near:linked,bones:13};
  }
  /* phase, marche 0/1, frappe 0..1, assise, respiration. */
@@ -128,7 +133,7 @@ const v061SculptFactory=()=>{
   tarente:{y:.42,L:.42,R:.25,B:.20,head:[.44,-.76],hr:.185,sn:[.14,.130],nr:.18,x:.24,lr:.056,tail:1.0,sprawl:.26,fur:.006,thick:1,eyes:1,warts:1}
  };
  const joints=q=>[-1,1].flatMap(s=>[-1,1].map(e=>{const z=e*q.L*.86,sp=q.sprawl||0,h=q.y-(e<0?q.R:q.B)*.30;return{s,e,hip:[s*q.x,h,z],knee:[s*(q.x+sp),h*.50,z+(e<0?.05:-.07)*q.y],foot:[s*(q.x+sp*1.25),.035,z+(e<0?-.01:.045)*q.y]};}));
- function beast(kind){const q=BEASTS[kind],A=[],F=[],extras=[],S='skin',U='belly',D='dark',[hy,hz]=q.head,f=q.fur;
+ function beast(kind,q=BEASTS[kind]){const A=[],F=[],extras=[],S='skin',U='belly',D='dark',[hy,hz]=q.head,f=q.fur;
   A.push(ell(0,S,[0,q.y,-q.L*.62],[q.R*.88,q.R,q.L*.72],.08,{fold:f}),ell(0,S,[0,q.y-.01,q.L*.62],[q.B*.95,q.B,q.L*.66],.12,{fold:f}),ell(0,S,[0,q.y-.03,0],[q.B*.92,q.B*.92,q.L*.75],.12,{fold:f}),ell(0,U,[0,q.y-q.B*.40,0],[q.B*.70,q.B*.66,q.L*.95],.04));
   if(q.hump)A.push(ell(0,D,[0,q.y+q.R*.72,-q.L*.62],[q.R*.40,q.hump+q.R*.30,q.L*.70],.07,{fold:f*1.6}));
   if(q.crest)for(let i=0;i<7;i++)A.push(cap(0,D,[0,q.y+q.B*.8,-q.L+i*q.L*.33],[0,q.y+q.B*1.35,-q.L+.05+i*q.L*.33],.030,.006,.02));
@@ -183,10 +188,12 @@ const v061SculptFactory=()=>{
  function autoPose(rig,parts,cam){return rig.links.map(b=>{const d=parts[b.i],s=d.scale,c=cos(d.rotY||0),q=sin(d.rotY||0),R=[c,0,q,0,0,1,0,0,-q,0,c,0],k=[s[0]/b.s[0],0,0,0,0,s[1]/b.s[1],0,0,0,0,s[2]/b.s[2],0],ct=cos(b.turn),st=sin(b.turn),m=mul(mul(R,k),[ct,0,-st,0,0,1,0,0,st,0,ct,0]),t=apply(m,b.p);for(let i=0;i<3;i++)m[i*4+3]=d.pos[i]-cam[i]-t[i];return m;});}
  const AUTHORED={sanglier:'boar',boar:'boar',dog:'dog',mutantHound:'hound',nightstalker:'hound',dustStalker:'hound',ledgerHound:'hound',yaoGuai:'yao',radstag:'stag',molerat:'rat',moleRat:'rat',gecko:'gecko',fireGecko:'gecko',emberGecko:'gecko',calanqueCrawler:'gecko',tarente:'tarente',giantAnt:'ant',radroach:'roach',radscorpion:'scorpion',scorpion:'scorpion',crab:'crab',mirelurk:'crab',deathclaw:'titan'};
  const MACHINE=/bot|robot|protectron|sentry|securitron|gutsy|drone|crane|grue|turret|sentinel|assaultron|brain|welder|bailiff|concorde|signal/i;
- function build(kind,variant){return kind==='titan'?titan():BEASTS[kind]?beast(kind):BUGS[kind]?bug(kind):human(kind,variant);}
- function pose(rig,kind,o){return kind==='titan'?titanPose(o):BEASTS[kind]?beastPose(rig,o):BUGS[kind]?bugPose(rig,o):humanPose(o);}
- const rigOf=j=>j.kind==='auto'?auto(j.pieces,j.pos,j.yaw):build(j.kind,j.variant);
- return{rigOf,ell,cap,box,cut,hole,mesh,drain,build,pose,auto,autoPose,mul,root,apply,AUTHORED,MACHINE,BEASTS,BUGS,ROLES:['resident','medic','worker','archivist','guard','sailor','trader','ghoul','mutant']};
+ function build(kind,variant,gear){return kind==='titan'?titan():BEASTS[kind]?beast(kind):BUGS[kind]?bug(kind):human(kind,variant,gear);}
+ function pose(rig,kind,o){return rig.pose?rig.pose(o):kind==='titan'?titanPose(o):BEASTS[kind]?beastPose(rig,o):BUGS[kind]?bugPose(rig,o):humanPose(o);}
+ const rigOf=j=>j.kind==='auto'?auto(j.pieces,j.pos,j.yaw):j.plan?S.species.build(j.plan,j.look):build(j.kind,j.variant,j.gear);
+ const S={rigOf,ell,cap,box,cut,hole,strap,move,rx,ry,rz,beast,beastPose,joints,humanPose,ZONES,mesh,drain,build,pose,auto,autoPose,mul,root,apply,AUTHORED,MACHINE,BEASTS,BUGS,ROLES:['resident','medic','worker','archivist','guard','sailor','trader','ghoul','mutant']};
+ return S;
 };
 const MistralSculpt=v061SculptFactory();
+MistralSculpt.species=(typeof v063SculptSpecies==='function'?v063SculptSpecies:require('./23d_sculpt_species.js'))(MistralSculpt);
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralSculpt;
