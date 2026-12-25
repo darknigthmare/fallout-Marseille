@@ -1360,3 +1360,9 @@ L’[inventaire arme par arme et désignation par désignation](INVENTAIRE_ARSEN
 Les profils partagés ne sont pas des modèles propres à chaque arme. L’alimentation affichée vient du catalogue ; une origine médicale ne rend pas une arme non létale, un nom de mémoire ne restaure pas les souvenirs et une arme de signalisation n’invente pas un ferry. Les seuls rapprochements automatiques de noms sont exacts après normalisation des accents et de la ponctuation ; les équivalences de lore restent à décider explicitement.
 
 Le registre de la section 68 distingue désormais vingt et un ensembles narratifs, dont le COCHONNET ajouté sur cette branche. Les modules de présentation et de lecture des ateliers se situent hors de la série `10*.js` : ils sont contrôlés par l’inventaire et leurs tests propres, sans prétendre livrer une campagne complète. Acquisition, armures, alimentation détaillée de toutes les armes, boss, écologie et campagnes complètes restent ouverts.
+
+## 70. La bible en jeu — modules 26 à 30
+
+Le chapitre [La bible en jeu](BIBLE_EN_JEU.md) décrit ce qui est réellement jouable pour les sections 25 à 58 : les 49 armes nommées, 75 espèces, quatorze compagnons, trente dossiers dont dix pour les factions de la section 27 et la succession du Lys, et la vie publique (jeux, radio, Minitel, santons, mistral). Là où les sections 68 et 69 donnaient ces éléments comme seulement conçus, cette section et l’inventaire généré font foi.
+
+Un dossier n’est pas une campagne. Les sièges des factions, la navigation maritime, les trains, l’écologie régionale, le doublage et le test humain restent ouverts ; leur liste est tenue dans le chapitre.

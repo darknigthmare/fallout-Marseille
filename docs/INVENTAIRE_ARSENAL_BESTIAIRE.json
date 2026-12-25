@@ -3,11 +3,13 @@
   "scope": "55 IDs explicitement régionaux du catalogue existant ; armes des sections 38–42 ; créatures des sections 29–36 et liste des 25 témoins v0.46. Les autres armes du jeu ne sont pas renommées. Correspondances exactes normalisées, sans alias supposé.",
   "canon": "fan-lore-original-non-officiel",
   "source_sha256": {
-    "src/core-v017.js": "90e1ad788ab4e76d17123a930b5ff8bdaed8cebcd8a35d528827575235528763",
+    "src/core-v017.js": "78438eb082b6f657b5b1c4a5df1dcff15f0da5ea54029cc9cb326b25db4b4f98",
     "src/v046/04_lore.js": "d4251b2dd4a28462d12187c9b2ebf60ac5205c68a0c4eb5d91b493e373825da6",
-    "src/v050/13_regional_bestiary.js": "8ca674889e4944353f16ac16e9a24470ba444623c27271e48e8a928409b35667",
+    "src/v050/13_regional_bestiary.js": "d58d0f565c82b3983758a9d28c49c7cf14363ce789ce98c65f5e263d9b45a9d6",
     "src/v050/17a_regional_arsenal.js": "3651a9328cae60416277270fabb7cc6c7ae4cd78a5330573cf2ba58518ce370e",
-    "docs/BIBLE_LORE_FALLOUT_MISTRAL.md": "6c6eb3b8f73b7630a8f0fc5e0b2f5d496bc5b098a887975af63d73c768fd192e"
+    "src/v050/26_bible_arsenal.js": "9016434b284da397cf89f47bcccf2ab8fdff31badb0efa3541c2a9a94032a00f",
+    "src/v050/27_bible_bestiary.js": "8e136cf44a17a6e0b1bbae97afd3fdc1e26c7c7e2c13bda2ebe67e061f52c744",
+    "docs/BIBLE_LORE_FALLOUT_MISTRAL.md": "a7bae2b98af5eb737f314a49fc078c55137844ff6f8cf0c2b5145a6c89616f39"
   },
   "counts": {
     "regional_weapon_ids": 55,
@@ -959,6 +961,7 @@
       "catalogue_ids": [
         "aubagneKilnPistol"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -968,6 +971,7 @@
       "catalogue_ids": [
         "ceramicScattergun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -977,6 +981,7 @@
       "catalogue_ids": [
         "restanqueRifle"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -986,6 +991,7 @@
       "catalogue_ids": [
         "olivewoodRifle"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -995,6 +1001,7 @@
       "catalogue_ids": [
         "garlabanBow"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1004,6 +1011,7 @@
       "catalogue_ids": [
         "quarryHammer"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1013,6 +1021,7 @@
       "catalogue_ids": [
         "huveaunePumpGun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1022,6 +1031,7 @@
       "catalogue_ids": [
         "flowCannon"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1031,6 +1041,7 @@
       "catalogue_ids": [
         "aqueductHarpoon"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1038,21 +1049,30 @@
       "name": "Canon à grêle",
       "section": "38. Arsenal d’Aubagne et des collines",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26HailGun"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Débroussailleuse de combat",
       "section": "38. Arsenal d’Aubagne et des collines",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Brushcutter"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Fourche voltaïque",
       "section": "38. Arsenal d’Aubagne et des collines",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26VoltFork"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
@@ -1061,6 +1081,7 @@
       "catalogue_ids": [
         "marseilleSMG"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1070,6 +1091,7 @@
       "catalogue_ids": [
         "rumorPistol"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1079,6 +1101,7 @@
       "catalogue_ids": [
         "transitRepeater"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1088,6 +1111,7 @@
       "catalogue_ids": [
         "thresholdCarbine"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1097,6 +1121,7 @@
       "catalogue_ids": [
         "heirsRevolver"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1106,6 +1131,7 @@
       "catalogue_ids": [
         "concordeNeedler"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1115,6 +1141,7 @@
       "catalogue_ids": [
         "memoryLaser"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1124,6 +1151,7 @@
       "catalogue_ids": [
         "civicFlareGun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1133,6 +1161,7 @@
       "catalogue_ids": [
         "viewpointRifle"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1140,14 +1169,20 @@
       "name": "Agrafeuse pneumatique",
       "section": "39. Arsenal de Marseille",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Stapler"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Massicot de préfecture",
       "section": "39. Arsenal de Marseille",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Guillotine"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
@@ -1156,6 +1191,7 @@
       "catalogue_ids": [
         "handsRivetRifle"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1165,6 +1201,7 @@
       "catalogue_ids": [
         "ciotatCoilgun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1174,6 +1211,7 @@
       "catalogue_ids": [
         "maritimeTesla"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1183,6 +1221,7 @@
       "catalogue_ids": [
         "tideGun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1192,6 +1231,7 @@
       "catalogue_ids": [
         "mistralShotgun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1201,6 +1241,7 @@
       "catalogue_ids": [
         "calanqueRailgun"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1210,6 +1251,7 @@
       "catalogue_ids": [
         "sirenEmitter"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1219,6 +1261,7 @@
       "catalogue_ids": [
         "beaconPistol"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1228,6 +1271,7 @@
       "catalogue_ids": [
         "mistralSaw"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1237,6 +1281,7 @@
       "catalogue_ids": [
         "saltPlasma"
       ],
+      "module_ids": [],
       "status": "nom-exact-au-catalogue",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
@@ -1244,112 +1289,160 @@
       "name": "Mousquet voltaïque de l’An 220",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26VoltMusket"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Pique de la République",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Pike"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Sabre-briquet du Fédéré",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Briquet"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Carabine de Valmy",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Valmy"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Pistolet du Citoyen",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Citizen"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Grenade tricolore",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26TricolorBomb"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Bombe de barricade",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26BarricadeBomb"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Pavé du peuple",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Cobble"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Tambour de rupture",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Drum"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Couperet civique",
       "section": "41. Armes révolutionnaires",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Cleaver"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Boule n°13",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Boule13"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Boule magnétique",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26BouleMagnet"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Boule répulsive",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26BouleRepulse"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Boule creuse",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26BouleHollow"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Cochonnet chercheur",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26JackSeeker"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     },
     {
       "name": "Maillet de mesure",
       "section": "42. Armes de pétanque",
       "catalogue_ids": [],
-      "status": "concept-sans-correspondance-exacte",
+      "module_ids": [
+        "b26Mallet"
+      ],
+      "status": "arme-de-module",
       "limit": "Aucun alias ou équivalent déduit d’une ressemblance de nom."
     }
   ],
@@ -1359,7 +1452,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "cigaleCendre"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1367,7 +1463,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "nympheForeuse"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1375,7 +1474,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "crisseuse"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1383,7 +1485,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "cymbalier"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1391,7 +1496,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "porteuseChaux"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1399,7 +1507,10 @@
       "section": "29. Cigales irradiées",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "cigaleCable"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1407,7 +1518,10 @@
       "section": "30. Faune urbaine",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "bisetPlomb"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1415,7 +1529,10 @@
       "section": "30. Faune urbaine",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "pigeonParatonnerre"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1425,6 +1542,7 @@
       "rig_ids": [
         "gabianBombardier"
       ],
+      "module_ids": [],
       "status": "representation-regionale",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1433,7 +1551,10 @@
       "section": "30. Faune urbaine",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "generalBiset"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1441,7 +1562,10 @@
       "section": "30. Faune urbaine",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "ratCaves"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1451,6 +1575,7 @@
       "rig_ids": [
         "ratCable"
       ],
+      "module_ids": [],
       "status": "representation-regionale",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1461,15 +1586,21 @@
       "rig_ids": [
         "ratCrowned"
       ],
-      "status": "representation-regionale",
-      "limit": "L’assemblage actuel n’est pas l’agrégat décrit en section 30."
+      "module_ids": [
+        "grappeCouronnee"
+      ],
+      "status": "espece-de-module",
+      "limit": "La forme régionale ratCrowned n’est pas l’agrégat décrit en section 30 ; la Grappe couronnée du module 27 le représente séparément."
     },
     {
       "name": "Roi des Égouts",
       "section": "30. Faune urbaine",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "roiEgouts"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1479,6 +1610,7 @@
         "sanglier"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1489,6 +1621,7 @@
         "dustStalker"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1497,7 +1630,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "radcerf"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1507,6 +1643,7 @@
         "mutantHound"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1515,7 +1652,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "chevreFalaises"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1523,7 +1663,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "manteRestanques"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1531,7 +1674,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "radscorpionGarrigue"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1539,7 +1685,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "fourmiCiment"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1547,7 +1696,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "frelonPeage"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1555,7 +1707,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "processionnaire"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1563,7 +1718,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "moustiqueTigre"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1571,7 +1729,10 @@
       "section": "31. Faune terrestre",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "chienRondPoint"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1581,6 +1742,7 @@
         "crab"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1591,6 +1753,7 @@
         "brineMirelurk"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1599,7 +1762,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "chasseurSaumure"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1607,7 +1773,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "reineSaumure"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1617,6 +1786,7 @@
         "dockOctopus"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1627,6 +1797,7 @@
         "quayLeech"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1635,7 +1806,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "mureneCable"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1643,7 +1817,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "meduseBatterie"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1651,7 +1828,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "oursinGrenade"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1659,7 +1839,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "bernardCiterne"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1667,7 +1850,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "mouleMordeuse"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1675,7 +1861,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "sardineLame"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1683,7 +1872,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "rascasseRouge"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1691,7 +1883,10 @@
       "section": "32. Faune maritime",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "dauphinSonar"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1701,6 +1896,7 @@
         "rootCarrier"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1711,6 +1907,7 @@
         "sporeCarrier"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1721,6 +1918,7 @@
         "sporePlant"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1729,7 +1927,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "laurierRouge"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1737,7 +1938,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "platane"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1745,7 +1949,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "canneEtrangleuse"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1753,7 +1960,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "figuiereVorace"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1761,7 +1971,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "lavandeNarcotique"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1769,7 +1982,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "mousseAlcaline"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1777,7 +1993,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "levainMere"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1785,7 +2004,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "vigneSanguine"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1793,7 +2015,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "olivierVerre"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1801,7 +2026,10 @@
       "section": "33. Végétaux et champignons",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "herbeSirene"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1811,6 +2039,7 @@
         "saltGhoul"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1821,6 +2050,7 @@
         "cinderBearer"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1829,7 +2059,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "piquetMort"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1837,7 +2070,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "giletFume"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1845,7 +2081,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "vacancier"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1853,7 +2092,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "usager"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1861,7 +2103,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "agentAccueil"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1869,7 +2114,10 @@
       "section": "34. Goules régionales",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "supporterCendre"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1879,6 +2127,7 @@
       "rig_ids": [
         "cerfa77"
       ],
+      "module_ids": [],
       "status": "representation-regionale",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1887,7 +2136,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "crs77"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1895,7 +2147,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "percepteur"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1903,7 +2158,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "controleurReseau"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1911,7 +2169,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "mairieAdjoint"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1919,7 +2180,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "radarAuto"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1927,7 +2191,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "fourriere"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1935,7 +2202,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "balayeuse"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1943,7 +2213,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "facteurAuto"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1951,7 +2224,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "accueil24"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1959,7 +2235,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "cantinier"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1967,7 +2246,10 @@
       "section": "36. Robots civils",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "inspecteur"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -1977,6 +2259,7 @@
         "archiveDrone"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1987,6 +2270,7 @@
         "vaultBailiff"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -1997,6 +2281,7 @@
         "mistralSiren"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -2007,6 +2292,7 @@
         "welder"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -2017,6 +2303,7 @@
         "craneWalker"
       ],
       "rig_ids": [],
+      "module_ids": [],
       "status": "archetype-declare",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -2025,7 +2312,10 @@
       "section": "29. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "midiZero"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2033,7 +2323,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "blatteCite"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2041,7 +2334,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "punaiseFoyer"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2049,7 +2345,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "taupeMetro"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2057,7 +2356,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "fouineCompteur"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2065,7 +2367,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "miteArchive"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2073,7 +2378,10 @@
       "section": "30. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "termiteBeton"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2081,7 +2389,10 @@
       "section": "31. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "ecorcheur"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2089,7 +2400,10 @@
       "section": "32. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "laSardine"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2097,7 +2411,10 @@
       "section": "35. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "hommeLourd"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2105,7 +2422,10 @@
       "section": "35. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "agregatAtlas"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2113,7 +2433,10 @@
       "section": "35. Prose et sous-titres",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "cesarAtlas"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2121,6 +2444,7 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
+      "module_ids": [],
       "status": "concept-ou-temoignage",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -2129,7 +2453,10 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "coqAlarme"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2137,7 +2464,10 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "blatteCite"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2145,7 +2475,10 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "escargotBeton"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2153,7 +2486,10 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "limaceAlcaline"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2161,7 +2497,10 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "chienRondPoint"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
     {
@@ -2173,6 +2512,7 @@
       "rig_ids": [
         "mistralCicada"
       ],
+      "module_ids": [],
       "status": "representation-regionale",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     },
@@ -2181,16 +2521,19 @@
       "section": "Catalogue de témoins v0.46",
       "catalogue_ids": [],
       "rig_ids": [],
-      "status": "concept-ou-temoignage",
+      "module_ids": [
+        "controleurRnf"
+      ],
+      "status": "espece-de-module",
       "limit": "Un nom et un archétype ne certifient ni modèle unique, ni quête, ni apparition régionale."
     }
   ],
   "known_gaps": [
     "Profils génériques restants : harpons, charges de saumure, bobines et combustibles ne sont pas des alimentations uniques achevées.",
-    "Pique de la République et Mousquet voltaïque de l’An 220 ne sont pas assimilés à une lance ou un mousquet laser existant.",
+    "Pique de la République et Mousquet voltaïque de l’An 220 sont des armes propres du module 26, pas des alias d’une lance ou d’un mousquet laser existant.",
     "Pigeons postaux neutres distincts du Biset de plomb, du Pigeon-paratonnerre et du Général Biset.",
-    "Roi des Égouts et Roi-Couronne : rapprochement éditorial à résoudre, aucun boss déclaré livré.",
-    "Inventaire des armures, acquisition de chaque arme, équilibrage et campagne humaine encore à examiner.",
+    "Roi des Égouts et Roi-Couronne : le premier est un boss du module 27 ; le second reste un nom de témoin, rapprochement éditorial à résoudre.",
+    "Équilibrage des modules 26 à 30, acquisition de chaque arme ancienne et campagne humaine encore à examiner.",
     "COCHONNET PR 17 demeure séparé."
   ]
 }

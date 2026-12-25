@@ -87,6 +87,13 @@ test('Incomplete triangles fail before GPU upload',()=>{
   const r=recorder(()=>[{positions:[0,0,0],normals:[0,1,0],indices:[0,0]}]);
   assert.throws(()=>r.cache.prepare([a,b],candidate),/triangle incomplet/);assert.equal(r.uploaded.length,0);
 });
+test('A world cell that leaves and returns keeps its GPU buffers, within a bound, until the city is left',()=>{
+  const r=recorder(),cell=n=>{const v059Cell={key:'c'+n};return[0,1].map(i=>({...prism(n*2+i),v059Cell}));},all=Array.from({length:196},(_,n)=>cell(n)),near=cell(196);
+  r.cache.prepare([...all.flat(),...near],candidate);r.cache.prepare(near,candidate);
+  assert.equal(r.deleted.length,4);assert.equal(r.cache.entries.size,193);
+  r.cache.prepare([...all[0],...near],candidate);assert.equal(r.uploaded.length,197);
+  r.cache.prepare([],candidate);assert.equal(r.cache.entries.size,0);assert.equal(r.deleted.length,197);
+});
 test('A failed upload disposes newly allocated chunks and retains the old entry',()=>{
   const base=recorder(),old=base.cache.prepare([a,b],candidate)[0]._v018Batch;
   const dispose=[];let tries=0;base.cache.dispose=m=>dispose.push(m);base.cache.upload=data=>{if(++tries===2)throw new Error('GPU full');return{data};};

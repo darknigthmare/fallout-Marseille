@@ -228,7 +228,7 @@ async function v050RefineTerrainMeshes(coarse,plan,bank,stamp,job){
   for(let x=box.maxX;x>box.minX;x-=32)outer.push([x,box.maxZ]);
   for(let z=box.maxZ;z>box.minZ;z-=32)outer.push([box.minX,z]);outer.push(outer[0].slice());
   const seamVertices=[],seamFaces=[];
-  for(const tri of v018Triangulate([outer,inner])){
+  for(const tri of v060Stitch(outer,inner)){
    const points=tri.map(p=>{const ll=v015GeoUnproject('geo_huveaune',p[0],p[1]),h=bank.read(...ll).height;return h===null?null:[p[0],h-.06,p[1]];});
    if(points.every(Boolean)){const k=seamVertices.length;seamVertices.push(...points);seamFaces.push([k,k+2,k+1]);}
    if(seamFaces.length%128===0)await job.work.checkpoint(128);

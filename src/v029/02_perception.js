@@ -2,7 +2,7 @@
  * investigate, not magical sight through the obstacle. No enemy is teleported. */
 function v029Sense(e){if(!e.v029Sense)e.v029Sense={awareness:0,heard:null,time:0};return e.v029Sense;}
 function v029Observe(e,dt,d,sight,detect){const s=v029Sense(e);if(e.v029Standby)return false;if(e.alerted){s.awareness=1;return d<detect&&sight;}
- const dir=cameraDir(e.yaw||0,0),v=vNorm([state.player.pos[0]-e.pos[0],0,state.player.pos[2]-e.pos[2]]),forward=vDot(dir,v)>.34;
+ const dir=cameraDir(-(e.yaw||0),0),v=vNorm([state.player.pos[0]-e.pos[0],0,state.player.pos[2]-e.pos[2]]),forward=vDot(dir,v)>.34;
  const sees=sight&&d<detect&&(forward||d<2.4);
  if(sees){const pace=.38+clamp(1-d/Math.max(1,detect),0,1)*1.35;s.awareness=clamp(s.awareness+dt*pace,0,1);if(s.awareness>=1){s.heard=null;s.time=0;return true;}}
  else s.awareness=Math.max(0,s.awareness-dt*.23);
@@ -13,7 +13,7 @@ function v029Noise(pos,radius,kind='bruit'){if(!world||!Array.isArray(pos)||pos.
 const v029EnemyUpdate=updateEnemies;updateEnemies=function(dt){if(mode!=='PLAYING'||!world||zoneTransitioning)return;const all=world.enemies,active=all.filter(e=>!e.v029Standby),before=new Map(active.map(e=>[e.id,[...e.pos]]));world.enemies=active;
  try{v029EnemyUpdate(dt);}finally{world.enemies=all;}
  for(const e of all){if(!e.alive)continue;if(e.v029Standby){e.alerted=false;e.state='standby';e.v021Windup=null;continue;}const s=v029Sense(e);
- if(!e.alerted&&s.heard&&s.time>0){s.time=Math.max(0,s.time-dt);if(before.has(e.id))e.pos=before.get(e.id);e.state='investigate';const d=dist2(e.pos,s.heard);if(d>.6){const dx=s.heard[0]-e.pos[0],dz=s.heard[2]-e.pos[2];e.yaw=Math.atan2(dx,-dz);tryEnemyMove(e,dx/d*Math.max(.5,e.speed*.65)*dt,dz/d*Math.max(.5,e.speed*.65)*dt);}if(s.time===0){s.heard=null;e.state='idle';}}
+ if(!e.alerted&&s.heard&&s.time>0){s.time=Math.max(0,s.time-dt);if(before.has(e.id))e.pos=before.get(e.id);e.state='investigate';const d=dist2(e.pos,s.heard);if(d>.6){const dx=s.heard[0]-e.pos[0],dz=s.heard[2]-e.pos[2];e.yaw=Math.atan2(-dx,-dz);tryEnemyMove(e,dx/d*Math.max(.5,e.speed*.65)*dt,dz/d*Math.max(.5,e.speed*.65)*dt);}if(s.time===0){s.heard=null;e.state='idle';}}
  if(!e.alerted&&!s.heard&&s.awareness>.05)e.state='suspicious';}
  v029RefreshStealth();};
 function v029RefreshStealth(){let level=0,seen=false,search=false;for(const e of world?.enemies||[]){if(!e.alive||e.v029Standby||e.damage<=0)continue;const s=v029Sense(e);level=Math.max(level,s.awareness);if(e.alerted){search=true;if(lineOfSight([e.pos[0],e.pos[1]+1.1,e.pos[2]],state.player.pos))seen=true;}if(s.heard)search=true;}

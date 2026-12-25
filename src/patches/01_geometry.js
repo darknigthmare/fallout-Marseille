@@ -46,6 +46,17 @@ function v018Triangulate(rings){
   }
   return triangles;
 }
+/* Couture entre deux quadrilatères, côtés droits ou à peine courbes (contours fermés, même sens, départ au même coin).
+   Chaque point des deux bords reste un sommet : v018Triangulate saute ceux des
+   bords horizontaux et tendait une corde droite au-dessus du relief. */
+function v060Stitch(outer,inner){
+  const sides=ring=>{const c=[0];for(let i=1;i<ring.length-1;i++){const a=ring[i-1],b=ring[i],d=ring[i+1];if(Math.abs((b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]))>.5*Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(d[0]-b[0],d[1]-b[1]))c.push(i);}c.push(ring.length-1);return c.slice(1).map((e,k)=>ring.slice(c[k],e+1));};
+  const o=sides(outer),n=sides(inner),triangles=[];if(o.length!==4||n.length!==4)throw new Error('Couture : quatre coins attendus');
+  for(let s=0;s<4;s++){const a=o[s],b=n[s];let i=0,j=0;while(i<a.length-1||j<b.length-1){
+    if(j===b.length-1||i<a.length-1&&(i+1)/(a.length-1)<=(j+1)/(b.length-1)){triangles.push([a[i],a[i+1],b[j]]);i++;}
+    else{triangles.push([b[j],a[i],b[j+1]]);j++;}}}
+  return triangles;
+}
 function v018MeshData(d){
   const tris=[],push=(a,b,c)=>tris.push(...a,...b,...c);
   if(d.mesh==='terrain'||d.mesh==='geoSurface'){
@@ -65,17 +76,27 @@ function v018MeshData(d){
 function v018MeshRevision(d){return`${d.revision||0}/${d.baseY}/${d.height}/${d.pos?.[1]}`;}
 function v018DeleteGLMesh(gl,m){gl.deleteBuffer(m.p);gl.deleteBuffer(m.n);gl.deleteBuffer(m.i);if(m.c)gl.deleteBuffer(m.c);}
 const v018OriginalGLRender=GLRenderer.prototype.render;
-GLRenderer.prototype.render=function(draws,camera,env){
-  const gl=this.gl;this.resize();this.geoMeshes??=new Map();
-  this.staticGeoBatches??=new GLStaticGeometryBatches(v018MeshData,data=>this.createMesh(data),mesh=>v018DeleteGLMesh(gl,mesh));
-  const custom=d=>['prism','flatpoly','terrain','geoSurface'].includes(d.mesh);
+const v018Custom=d=>['prism','flatpoly','terrain','geoSurface'].includes(d.mesh);
+/* Shared by the WebGL 1 path and the WebGL 2 pipeline: same uploads, same lifetime. */
+function v018PrepareGL(r,draws){
+  const gl=r.gl;r.geoMeshes??=new Map();
+  r.staticGeoBatches??=new GLStaticGeometryBatches(v018MeshData,data=>r.createMesh(data),mesh=>v018DeleteGLMesh(gl,mesh));
   const lamp=typeof v028LampActive==='function'&&v028LampActive()?v028LampOrigin():null;
   // Custom geometry uses absolute vertices. Preserve transparent ordering and
   // keep pieces reached by the wrist light separate for their visibility test.
   // All other pieces in an exterior share ambient=1 and wrist visibility=0.
-  const prepared=this.staticGeoBatches.prepare(draws,d=>!!(world?.v046&&(d.v046Tile||d.v046Terrain)&&custom(d)&&!d.hidden&&(d.alpha??1)===1&&(!lamp||vLen(vSub(d.pos,lamp))>=12)));
-  const active=new Set(prepared.filter(custom));
-  for(const[d,entry]of this.geoMeshes)if(!active.has(d)){for(const m of entry.meshes)v018DeleteGLMesh(gl,m);this.geoMeshes.delete(d);}
+  const prepared=r.staticGeoBatches.prepare(draws,d=>!!(world?.v046&&(d.v046Tile||d.v046Terrain)&&v018Custom(d)&&!d.hidden&&(d.alpha??1)===1&&(!lamp||vLen(vSub(d.pos,lamp))>=12)));
+  const active=new Set(prepared.filter(v018Custom));
+  for(const[d,entry]of r.geoMeshes)if(!active.has(d)){for(const m of entry.meshes)v018DeleteGLMesh(gl,m);r.geoMeshes.delete(d);}
+  return{prepared,active};
+}
+function v018GeoMeshes(r,d){
+  let e=r.geoMeshes.get(d);const revision=v018MeshRevision(d);
+  if(!e||e.revision!==revision||e.rings!==d.rings||e.vertices!==d.vertices||e.faces!==d.faces){if(e)for(const m of e.meshes)v018DeleteGLMesh(r.gl,m);e={revision,rings:d.rings,vertices:d.vertices,faces:d.faces,meshes:v018MeshData(d).map(x=>r.createMesh(x))};r.geoMeshes.set(d,e);}
+  return e.meshes;
+}
+GLRenderer.prototype.render=function(draws,camera,env){
+  const gl=this.gl;this.resize();const{prepared,active}=v018PrepareGL(this,draws);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);
   const far=world?.geoMacro?8000:400,proj=m4Perspective(rad(camera.fov||67),this.canvas.width/this.canvas.height,.08,far),vp=m4Multiply(proj,m4LookAt(camera.pos,vAdd(camera.pos,camera.dir)));
   gl.uniformMatrix4fv(this.loc.viewProj,false,vp);gl.uniform3fv(this.loc.sun,env.sunDir||[.4,.8,.2]);gl.uniform3fv(this.loc.fog,env.fog||[.45,.58,.58]);gl.uniform3fv(this.loc.cam,camera.pos);
@@ -86,9 +107,7 @@ GLRenderer.prototype.render=function(draws,camera,env){
     if(d.hidden)continue;let meshes,model;
     if(d._v018Batch){meshes=d._v018Batch.meshes;model=m4Identity();gl.disable(gl.CULL_FACE);count+=d._v018Batch.sources.length;}
     else if(active.has(d)){
-      let e=this.geoMeshes.get(d);const revision=v018MeshRevision(d);
-      if(!e||e.revision!==revision||e.rings!==d.rings||e.vertices!==d.vertices||e.faces!==d.faces){if(e)for(const m of e.meshes)v018DeleteGLMesh(gl,m);e={revision,rings:d.rings,vertices:d.vertices,faces:d.faces,meshes:v018MeshData(d).map(x=>this.createMesh(x))};this.geoMeshes.set(d,e);}
-      meshes=e.meshes;model=m4Identity();gl.disable(gl.CULL_FACE);count++;
+      meshes=v018GeoMeshes(this,d);model=m4Identity();gl.disable(gl.CULL_FACE);count++;
     }else{const m=this.meshes[d.mesh||'cube'];if(!m)continue;meshes=[m];model=m4TRS(d.pos,d.rotY||0,d.scale||[1,1,1]);gl.enable(gl.CULL_FACE);}
     if(typeof v028SetGLPiece==='function')v028SetGLPiece(this,d);gl.uniformMatrix4fv(this.loc.model,false,model);gl.uniform3fv(this.loc.color,d.color||COLORS.white);gl.uniform1f(this.loc.emissive,d.emissive||0);const alpha=d.alpha??1;gl.uniform1f(this.loc.alpha,alpha);
     if(alpha<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}else{gl.disable(gl.BLEND);gl.depthMask(true);}

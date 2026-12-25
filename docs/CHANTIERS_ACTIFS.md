@@ -16,7 +16,7 @@ La poursuite de `c3cd2a3` travaille les menuiseries, les habitations, les holoba
 - **Fidélité de Marseille.** Étendre les relevés, documenter les façades et pièces, traiter les absences et visiter les accès. Les contours IGN, le MNT et le MNS supérieur ne constituent pas un modèle architectural complet.
 - **Art et mise en scène.** Développer les finitions, animations, voix et effets. Les armes, créatures et équipements actuels restent stylisés.
 - **Intérieurs et circulation.** Approfondir les usages inventés et les grands volumes, avec omissions explicites. Les nouvelles habitations gardent leurs limites de pièces et d’équipement ; les anciens plans ne sont pas réécrits pour recevoir le nouveau programme.
-- **Collection des bandes.** Les trois nouveaux identifiants sont inclus dans le compteur global de bandes. Leur collecte ne déclenche toutefois pas encore les badges hérités des seuils **10, 30, 60 et 81**, dont le déclenchement appartient à l’ancien collecteur. Ce raccordement cosmétique reste ouvert ; aucune capsule, expérience ou ressource n’est liée à ces badges.
+- **Collection des bandes.** Les badges des seuils **10, 30, 60 et 81** se déclenchent désormais aussi avec les trois bandes régionales.
 - **Campagne et équilibrage.** Développer le canon, les branches et les conséquences avec réserves finies. Les holobandes complètent le récit sans décider à la place du joueur.
 - **Matériel et parties continues.** Mesurer les performances et tester tactile/manettes sur appareils physiques, puis les parcours humains complets. Les aides et API émulées restent identifiées.
 

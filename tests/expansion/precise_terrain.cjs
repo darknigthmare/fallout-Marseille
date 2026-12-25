@@ -23,7 +23,7 @@ function harness(){
  const context=vm.createContext({console,setTimeout,clearTimeout,AbortController,Response,ArrayBuffer,Uint8Array,Float32Array,Float64Array,DataView,TextDecoder,location:{protocol:'http:'},window:{__MISTRAL_DEBUG:{}},performance,Map,Set});
  const read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
  vm.runInContext(read('src/v046/00_integrity.js')+'\n'+read('src/v047/00_stream_primitives.js'),context);
- const geometry=read('src/patches/01_geometry.js');vm.runInContext('const rad=n=>n*Math.PI/180;'+geometry.slice(geometry.indexOf('function v018Lambert93'),geometry.indexOf('const V018_OLD_SCALES')),context);
+ const geometry=read('src/patches/01_geometry.js');vm.runInContext(geometry.slice(geometry.indexOf('function v018Triangulate'),geometry.indexOf('function v018MeshData')).replace(/^function v018Triangulate[\s\S]*?(?=\/\* Couture)/,'')+'const rad=n=>n*Math.PI/180;'+geometry.slice(geometry.indexOf('function v018Lambert93'),geometry.indexOf('const V018_OLD_SCALES')),context);
  context.indexInput=clone(atlas);context.indexCalls=0;context.fetches=0;context.baseCalls=0;
  context.localRead=async()=>{context.indexCalls++;return context.deferred?context.deferred:clone(context.indexInput);};
  context.fetch=async url=>{context.fetches++;if(context.badBinary)return new Response(new Uint8Array(4));const raw=fs.readFileSync(path.join(ROOT,url));return new Response(raw,{headers:{'Content-Length':String(raw.length)}});};

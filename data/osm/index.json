@@ -1,0 +1,2338 @@
+{
+ "schemaVersion": 1,
+ "kind": "osm-zones",
+ "crs": "EPSG:4326",
+ "bbox": [
+  43.125,
+  5.2287,
+  43.3911,
+  5.735
+ ],
+ "zoom": 14,
+ "source": {
+  "source": "OpenStreetMap",
+  "license": "ODbL 1.0",
+  "attribution": "© les contributeurs d’OpenStreetMap"
+ },
+ "extracts": [
+  {
+   "url": "https://download.openstreetmap.fr/extracts/europe/france/provence_alpes_cote_d_azur/bouches_du_rhone-latest.osm.pbf",
+   "snapshot": "2026-12-15T03:39:42Z",
+   "sha256": "b5cd21416904c0902690c3f5dc882821b45745f555617d5c93273ba521b0eb3b"
+  },
+  {
+   "url": "https://download.openstreetmap.fr/extracts/europe/france/provence_alpes_cote_d_azur/var-latest.osm.pbf",
+   "snapshot": "2026-12-21T03:50:31Z",
+   "sha256": "58f53e5385e115d990044e611c735661ecc3b147b0714abcf3967bfcef2939de"
+  }
+ ],
+ "encoding": "Entiers de 1e-7 degré : premier point absolu, puis différences. Aucune simplification.",
+ "derived": [
+  "_axis et _width des passages : direction et largeur de la voie OSM qui les porte",
+  "_face des lampadaires, feux, arrêts et bancs sans direction : voie OSM la plus proche",
+  "découpe des surfaces aux tuiles, avec 3 m de recouvrement"
+ ],
+ "counts": {
+  "area:allotments": 70,
+  "area:bare_rock": 404,
+  "area:beach": 109,
+  "area:brownfield": 116,
+  "area:cemetery": 49,
+  "area:commercial": 173,
+  "area:construction": 105,
+  "area:farmland": 353,
+  "area:flowerbed": 11,
+  "area:forest": 516,
+  "area:garden": 437,
+  "area:golf_course": 2,
+  "area:grass": 1666,
+  "area:grassland": 70,
+  "area:grave_yard": 5,
+  "area:heath": 95,
+  "area:industrial": 314,
+  "area:meadow": 260,
+  "area:military": 35,
+  "area:orchard": 240,
+  "area:park": 258,
+  "area:parking": 3399,
+  "area:pedestrian": 552,
+  "area:pier": 79,
+  "area:pitch": 1811,
+  "area:platform": 176,
+  "area:playground": 338,
+  "area:pool": 9815,
+  "area:quarry": 23,
+  "area:railway": 118,
+  "area:recreation_ground": 32,
+  "area:residential": 2570,
+  "area:retail": 320,
+  "area:sand": 3,
+  "area:school": 721,
+  "area:scree": 67,
+  "area:scrub": 467,
+  "area:shingle": 6,
+  "area:square": 90,
+  "area:track": 127,
+  "area:vineyard": 585,
+  "area:water": 950,
+  "area:wood": 428,
+  "basket": 953,
+  "bench": 2627,
+  "bollard": 607,
+  "bus": 3464,
+  "crane": 29,
+  "cross": 66,
+  "crossing": 12733,
+  "fountain": 94,
+  "gate": 7414,
+  "hydrant": 1141,
+  "lamp": 27607,
+  "lighthouse": 10,
+  "line:city_wall": 84,
+  "line:fence": 1578,
+  "line:guard_rail": 9,
+  "line:hedge": 608,
+  "line:pier": 260,
+  "line:rail": 1548,
+  "line:retaining_wall": 1364,
+  "line:tram": 225,
+  "line:tree_row": 390,
+  "line:wall": 2733,
+  "mast": 264,
+  "picnic": 397,
+  "pole": 706,
+  "postbox": 391,
+  "recycling": 1249,
+  "signals": 2468,
+  "tower": 518,
+  "tree": 27041,
+  "water_tap": 240
+ },
+ "tiles": [
+  {
+   "x": 8429,
+   "y": 5995,
+   "path": "data/osm/tile-8429-5995-94c0ce321a9813e5.json",
+   "sha256": "94c0ce321a9813e5dc22429bf1258e7cf94a916cf8bc53b9fe4b3857464d7d4b",
+   "bytes": 556
+  },
+  {
+   "x": 8429,
+   "y": 5996,
+   "path": "data/osm/tile-8429-5996-dfd3ec50eadc4c3d.json",
+   "sha256": "dfd3ec50eadc4c3d4b5f0f91715ece2d8cd446f86873f248f0fe32278a5d7008",
+   "bytes": 2174
+  },
+  {
+   "x": 8429,
+   "y": 5997,
+   "path": "data/osm/tile-8429-5997-2323d2a30906d152.json",
+   "sha256": "2323d2a30906d152040d16a5e4302c6941020c37f290f1286a5a22e6ecae2a39",
+   "bytes": 1210
+  },
+  {
+   "x": 8429,
+   "y": 5998,
+   "path": "data/osm/tile-8429-5998-2814b28238c21482.json",
+   "sha256": "2814b28238c21482c3ea35ce5e7d16c718a2e751938cfde17220f1530c8f2214",
+   "bytes": 1658
+  },
+  {
+   "x": 8429,
+   "y": 5999,
+   "path": "data/osm/tile-8429-5999-499c9baaf21d9e41.json",
+   "sha256": "499c9baaf21d9e41a864ac2d9180f9b564b2c54432e5f1bf3ff7749f9d4b00d8",
+   "bytes": 6082
+  },
+  {
+   "x": 8429,
+   "y": 6007,
+   "path": "data/osm/tile-8429-6007-9d8dfd29cd9f94d4.json",
+   "sha256": "9d8dfd29cd9f94d4db13cab23afa40b0d5633a7eeecaec20ba9b127a365c6e33",
+   "bytes": 303
+  },
+  {
+   "x": 8430,
+   "y": 5995,
+   "path": "data/osm/tile-8430-5995-ea9ed007cb6571b2.json",
+   "sha256": "ea9ed007cb6571b2bd6956180f03754a3466135ca1ad1fcc01d5b2ad97e97c5f",
+   "bytes": 31681
+  },
+  {
+   "x": 8430,
+   "y": 5996,
+   "path": "data/osm/tile-8430-5996-61924767929b1be5.json",
+   "sha256": "61924767929b1be5710f917382bd1740dfa5a9aa81df147050ba5760d3c90074",
+   "bytes": 9595
+  },
+  {
+   "x": 8430,
+   "y": 5997,
+   "path": "data/osm/tile-8430-5997-f6e6b4004c3e3f8c.json",
+   "sha256": "f6e6b4004c3e3f8cfa193284681c73589a037f292fa39f67dd753dd26b6be6b5",
+   "bytes": 11005
+  },
+  {
+   "x": 8430,
+   "y": 5998,
+   "path": "data/osm/tile-8430-5998-46dad6dbbec39283.json",
+   "sha256": "46dad6dbbec392832884bfd06c34fc2028106c2067b4ae06008a14cd087d4050",
+   "bytes": 3095
+  },
+  {
+   "x": 8430,
+   "y": 5999,
+   "path": "data/osm/tile-8430-5999-c56e70869cb3993d.json",
+   "sha256": "c56e70869cb3993d3a6cdbc5aaa7b6acf8a5666f9780ea9f8975a09634268dde",
+   "bytes": 13646
+  },
+  {
+   "x": 8430,
+   "y": 6007,
+   "path": "data/osm/tile-8430-6007-4bad4fe2a3b1915a.json",
+   "sha256": "4bad4fe2a3b1915ace88cb4a78bbb10f76dfc6da9fa27dfe317e21fac80eb0bb",
+   "bytes": 1113
+  },
+  {
+   "x": 8431,
+   "y": 5995,
+   "path": "data/osm/tile-8431-5995-1f7c65cf52f36cba.json",
+   "sha256": "1f7c65cf52f36cba581eb39f22344b06fc7137286826eea4ca14e2864ed65930",
+   "bytes": 2566
+  },
+  {
+   "x": 8431,
+   "y": 5996,
+   "path": "data/osm/tile-8431-5996-f33a38ac73adadde.json",
+   "sha256": "f33a38ac73adadde9e0a4e084dab6a1c493406358cc2db238aed929b2bfae6df",
+   "bytes": 4004
+  },
+  {
+   "x": 8431,
+   "y": 5997,
+   "path": "data/osm/tile-8431-5997-02f158a544195bb1.json",
+   "sha256": "02f158a544195bb1ddbe67239fae3ecdcd78273c3151ff063960beab5d348eef",
+   "bytes": 9740
+  },
+  {
+   "x": 8431,
+   "y": 5998,
+   "path": "data/osm/tile-8431-5998-67fa313e6066f142.json",
+   "sha256": "67fa313e6066f142c3da7e9b1cadd78c145e3d8c6f65978133876b5d1e794a7b",
+   "bytes": 17092
+  },
+  {
+   "x": 8431,
+   "y": 5999,
+   "path": "data/osm/tile-8431-5999-2c95fcd973f23f6e.json",
+   "sha256": "2c95fcd973f23f6e2d86dc88d07dad1ba4315bdc99439e714598b69a23f8dba0",
+   "bytes": 22003
+  },
+  {
+   "x": 8432,
+   "y": 5995,
+   "path": "data/osm/tile-8432-5995-f00c5c040535edfd.json",
+   "sha256": "f00c5c040535edfdf5a958f791d44e27a85d173012fe67abf826782505a03ba5",
+   "bytes": 2490
+  },
+  {
+   "x": 8432,
+   "y": 5996,
+   "path": "data/osm/tile-8432-5996-c042cb11d0941cd1.json",
+   "sha256": "c042cb11d0941cd116581975074e3dd4afa182bd8b1869fa8044430a0a5ce8ef",
+   "bytes": 12227
+  },
+  {
+   "x": 8432,
+   "y": 5997,
+   "path": "data/osm/tile-8432-5997-5c4bc262c87cfc61.json",
+   "sha256": "5c4bc262c87cfc61b9497687413a3aa8cc20f6f8079d1920489c98e94d04ce22",
+   "bytes": 11970
+  },
+  {
+   "x": 8432,
+   "y": 5998,
+   "path": "data/osm/tile-8432-5998-ef714381cd88caec.json",
+   "sha256": "ef714381cd88caec97305bf3c57dcb5ad63e552988e0c25c597987f3ddc70900",
+   "bytes": 13084
+  },
+  {
+   "x": 8432,
+   "y": 6002,
+   "path": "data/osm/tile-8432-6002-afb7eb026b823ecd.json",
+   "sha256": "afb7eb026b823ecde0ff6d4bd5ab635b90422a7e1801035d646cb13285f32092",
+   "bytes": 12427
+  },
+  {
+   "x": 8432,
+   "y": 6003,
+   "path": "data/osm/tile-8432-6003-3f2a3d3a1e9e6fb4.json",
+   "sha256": "3f2a3d3a1e9e6fb4bc21d093a066a4a7ac4923b19df559b3fa07564c86b8f7a1",
+   "bytes": 16519
+  },
+  {
+   "x": 8432,
+   "y": 6004,
+   "path": "data/osm/tile-8432-6004-9ef805983fb82bab.json",
+   "sha256": "9ef805983fb82bab00136123680ed0c51287d89a22160c48a8d60336bfd6ae15",
+   "bytes": 551
+  },
+  {
+   "x": 8433,
+   "y": 5995,
+   "path": "data/osm/tile-8433-5995-5edcd0e6ead1e831.json",
+   "sha256": "5edcd0e6ead1e831761fbd98bdc6bf7151d875c97c26fb1a4c85f4d105b7e898",
+   "bytes": 7981
+  },
+  {
+   "x": 8433,
+   "y": 5996,
+   "path": "data/osm/tile-8433-5996-2f68b4604e84da28.json",
+   "sha256": "2f68b4604e84da28a12543b0d9ffa4273697428b36d7993a6e150c1a4b1a821d",
+   "bytes": 10553
+  },
+  {
+   "x": 8433,
+   "y": 5997,
+   "path": "data/osm/tile-8433-5997-bd1c73f65b6e165c.json",
+   "sha256": "bd1c73f65b6e165ce7d81557c21b391869c5d68c557ad9ed5a6c230e2816214f",
+   "bytes": 117352
+  },
+  {
+   "x": 8433,
+   "y": 5998,
+   "path": "data/osm/tile-8433-5998-6ec0651e9cc1130b.json",
+   "sha256": "6ec0651e9cc1130becd791be052fdcdeb80f90ebba0b550025252fe144614eb0",
+   "bytes": 1003
+  },
+  {
+   "x": 8433,
+   "y": 6002,
+   "path": "data/osm/tile-8433-6002-5d21ffbd70663cab.json",
+   "sha256": "5d21ffbd70663cabc1db41b609c2541019803d55de918e71e242fdabacaed255",
+   "bytes": 47171
+  },
+  {
+   "x": 8433,
+   "y": 6003,
+   "path": "data/osm/tile-8433-6003-61dc28d461bf0428.json",
+   "sha256": "61dc28d461bf0428255cde37a9e02d68e571852a49ae638b9084c23964972639",
+   "bytes": 21121
+  },
+  {
+   "x": 8434,
+   "y": 5995,
+   "path": "data/osm/tile-8434-5995-61d5b8881f154d0a.json",
+   "sha256": "61d5b8881f154d0a27468a87a8418bcf152894eae6a9abfff368c2c77fa6d3d8",
+   "bytes": 15115
+  },
+  {
+   "x": 8434,
+   "y": 5996,
+   "path": "data/osm/tile-8434-5996-5ff938a5afa1b7d1.json",
+   "sha256": "5ff938a5afa1b7d16a138a2f9960dca79ce07e1e03ba28c8b69a7f4b46cb3207",
+   "bytes": 20807
+  },
+  {
+   "x": 8434,
+   "y": 5997,
+   "path": "data/osm/tile-8434-5997-414ac6f783cdf8ca.json",
+   "sha256": "414ac6f783cdf8caf60ba4aeff98e86bee534b486d20b0d5778d22bf73fa5835",
+   "bytes": 174320
+  },
+  {
+   "x": 8434,
+   "y": 5998,
+   "path": "data/osm/tile-8434-5998-679401b4aada0f4a.json",
+   "sha256": "679401b4aada0f4ad2e60e1baf5604080b88de6c0b7cd90d8c5d812a97eef6ca",
+   "bytes": 63232
+  },
+  {
+   "x": 8434,
+   "y": 5999,
+   "path": "data/osm/tile-8434-5999-2307831f650f35e8.json",
+   "sha256": "2307831f650f35e8861a57967669c14d2084f6a8cc114b43b93c5447f8f9ed8b",
+   "bytes": 1547
+  },
+  {
+   "x": 8434,
+   "y": 6002,
+   "path": "data/osm/tile-8434-6002-9d36e86c92134f81.json",
+   "sha256": "9d36e86c92134f81236a1435f87b1f94517e4ebf8aa0a0af923ba69dfdb68789",
+   "bytes": 15241
+  },
+  {
+   "x": 8434,
+   "y": 6006,
+   "path": "data/osm/tile-8434-6006-73c6918f20fe6f9f.json",
+   "sha256": "73c6918f20fe6f9f2e9eed0e38e9286129ffba6eef696cbc103bc3b2b794ac22",
+   "bytes": 5317
+  },
+  {
+   "x": 8434,
+   "y": 6007,
+   "path": "data/osm/tile-8434-6007-cf70571cdf972f07.json",
+   "sha256": "cf70571cdf972f07b55e988444ddbfd247be1c07b2a26bc65c339c2195d00a50",
+   "bytes": 535
+  },
+  {
+   "x": 8435,
+   "y": 5995,
+   "path": "data/osm/tile-8435-5995-1d3479be520300bd.json",
+   "sha256": "1d3479be520300bdc6daf8d6a67a6ffe561aa09fa66a7add3466ece17a04c973",
+   "bytes": 15553
+  },
+  {
+   "x": 8435,
+   "y": 5996,
+   "path": "data/osm/tile-8435-5996-0196601531b8b639.json",
+   "sha256": "0196601531b8b63963d301cd3105f093d732334dbfacaf37109994b95ad2dbe7",
+   "bytes": 130243
+  },
+  {
+   "x": 8435,
+   "y": 5997,
+   "path": "data/osm/tile-8435-5997-b55bc082f374b0fc.json",
+   "sha256": "b55bc082f374b0fc7e1db2ffeeba8c353330935bda2812fb2d6b76a2edbbac4b",
+   "bytes": 393769
+  },
+  {
+   "x": 8435,
+   "y": 5998,
+   "path": "data/osm/tile-8435-5998-2c46492cf49e0fb0.json",
+   "sha256": "2c46492cf49e0fb0573c15113887877e7ee123bc81caac22b26d545f847d32dc",
+   "bytes": 185882
+  },
+  {
+   "x": 8435,
+   "y": 5999,
+   "path": "data/osm/tile-8435-5999-fbd949b6959be49c.json",
+   "sha256": "fbd949b6959be49cf0e9a93563732ab471f0993c7154a89988e2b89551c6d362",
+   "bytes": 109096
+  },
+  {
+   "x": 8435,
+   "y": 6000,
+   "path": "data/osm/tile-8435-6000-fadf3a1f4d312288.json",
+   "sha256": "fadf3a1f4d31228873e77ae4b4ab16790b9c0074108718e4136f6ec1c8f1e3e2",
+   "bytes": 17009
+  },
+  {
+   "x": 8435,
+   "y": 6001,
+   "path": "data/osm/tile-8435-6001-a89be769f558826f.json",
+   "sha256": "a89be769f558826f78ec58906251c38f40e12acb350d17c2df317338f2088f63",
+   "bytes": 19069
+  },
+  {
+   "x": 8435,
+   "y": 6002,
+   "path": "data/osm/tile-8435-6002-b58e5ab279003f12.json",
+   "sha256": "b58e5ab279003f12a31778aa27ea7b03e33017faf6475d4e9ffbf1b4cbb4bd9e",
+   "bytes": 146063
+  },
+  {
+   "x": 8435,
+   "y": 6003,
+   "path": "data/osm/tile-8435-6003-632f35e2d3486e83.json",
+   "sha256": "632f35e2d3486e835f7dd3ba84e1ae52f05a3bf567a8ccd20c9342337bb9a57d",
+   "bytes": 11625
+  },
+  {
+   "x": 8435,
+   "y": 6005,
+   "path": "data/osm/tile-8435-6005-038603c4aba49b3b.json",
+   "sha256": "038603c4aba49b3b69370b46eabcc074d3e9160779998490116f1c27454a0082",
+   "bytes": 21997
+  },
+  {
+   "x": 8435,
+   "y": 6006,
+   "path": "data/osm/tile-8435-6006-814fd5a44f8611ad.json",
+   "sha256": "814fd5a44f8611ad6b9a4f127c4a9deeb3942c63fb12c1b8c3acf1e719f7909e",
+   "bytes": 51563
+  },
+  {
+   "x": 8435,
+   "y": 6007,
+   "path": "data/osm/tile-8435-6007-bc815b53df492ede.json",
+   "sha256": "bc815b53df492ede186896348f1fb2713e4b3bf9f501c55cd9956655e3348086",
+   "bytes": 8224
+  },
+  {
+   "x": 8436,
+   "y": 5995,
+   "path": "data/osm/tile-8436-5995-8a4b467d36aa373c.json",
+   "sha256": "8a4b467d36aa373ca3b3eb998d4eb719f4ba1d329239fc5b43ec9eda245d9628",
+   "bytes": 11061
+  },
+  {
+   "x": 8436,
+   "y": 5996,
+   "path": "data/osm/tile-8436-5996-102707f26b3f7e39.json",
+   "sha256": "102707f26b3f7e3948de2f3aa6d50f12eeb17e7d62da86479f7d24fe1c67b5d1",
+   "bytes": 70809
+  },
+  {
+   "x": 8436,
+   "y": 5997,
+   "path": "data/osm/tile-8436-5997-21974d8147ba8595.json",
+   "sha256": "21974d8147ba85953ba4511e2de8cea30e81366dacaba72a9ea1cf91b66d34b6",
+   "bytes": 95326
+  },
+  {
+   "x": 8436,
+   "y": 5998,
+   "path": "data/osm/tile-8436-5998-085c2f910fcbffa2.json",
+   "sha256": "085c2f910fcbffa2b12e1568362e56328faea6b942191dd39e1b4c504fe95a76",
+   "bytes": 137071
+  },
+  {
+   "x": 8436,
+   "y": 5999,
+   "path": "data/osm/tile-8436-5999-2b03b91a3df07e7f.json",
+   "sha256": "2b03b91a3df07e7fb4ffe3201fa28a6912e8b1c3d9f49ae21573b2c46c76f6c0",
+   "bytes": 143997
+  },
+  {
+   "x": 8436,
+   "y": 6000,
+   "path": "data/osm/tile-8436-6000-eb40be3d51fcfc62.json",
+   "sha256": "eb40be3d51fcfc621d0219e90ccd749625e45a7420cc76ab38e530973112e503",
+   "bytes": 242449
+  },
+  {
+   "x": 8436,
+   "y": 6001,
+   "path": "data/osm/tile-8436-6001-4c926dfe6ded4cac.json",
+   "sha256": "4c926dfe6ded4cac438744941641176f95f073d0d6ed8e9244801f2740ed6e1f",
+   "bytes": 475552
+  },
+  {
+   "x": 8436,
+   "y": 6002,
+   "path": "data/osm/tile-8436-6002-32bbd412d5034ec8.json",
+   "sha256": "32bbd412d5034ec895baa67cbc994ee4969fb449f9d4b88bfdd3f69513b46ac1",
+   "bytes": 297671
+  },
+  {
+   "x": 8436,
+   "y": 6003,
+   "path": "data/osm/tile-8436-6003-e6f943615d50c1a9.json",
+   "sha256": "e6f943615d50c1a9dd01d31bb3597e9782c9325f7d81a3e2fc9796ac131b8ca8",
+   "bytes": 197231
+  },
+  {
+   "x": 8436,
+   "y": 6004,
+   "path": "data/osm/tile-8436-6004-a8c9b5a7ab3b7e0a.json",
+   "sha256": "a8c9b5a7ab3b7e0acd232a570db9239ca11c9831f3d3489b94e97b8146ab571b",
+   "bytes": 116202
+  },
+  {
+   "x": 8436,
+   "y": 6005,
+   "path": "data/osm/tile-8436-6005-cb358427d83a58b2.json",
+   "sha256": "cb358427d83a58b20ec557eb8676268c3c7bb747e7d5219129cafc68ed60da58",
+   "bytes": 138561
+  },
+  {
+   "x": 8436,
+   "y": 6006,
+   "path": "data/osm/tile-8436-6006-042d31227207a60d.json",
+   "sha256": "042d31227207a60d6e7b2652d6329ed5856e423392c5dcd596548b5cdd63f530",
+   "bytes": 23714
+  },
+  {
+   "x": 8436,
+   "y": 6007,
+   "path": "data/osm/tile-8436-6007-6959cac5c37c4adc.json",
+   "sha256": "6959cac5c37c4adc8e54863a1dadf715bf470bdc08c78c3cfbcf3631c7a29574",
+   "bytes": 3159
+  },
+  {
+   "x": 8436,
+   "y": 6008,
+   "path": "data/osm/tile-8436-6008-336e79786a96fe56.json",
+   "sha256": "336e79786a96fe56aabd64fd82bb6caceaaeb628163f2ae1b6be7ef0a24e1c20",
+   "bytes": 218
+  },
+  {
+   "x": 8436,
+   "y": 6009,
+   "path": "data/osm/tile-8436-6009-043657f6870c68b2.json",
+   "sha256": "043657f6870c68b2a6f25abbb389d29cac26238cc70f7afaa61e624c4cfc965c",
+   "bytes": 4094
+  },
+  {
+   "x": 8437,
+   "y": 5995,
+   "path": "data/osm/tile-8437-5995-6956e356f3d07d46.json",
+   "sha256": "6956e356f3d07d461d0ab14735746fa374f87d4b3f05c25ab7e5e1a0cc932b2b",
+   "bytes": 382
+  },
+  {
+   "x": 8437,
+   "y": 5996,
+   "path": "data/osm/tile-8437-5996-4f238400e78f9b9f.json",
+   "sha256": "4f238400e78f9b9ff151555014fb8fb9af950a3ff7cb10e4f97ff129b14136c6",
+   "bytes": 5811
+  },
+  {
+   "x": 8437,
+   "y": 5997,
+   "path": "data/osm/tile-8437-5997-02ce13d08a807a7b.json",
+   "sha256": "02ce13d08a807a7b0569baf8395980b79e363ae9968b3cb86c7cbc205a377244",
+   "bytes": 5694
+  },
+  {
+   "x": 8437,
+   "y": 5998,
+   "path": "data/osm/tile-8437-5998-79bd573b5cb98cf9.json",
+   "sha256": "79bd573b5cb98cf96bfbd2154302bd73f4994f6a36d3334302507aa97290ac19",
+   "bytes": 78130
+  },
+  {
+   "x": 8437,
+   "y": 5999,
+   "path": "data/osm/tile-8437-5999-af1706680b2e15d1.json",
+   "sha256": "af1706680b2e15d1a6386ca8a66706956beb0ba667ff37037fbaded26b2f81cc",
+   "bytes": 160354
+  },
+  {
+   "x": 8437,
+   "y": 6000,
+   "path": "data/osm/tile-8437-6000-3d8a6a17c1db3055.json",
+   "sha256": "3d8a6a17c1db30558075ac811b8016721d6c5c26e8f405f08c291e30b479e19c",
+   "bytes": 201352
+  },
+  {
+   "x": 8437,
+   "y": 6001,
+   "path": "data/osm/tile-8437-6001-56e81a47cc43bf68.json",
+   "sha256": "56e81a47cc43bf686f2583cc38354eba6c4d73460dc184deff6f26132e4e62ba",
+   "bytes": 453587
+  },
+  {
+   "x": 8437,
+   "y": 6002,
+   "path": "data/osm/tile-8437-6002-68233971b6ccef35.json",
+   "sha256": "68233971b6ccef35cecf755e4ced348cdb843bf178e6728286ef2564e3efb2c0",
+   "bytes": 354671
+  },
+  {
+   "x": 8437,
+   "y": 6003,
+   "path": "data/osm/tile-8437-6003-1e11845069e0aa7e.json",
+   "sha256": "1e11845069e0aa7e46b04be990d104ba2174b8f8a764b1b3bb39d259c076ef98",
+   "bytes": 264555
+  },
+  {
+   "x": 8437,
+   "y": 6004,
+   "path": "data/osm/tile-8437-6004-a0db3fa2f23390e2.json",
+   "sha256": "a0db3fa2f23390e28b0333d2734da610a5caf155b85899abe2476a4ee6f9e95d",
+   "bytes": 202499
+  },
+  {
+   "x": 8437,
+   "y": 6005,
+   "path": "data/osm/tile-8437-6005-75502ab8561f6239.json",
+   "sha256": "75502ab8561f6239f4a9266a15beb96565cc509a9bd949f45804c0360d2b7592",
+   "bytes": 111158
+  },
+  {
+   "x": 8437,
+   "y": 6006,
+   "path": "data/osm/tile-8437-6006-fee06f5e028f821f.json",
+   "sha256": "fee06f5e028f821fc43159d28418f423da6b70d12ad88ba315aa8f14d3e7dfc0",
+   "bytes": 18220
+  },
+  {
+   "x": 8437,
+   "y": 6007,
+   "path": "data/osm/tile-8437-6007-ac0d92f75a9a2459.json",
+   "sha256": "ac0d92f75a9a24598f9b7edec0f08c6e5f2b82fdcc7c538514d5077e46415bc8",
+   "bytes": 4728
+  },
+  {
+   "x": 8437,
+   "y": 6008,
+   "path": "data/osm/tile-8437-6008-c19a2d8e57c78803.json",
+   "sha256": "c19a2d8e57c78803b9a915b4d5115aaa2ffb79ee12c7b497fa756ffaeb2b8612",
+   "bytes": 359
+  },
+  {
+   "x": 8437,
+   "y": 6009,
+   "path": "data/osm/tile-8437-6009-8a55ece080231e19.json",
+   "sha256": "8a55ece080231e19f643846e4578107b96ef964c584b0e268fb4183ed9a5e927",
+   "bytes": 5748
+  },
+  {
+   "x": 8438,
+   "y": 5995,
+   "path": "data/osm/tile-8438-5995-0d441cdc7f3509ea.json",
+   "sha256": "0d441cdc7f3509ea282f7a1ea26fc6c10aef177c191a722ad50b7bbd5b639a38",
+   "bytes": 432
+  },
+  {
+   "x": 8438,
+   "y": 5996,
+   "path": "data/osm/tile-8438-5996-edf2b9348031be47.json",
+   "sha256": "edf2b9348031be4738979acdd48b4bca95805cbc20de2696fa19c18665950acc",
+   "bytes": 2429
+  },
+  {
+   "x": 8438,
+   "y": 5997,
+   "path": "data/osm/tile-8438-5997-57713dcc961fc77b.json",
+   "sha256": "57713dcc961fc77be954b05748cafb1bc10e23d30ebe00a76d9b5b1bbfa5aae2",
+   "bytes": 13688
+  },
+  {
+   "x": 8438,
+   "y": 5998,
+   "path": "data/osm/tile-8438-5998-99935343832ba112.json",
+   "sha256": "99935343832ba1128bc1b43759ca7f24434741e926ccb42ba5fd62061adb44a6",
+   "bytes": 111248
+  },
+  {
+   "x": 8438,
+   "y": 5999,
+   "path": "data/osm/tile-8438-5999-c59721e27edfff11.json",
+   "sha256": "c59721e27edfff112eab68e8cb235531a0a4f60fdeb65be061ed071b02c88acd",
+   "bytes": 174863
+  },
+  {
+   "x": 8438,
+   "y": 6000,
+   "path": "data/osm/tile-8438-6000-c38af89fa36ca653.json",
+   "sha256": "c38af89fa36ca653a48b168cbeb82cf204a11a127d2176bbf2ddd963fb204e4c",
+   "bytes": 148636
+  },
+  {
+   "x": 8438,
+   "y": 6001,
+   "path": "data/osm/tile-8438-6001-9f019c3cb70ad6a5.json",
+   "sha256": "9f019c3cb70ad6a50d647622f0249375f4914da3bca13598b28ae86f16c68aa1",
+   "bytes": 199758
+  },
+  {
+   "x": 8438,
+   "y": 6002,
+   "path": "data/osm/tile-8438-6002-ae8a3eb308a32e0d.json",
+   "sha256": "ae8a3eb308a32e0d9a9f7f134c695a33915cdad88d2afe1050af19bbcdd3929b",
+   "bytes": 204679
+  },
+  {
+   "x": 8438,
+   "y": 6003,
+   "path": "data/osm/tile-8438-6003-551657b81332a775.json",
+   "sha256": "551657b81332a7752fcc2ab7d8ae1fd461eff2d19b3a4a59ad92a57b40481b09",
+   "bytes": 217773
+  },
+  {
+   "x": 8438,
+   "y": 6004,
+   "path": "data/osm/tile-8438-6004-efd0a41dfb4edee9.json",
+   "sha256": "efd0a41dfb4edee993f313d74802f8be688065f45ccd0f1a0a32a03e764f6399",
+   "bytes": 172719
+  },
+  {
+   "x": 8438,
+   "y": 6005,
+   "path": "data/osm/tile-8438-6005-5fc62d5fbb058cbd.json",
+   "sha256": "5fc62d5fbb058cbd05a922f1205f641eb5ee158df0881d12fcc4ca95e782edf8",
+   "bytes": 63638
+  },
+  {
+   "x": 8438,
+   "y": 6006,
+   "path": "data/osm/tile-8438-6006-1e2cc759a16cd73d.json",
+   "sha256": "1e2cc759a16cd73d18d42ac65487839ddd31bf6ac1e219392474953ddea5dbed",
+   "bytes": 45507
+  },
+  {
+   "x": 8438,
+   "y": 6007,
+   "path": "data/osm/tile-8438-6007-2f5b561bfa846858.json",
+   "sha256": "2f5b561bfa846858eed09bc6dc4b0ea274216c10d50f8a79ece04c5fcaa428fd",
+   "bytes": 15326
+  },
+  {
+   "x": 8439,
+   "y": 5995,
+   "path": "data/osm/tile-8439-5995-40ce3b56e0fe00b0.json",
+   "sha256": "40ce3b56e0fe00b013dc012154ded216a7c10f96ab6cffbeddb9c678648216b5",
+   "bytes": 539
+  },
+  {
+   "x": 8439,
+   "y": 5996,
+   "path": "data/osm/tile-8439-5996-3b8f2bc840e9493c.json",
+   "sha256": "3b8f2bc840e9493c1e66ec3eb784a88db93123bbaac185e33d3c7231d3bec355",
+   "bytes": 1835
+  },
+  {
+   "x": 8439,
+   "y": 5997,
+   "path": "data/osm/tile-8439-5997-54f619e6e82d8acc.json",
+   "sha256": "54f619e6e82d8acc5dd1d2552cee3a946a49f16e8544b31bcb56b9a75b48adf3",
+   "bytes": 48792
+  },
+  {
+   "x": 8439,
+   "y": 5998,
+   "path": "data/osm/tile-8439-5998-8a2604d03e4a0b55.json",
+   "sha256": "8a2604d03e4a0b558c2dcad11a1ae2b3b9e8f582d25b2f647449b3de1096b7a9",
+   "bytes": 121945
+  },
+  {
+   "x": 8439,
+   "y": 5999,
+   "path": "data/osm/tile-8439-5999-7e8e7ccdbf997445.json",
+   "sha256": "7e8e7ccdbf997445ae0e284b845006ac2013e20955afc5b8667813e17dc5778a",
+   "bytes": 151071
+  },
+  {
+   "x": 8439,
+   "y": 6000,
+   "path": "data/osm/tile-8439-6000-c456d7fd985d148a.json",
+   "sha256": "c456d7fd985d148a20ec8f6b2e0f09352aae95ff914ee6813b8956d031a18c09",
+   "bytes": 125321
+  },
+  {
+   "x": 8439,
+   "y": 6001,
+   "path": "data/osm/tile-8439-6001-a058670a13c797cb.json",
+   "sha256": "a058670a13c797cbe4458d942d1f420706507655847112929fd2e9966b4cef7a",
+   "bytes": 183634
+  },
+  {
+   "x": 8439,
+   "y": 6002,
+   "path": "data/osm/tile-8439-6002-5fe62896bc07aede.json",
+   "sha256": "5fe62896bc07aede7a3f14581c766b4d7f2abade4b8275af799770b68e8a7e27",
+   "bytes": 132940
+  },
+  {
+   "x": 8439,
+   "y": 6003,
+   "path": "data/osm/tile-8439-6003-c7ee418505c30363.json",
+   "sha256": "c7ee418505c30363b36447b63489124e3d4da19da5fd2e29ca26b606f9884f15",
+   "bytes": 53460
+  },
+  {
+   "x": 8439,
+   "y": 6004,
+   "path": "data/osm/tile-8439-6004-92eadd38f60f69b8.json",
+   "sha256": "92eadd38f60f69b8740e6a82707022b12ae2072a58a049257e07a672a387b973",
+   "bytes": 48490
+  },
+  {
+   "x": 8439,
+   "y": 6005,
+   "path": "data/osm/tile-8439-6005-d884ba53a762df40.json",
+   "sha256": "d884ba53a762df40ce2270b5a55feb6c51968cee66255fa2834ea5039a8b2536",
+   "bytes": 73774
+  },
+  {
+   "x": 8439,
+   "y": 6006,
+   "path": "data/osm/tile-8439-6006-cb3954cb5f06a7ae.json",
+   "sha256": "cb3954cb5f06a7ae0f10f098492b87f3dbd5a88bc1951208a1ff9e0035036f53",
+   "bytes": 17043
+  },
+  {
+   "x": 8439,
+   "y": 6007,
+   "path": "data/osm/tile-8439-6007-79370c39b6527516.json",
+   "sha256": "79370c39b6527516f72959a16142d3d69642091950707a4978561a80c298a6e7",
+   "bytes": 12779
+  },
+  {
+   "x": 8440,
+   "y": 5995,
+   "path": "data/osm/tile-8440-5995-e6f4fa61bfca7149.json",
+   "sha256": "e6f4fa61bfca714905ef86a0e2c159bb117661d0aec40d1390c803a31ea0b668",
+   "bytes": 465
+  },
+  {
+   "x": 8440,
+   "y": 5996,
+   "path": "data/osm/tile-8440-5996-fce9f7cbad37455b.json",
+   "sha256": "fce9f7cbad37455be9c7badb6a4a23a73c600a2743078f3076e80518960e4150",
+   "bytes": 1222
+  },
+  {
+   "x": 8440,
+   "y": 5997,
+   "path": "data/osm/tile-8440-5997-2d326d4091904872.json",
+   "sha256": "2d326d40919048721ead468d9aa2e8f4eeb3e7d06cfd132d930714c3a2d0643c",
+   "bytes": 11385
+  },
+  {
+   "x": 8440,
+   "y": 5998,
+   "path": "data/osm/tile-8440-5998-4249a09b2e32f299.json",
+   "sha256": "4249a09b2e32f299b185275531527181bd6accd633c929eecc405647eb0abce3",
+   "bytes": 74044
+  },
+  {
+   "x": 8440,
+   "y": 5999,
+   "path": "data/osm/tile-8440-5999-828361d06b2e03da.json",
+   "sha256": "828361d06b2e03dacfcb8ab53576ff3668ba038d3469ed3154ab547973f340b4",
+   "bytes": 63572
+  },
+  {
+   "x": 8440,
+   "y": 6000,
+   "path": "data/osm/tile-8440-6000-0ff879c17d66327d.json",
+   "sha256": "0ff879c17d66327d9a4c0c478879fd26db84f876ae6c943ddbf73cfed6b3cfbd",
+   "bytes": 81627
+  },
+  {
+   "x": 8440,
+   "y": 6001,
+   "path": "data/osm/tile-8440-6001-6850f28fb650a2ea.json",
+   "sha256": "6850f28fb650a2ea30b221d5938f3a81a8a88dd84e76544041818a123470e83b",
+   "bytes": 79125
+  },
+  {
+   "x": 8440,
+   "y": 6002,
+   "path": "data/osm/tile-8440-6002-f8a1fb626e538ca2.json",
+   "sha256": "f8a1fb626e538ca264f01e7613bc36c66babb7a72661bdc3e2db240bda7b7e20",
+   "bytes": 86716
+  },
+  {
+   "x": 8440,
+   "y": 6003,
+   "path": "data/osm/tile-8440-6003-8f21c6db052422b5.json",
+   "sha256": "8f21c6db052422b5221bf6166d6519db23b2a191cbf8b226fc5963c95c129fc5",
+   "bytes": 1098
+  },
+  {
+   "x": 8440,
+   "y": 6004,
+   "path": "data/osm/tile-8440-6004-e5c5a6f5658225b0.json",
+   "sha256": "e5c5a6f5658225b0aaf68a09f89bcb0ce0341d8588f09ace9f18394b00d1a066",
+   "bytes": 7008
+  },
+  {
+   "x": 8440,
+   "y": 6005,
+   "path": "data/osm/tile-8440-6005-167fff3c961707fc.json",
+   "sha256": "167fff3c961707fc1dc977e833df2bba3006e0ce074a0bf3867830ec1ce96a0e",
+   "bytes": 8241
+  },
+  {
+   "x": 8440,
+   "y": 6006,
+   "path": "data/osm/tile-8440-6006-bfc8929f6319ef3c.json",
+   "sha256": "bfc8929f6319ef3c2657cbb47cefd4592ceacd561f3596336d42e92c92741b45",
+   "bytes": 6748
+  },
+  {
+   "x": 8440,
+   "y": 6007,
+   "path": "data/osm/tile-8440-6007-b80dce414aa6e37e.json",
+   "sha256": "b80dce414aa6e37ea889b42a067c2dc8b1239131ae5d0b375507d1b75253167c",
+   "bytes": 8582
+  },
+  {
+   "x": 8441,
+   "y": 5995,
+   "path": "data/osm/tile-8441-5995-b96ec9baacbfa325.json",
+   "sha256": "b96ec9baacbfa3253ca6afb724d723c23eb5a9c833104ed445789957cf3362ca",
+   "bytes": 1089
+  },
+  {
+   "x": 8441,
+   "y": 5996,
+   "path": "data/osm/tile-8441-5996-86e2001d4ea87b93.json",
+   "sha256": "86e2001d4ea87b93848e89ad38d6b0a04dd49dca0ddbe525b8d047bfc3b58795",
+   "bytes": 2191
+  },
+  {
+   "x": 8441,
+   "y": 5997,
+   "path": "data/osm/tile-8441-5997-a649b92b616729da.json",
+   "sha256": "a649b92b616729da60f09d1ac25f3afe50a0f86655a801dde6be4dce6cae4151",
+   "bytes": 8649
+  },
+  {
+   "x": 8441,
+   "y": 5998,
+   "path": "data/osm/tile-8441-5998-02dc6d8479263652.json",
+   "sha256": "02dc6d8479263652d9f201a30c8023faad8e7044aba09db550aa313f15388e6e",
+   "bytes": 30141
+  },
+  {
+   "x": 8441,
+   "y": 5999,
+   "path": "data/osm/tile-8441-5999-e82a57531c71d7a7.json",
+   "sha256": "e82a57531c71d7a78a8e7751515895c7069c1d699b1b575be7d7e9e9af63fb76",
+   "bytes": 43719
+  },
+  {
+   "x": 8441,
+   "y": 6000,
+   "path": "data/osm/tile-8441-6000-9176f09f1ff2e3c4.json",
+   "sha256": "9176f09f1ff2e3c4f844ed18bc6f5e2c0187fe2ca2d019ad78ad98bb6ba367f7",
+   "bytes": 26161
+  },
+  {
+   "x": 8441,
+   "y": 6001,
+   "path": "data/osm/tile-8441-6001-ed47ec00002e9807.json",
+   "sha256": "ed47ec00002e9807ea4d4e72b646d1005c34b09c3ecfbf5060534c33bdb5248e",
+   "bytes": 84656
+  },
+  {
+   "x": 8441,
+   "y": 6002,
+   "path": "data/osm/tile-8441-6002-3613a12a7481b414.json",
+   "sha256": "3613a12a7481b4142330b5af26b63c3a0565359f2225af1037df91e36bfc93a0",
+   "bytes": 75662
+  },
+  {
+   "x": 8441,
+   "y": 6003,
+   "path": "data/osm/tile-8441-6003-23cbe3c8f63abdac.json",
+   "sha256": "23cbe3c8f63abdac46afffe5d301cf82b81195e3c33d4d5a5413a9cd35000578",
+   "bytes": 1059
+  },
+  {
+   "x": 8441,
+   "y": 6004,
+   "path": "data/osm/tile-8441-6004-2c770dc5c3df6067.json",
+   "sha256": "2c770dc5c3df6067bec36de42eaffa24a98810df6273c06f41eaecf63cd3efda",
+   "bytes": 812
+  },
+  {
+   "x": 8441,
+   "y": 6005,
+   "path": "data/osm/tile-8441-6005-c4442622ab51fa5d.json",
+   "sha256": "c4442622ab51fa5dc3a25e91979c4b883a8d9386b42638b7a4d74503e8bbf635",
+   "bytes": 3450
+  },
+  {
+   "x": 8441,
+   "y": 6006,
+   "path": "data/osm/tile-8441-6006-157fc02f11b79fdb.json",
+   "sha256": "157fc02f11b79fdb3ab07a967b909b4bb77e769e2f9abf29a2d83059f534daea",
+   "bytes": 3139
+  },
+  {
+   "x": 8441,
+   "y": 6007,
+   "path": "data/osm/tile-8441-6007-8f322f81157ec982.json",
+   "sha256": "8f322f81157ec982f25f45e4838b77f9c1aa5314f0163085aefa6883de93cab0",
+   "bytes": 9709
+  },
+  {
+   "x": 8442,
+   "y": 5995,
+   "path": "data/osm/tile-8442-5995-a92de1cfefcadc52.json",
+   "sha256": "a92de1cfefcadc52137420e74dc25363b6ef317f40eae1478dea0a4b7bb415ac",
+   "bytes": 757
+  },
+  {
+   "x": 8442,
+   "y": 5996,
+   "path": "data/osm/tile-8442-5996-887030073e9bcea3.json",
+   "sha256": "887030073e9bcea315f2ca1d715afec1d741c5c252bb4c4258c2c0eab502757b",
+   "bytes": 1710
+  },
+  {
+   "x": 8442,
+   "y": 5997,
+   "path": "data/osm/tile-8442-5997-082d281391c76a51.json",
+   "sha256": "082d281391c76a51228e7e225c96145c90bb450a4456cb338c99e1e5c275645d",
+   "bytes": 6661
+  },
+  {
+   "x": 8442,
+   "y": 5998,
+   "path": "data/osm/tile-8442-5998-73eba19cb58aaf59.json",
+   "sha256": "73eba19cb58aaf59b678148e1ecea68e14b03ffafcd24f2b66245ef3743140cf",
+   "bytes": 32221
+  },
+  {
+   "x": 8442,
+   "y": 5999,
+   "path": "data/osm/tile-8442-5999-d5cd789f891f0541.json",
+   "sha256": "d5cd789f891f0541e768cc30a8a5bc557f8eaa3dd7be415b1513d718f123a793",
+   "bytes": 18503
+  },
+  {
+   "x": 8442,
+   "y": 6000,
+   "path": "data/osm/tile-8442-6000-7d7692cdf80c3574.json",
+   "sha256": "7d7692cdf80c3574f60756667733ab05599297dd71ef4a24d1f2a850a626e77d",
+   "bytes": 25870
+  },
+  {
+   "x": 8442,
+   "y": 6001,
+   "path": "data/osm/tile-8442-6001-828236625d0a9ee3.json",
+   "sha256": "828236625d0a9ee347386586bdfbb30040a11697a86a19183b941d01a212132d",
+   "bytes": 77643
+  },
+  {
+   "x": 8442,
+   "y": 6002,
+   "path": "data/osm/tile-8442-6002-4906bc3e2d2099be.json",
+   "sha256": "4906bc3e2d2099be6f607ffcb785274145b72c8d1ac8e9e5b32d06cf8731d4e9",
+   "bytes": 92622
+  },
+  {
+   "x": 8442,
+   "y": 6003,
+   "path": "data/osm/tile-8442-6003-f30dc694dc2a366b.json",
+   "sha256": "f30dc694dc2a366b1bb4d1a61239c3853c7011700ce08b8f8d29e4b397cc78fa",
+   "bytes": 5224
+  },
+  {
+   "x": 8442,
+   "y": 6004,
+   "path": "data/osm/tile-8442-6004-b405c067b1992224.json",
+   "sha256": "b405c067b1992224b0dbb3fb1c07a1bd379d253dc1279528a0f8e576cc0caaa3",
+   "bytes": 2767
+  },
+  {
+   "x": 8442,
+   "y": 6005,
+   "path": "data/osm/tile-8442-6005-cf804dbf264e0f30.json",
+   "sha256": "cf804dbf264e0f30e9c86e365f72a25f021fe968a4d5671697681a701ab4686a",
+   "bytes": 6858
+  },
+  {
+   "x": 8442,
+   "y": 6006,
+   "path": "data/osm/tile-8442-6006-fee8cfdcdcf3e468.json",
+   "sha256": "fee8cfdcdcf3e46876bee63b3085a1769a4b4b0e0ddc77bd68cc356b4d4216c2",
+   "bytes": 2311
+  },
+  {
+   "x": 8442,
+   "y": 6007,
+   "path": "data/osm/tile-8442-6007-7849c90dc4cfa017.json",
+   "sha256": "7849c90dc4cfa01751a07e78299645fff255faa0160c81ad48cc62c2abcc0a73",
+   "bytes": 13168
+  },
+  {
+   "x": 8442,
+   "y": 6008,
+   "path": "data/osm/tile-8442-6008-7f84031f31ccf901.json",
+   "sha256": "7f84031f31ccf9011705b6057a5c2677192969bc19ca7ca22f4b428c6c9f7031",
+   "bytes": 212
+  },
+  {
+   "x": 8443,
+   "y": 5995,
+   "path": "data/osm/tile-8443-5995-9f8cb1aef0d23f3f.json",
+   "sha256": "9f8cb1aef0d23f3f1c023ccbedbfa1c1be32f52f31b9ddf8354ec70ceaf76806",
+   "bytes": 1004
+  },
+  {
+   "x": 8443,
+   "y": 5996,
+   "path": "data/osm/tile-8443-5996-6afecfbc2e11451a.json",
+   "sha256": "6afecfbc2e11451a9b4c771ab7e1853568a4e8a87594e4418a4d8565a035ff9b",
+   "bytes": 2583
+  },
+  {
+   "x": 8443,
+   "y": 5997,
+   "path": "data/osm/tile-8443-5997-c45ed122bb550e99.json",
+   "sha256": "c45ed122bb550e995543de3af352d3fc4d2f29bd46448e0643997d53c7d208b3",
+   "bytes": 4098
+  },
+  {
+   "x": 8443,
+   "y": 5998,
+   "path": "data/osm/tile-8443-5998-0a1ca8058f93acfd.json",
+   "sha256": "0a1ca8058f93acfd51e59a65af165b5ad5cebc6ffc7c2563708d06b8398cce3b",
+   "bytes": 15599
+  },
+  {
+   "x": 8443,
+   "y": 5999,
+   "path": "data/osm/tile-8443-5999-da2a4d3116adee0a.json",
+   "sha256": "da2a4d3116adee0a7fd3e9aeecf760a9318f7036e547012902eca9173469b9f6",
+   "bytes": 24531
+  },
+  {
+   "x": 8443,
+   "y": 6000,
+   "path": "data/osm/tile-8443-6000-efd3886c0c303207.json",
+   "sha256": "efd3886c0c30320784edd323c064f0abdc6973231bf64d180fde8e4e0e0f238b",
+   "bytes": 9283
+  },
+  {
+   "x": 8443,
+   "y": 6001,
+   "path": "data/osm/tile-8443-6001-dffba87509d7ef5f.json",
+   "sha256": "dffba87509d7ef5fe8e4bf3e35bca78df5b3de8d89b5a4b59ec0140f35aba174",
+   "bytes": 41109
+  },
+  {
+   "x": 8443,
+   "y": 6002,
+   "path": "data/osm/tile-8443-6002-cabe9d1eceb6190b.json",
+   "sha256": "cabe9d1eceb6190bd85675e2c6e5c7dec14e23b562df2ff70625d813d4126393",
+   "bytes": 70553
+  },
+  {
+   "x": 8443,
+   "y": 6003,
+   "path": "data/osm/tile-8443-6003-83e0de5937939465.json",
+   "sha256": "83e0de5937939465c1039775af25885f56cf1eda0556b1729108c83fe8028700",
+   "bytes": 25853
+  },
+  {
+   "x": 8443,
+   "y": 6004,
+   "path": "data/osm/tile-8443-6004-6904d73efbbca872.json",
+   "sha256": "6904d73efbbca872df1fbcd1606dda0c14ee0c3e08279b3869e3f3112b84f209",
+   "bytes": 2898
+  },
+  {
+   "x": 8443,
+   "y": 6005,
+   "path": "data/osm/tile-8443-6005-9389ee6cb13d5395.json",
+   "sha256": "9389ee6cb13d5395f3b239ba16a6ef505179cbc5a3b66d1687062d4cab3b44dc",
+   "bytes": 11493
+  },
+  {
+   "x": 8443,
+   "y": 6006,
+   "path": "data/osm/tile-8443-6006-2cc44251225ffd97.json",
+   "sha256": "2cc44251225ffd974899dae3aede8f336374954387de6cea2fb7548bf2b54226",
+   "bytes": 53229
+  },
+  {
+   "x": 8443,
+   "y": 6007,
+   "path": "data/osm/tile-8443-6007-5e718f897b5b8171.json",
+   "sha256": "5e718f897b5b817127aa8138e8b30bf670e89ab37831bc9bb2ccbd2b7797ec03",
+   "bytes": 38225
+  },
+  {
+   "x": 8444,
+   "y": 5995,
+   "path": "data/osm/tile-8444-5995-b1dd6aecdbb57526.json",
+   "sha256": "b1dd6aecdbb57526b971152eb04d29668463b2d26b89f12f2001d25675a090be",
+   "bytes": 7345
+  },
+  {
+   "x": 8444,
+   "y": 5996,
+   "path": "data/osm/tile-8444-5996-c0112fdaf62391fe.json",
+   "sha256": "c0112fdaf62391fee96881d6f23b22ffcdebaf99df62b1a275701252b07792d7",
+   "bytes": 6247
+  },
+  {
+   "x": 8444,
+   "y": 5997,
+   "path": "data/osm/tile-8444-5997-60fdd91c21cce4bf.json",
+   "sha256": "60fdd91c21cce4bf07c9b9ea06a49f461fa268bb8fbf080dfb8f04d759868ca2",
+   "bytes": 8859
+  },
+  {
+   "x": 8444,
+   "y": 5998,
+   "path": "data/osm/tile-8444-5998-78b9853e2b7f5a0e.json",
+   "sha256": "78b9853e2b7f5a0efc89dcc7affcefdcd90f590b0e869802ed93ccd5bac33754",
+   "bytes": 8474
+  },
+  {
+   "x": 8444,
+   "y": 5999,
+   "path": "data/osm/tile-8444-5999-1dcc5865eb7c88e0.json",
+   "sha256": "1dcc5865eb7c88e0d5a52f0ace78bbbe74ae9e5e6c64ecd8ea80b809f539992d",
+   "bytes": 12281
+  },
+  {
+   "x": 8444,
+   "y": 6000,
+   "path": "data/osm/tile-8444-6000-e3704aa764213a5a.json",
+   "sha256": "e3704aa764213a5a970516d7604e9dd4f2006853e72431b8f03752a95ae6818b",
+   "bytes": 19825
+  },
+  {
+   "x": 8444,
+   "y": 6001,
+   "path": "data/osm/tile-8444-6001-b8d0d187e5629f8d.json",
+   "sha256": "b8d0d187e5629f8d432725df2ea53843d85ff6b59ec420fee91dc1c236be9a8b",
+   "bytes": 39750
+  },
+  {
+   "x": 8444,
+   "y": 6002,
+   "path": "data/osm/tile-8444-6002-800d1fc11760ce7b.json",
+   "sha256": "800d1fc11760ce7b70f1dca472e9e9e92965c453707ae8f0dac250f27ff7e536",
+   "bytes": 96905
+  },
+  {
+   "x": 8444,
+   "y": 6003,
+   "path": "data/osm/tile-8444-6003-4d0e19160aabe3f4.json",
+   "sha256": "4d0e19160aabe3f4439454bd9a9bc8b25613d8ac46c30f6c23ce0356bfc39d3d",
+   "bytes": 29870
+  },
+  {
+   "x": 8444,
+   "y": 6004,
+   "path": "data/osm/tile-8444-6004-665f587c3c7b4150.json",
+   "sha256": "665f587c3c7b41507be4217296b0ac453a8a219353c2858d1f27ef389917ef16",
+   "bytes": 16576
+  },
+  {
+   "x": 8444,
+   "y": 6005,
+   "path": "data/osm/tile-8444-6005-e8ee701b65d9b03c.json",
+   "sha256": "e8ee701b65d9b03ce51658b5216e1d470af9078d192b339863fd4e098ab6e6a4",
+   "bytes": 50975
+  },
+  {
+   "x": 8444,
+   "y": 6006,
+   "path": "data/osm/tile-8444-6006-e00535199a194dd5.json",
+   "sha256": "e00535199a194dd5b0e250881eaf2243a79dde5f73a35ab9a0cfa7a2ba793e19",
+   "bytes": 93077
+  },
+  {
+   "x": 8444,
+   "y": 6007,
+   "path": "data/osm/tile-8444-6007-f1670b3d1eb0b2b8.json",
+   "sha256": "f1670b3d1eb0b2b8b9cc3db4ce8d11964da794c65b8120c27c8ffc03664fa431",
+   "bytes": 29556
+  },
+  {
+   "x": 8444,
+   "y": 6008,
+   "path": "data/osm/tile-8444-6008-94235f3f8d048877.json",
+   "sha256": "94235f3f8d048877a76879408d2d962d71bc7c69ba9dcdf5c78969033f5d98b8",
+   "bytes": 2277
+  },
+  {
+   "x": 8445,
+   "y": 5995,
+   "path": "data/osm/tile-8445-5995-58dd3402c56d5f30.json",
+   "sha256": "58dd3402c56d5f30d04ed222f6f6e6bc1a777d19de1a9878e959b7d2dc70f817",
+   "bytes": 2849
+  },
+  {
+   "x": 8445,
+   "y": 5996,
+   "path": "data/osm/tile-8445-5996-e24e0c4b0bef1aab.json",
+   "sha256": "e24e0c4b0bef1aab9aa365820d16d6fd6eb40ffbe5a17c8231fb502759bd7ac9",
+   "bytes": 15157
+  },
+  {
+   "x": 8445,
+   "y": 5997,
+   "path": "data/osm/tile-8445-5997-3a5c9fc0f0d3bb5d.json",
+   "sha256": "3a5c9fc0f0d3bb5defb13b72d9c59d6375b8656b9c50e93639abcc5bf7e427c3",
+   "bytes": 11316
+  },
+  {
+   "x": 8445,
+   "y": 5998,
+   "path": "data/osm/tile-8445-5998-18f285c43ce2b2a4.json",
+   "sha256": "18f285c43ce2b2a4f4a016faba60e29f022cf5b3ca8d759677e0fa03e1729329",
+   "bytes": 16400
+  },
+  {
+   "x": 8445,
+   "y": 5999,
+   "path": "data/osm/tile-8445-5999-b73c85f0fe0e1292.json",
+   "sha256": "b73c85f0fe0e1292d65a38a262f3fb1a33141aa3152a18a5e9866fedd9b9473d",
+   "bytes": 6772
+  },
+  {
+   "x": 8445,
+   "y": 6000,
+   "path": "data/osm/tile-8445-6000-9a010e9d22e5c723.json",
+   "sha256": "9a010e9d22e5c723ffc1b5a7b9dbadea03ccf4e9708522a4150df0a5e16db08d",
+   "bytes": 38024
+  },
+  {
+   "x": 8445,
+   "y": 6001,
+   "path": "data/osm/tile-8445-6001-67012bc16548d540.json",
+   "sha256": "67012bc16548d540db9aa4f68be47fc60e2f3dcc9df0befe376d2f47efafc867",
+   "bytes": 119250
+  },
+  {
+   "x": 8445,
+   "y": 6002,
+   "path": "data/osm/tile-8445-6002-1f62f6384d4b72ae.json",
+   "sha256": "1f62f6384d4b72ae2502d88272ce0145f6860d0761f18a49ae328879dff6ff0c",
+   "bytes": 94583
+  },
+  {
+   "x": 8445,
+   "y": 6003,
+   "path": "data/osm/tile-8445-6003-c57f27853b0457f7.json",
+   "sha256": "c57f27853b0457f78a1ebcb6ba53cd279d0dd30513380b30e636c1551806357b",
+   "bytes": 19620
+  },
+  {
+   "x": 8445,
+   "y": 6004,
+   "path": "data/osm/tile-8445-6004-9a128675dbb9e11b.json",
+   "sha256": "9a128675dbb9e11bfc182cd593861df41c91431dbdcedc98f85562c9f9bf864c",
+   "bytes": 59581
+  },
+  {
+   "x": 8445,
+   "y": 6005,
+   "path": "data/osm/tile-8445-6005-c0d5cc648469896d.json",
+   "sha256": "c0d5cc648469896de6a7ec5f9307b5ad977dc3ba65d0e6eb7efbfd1c5d50c875",
+   "bytes": 15039
+  },
+  {
+   "x": 8445,
+   "y": 6006,
+   "path": "data/osm/tile-8445-6006-6c177c67ca55cd03.json",
+   "sha256": "6c177c67ca55cd03221b6afd35cdc07dad6228631d73ca5ad57226311b1d1bbd",
+   "bytes": 26246
+  },
+  {
+   "x": 8445,
+   "y": 6007,
+   "path": "data/osm/tile-8445-6007-7f128b47d00e9b50.json",
+   "sha256": "7f128b47d00e9b5019d86bd47113634399b7999b0e7f8bc1eb9cadfd1d044097",
+   "bytes": 9972
+  },
+  {
+   "x": 8445,
+   "y": 6008,
+   "path": "data/osm/tile-8445-6008-2547e920386bdd58.json",
+   "sha256": "2547e920386bdd5827fbb362c1a2340873e5b76a767897d93a1169fd1298820d",
+   "bytes": 6177
+  },
+  {
+   "x": 8445,
+   "y": 6009,
+   "path": "data/osm/tile-8445-6009-32793d0aa5052fc0.json",
+   "sha256": "32793d0aa5052fc01b66839a89b5fb4425255be9967b1fa07730640716be03e5",
+   "bytes": 2891
+  },
+  {
+   "x": 8446,
+   "y": 5995,
+   "path": "data/osm/tile-8446-5995-8105a0cdb77e7027.json",
+   "sha256": "8105a0cdb77e702784259e19c3f71c39a52d16072ce6cebc3e28b4cb9bfca4f1",
+   "bytes": 8319
+  },
+  {
+   "x": 8446,
+   "y": 5996,
+   "path": "data/osm/tile-8446-5996-e29f86d5408701f0.json",
+   "sha256": "e29f86d5408701f02b611ed89df244e4f0ecfa28a828739c0d3db06344de51c1",
+   "bytes": 22294
+  },
+  {
+   "x": 8446,
+   "y": 5997,
+   "path": "data/osm/tile-8446-5997-b33b1fc6fec4bc29.json",
+   "sha256": "b33b1fc6fec4bc29d3af624c0c2a09487612c61934d294b6ffc1d8548910c0ed",
+   "bytes": 11853
+  },
+  {
+   "x": 8446,
+   "y": 5998,
+   "path": "data/osm/tile-8446-5998-efc0a7c869781fb4.json",
+   "sha256": "efc0a7c869781fb4423a9aa44e45974456545af1bc18c20b098b27a2439d606d",
+   "bytes": 27780
+  },
+  {
+   "x": 8446,
+   "y": 5999,
+   "path": "data/osm/tile-8446-5999-f6ed0e82d138922e.json",
+   "sha256": "f6ed0e82d138922e9c639aa0a883e2036274e4f7f01bec2851c13eede66d8b29",
+   "bytes": 15628
+  },
+  {
+   "x": 8446,
+   "y": 6000,
+   "path": "data/osm/tile-8446-6000-54fe095411954775.json",
+   "sha256": "54fe095411954775b57c5077355c57812f4bbee785e1a4a737567e653ad66ead",
+   "bytes": 30765
+  },
+  {
+   "x": 8446,
+   "y": 6001,
+   "path": "data/osm/tile-8446-6001-15bb181e93fc46d8.json",
+   "sha256": "15bb181e93fc46d82f1a06e84639628052b261f621f87c7cebfa6265fdc8d82c",
+   "bytes": 39443
+  },
+  {
+   "x": 8446,
+   "y": 6002,
+   "path": "data/osm/tile-8446-6002-73559b98fe3d7772.json",
+   "sha256": "73559b98fe3d77723d0cba4b92d60f6f198f5dedeab82513caee332868277ed4",
+   "bytes": 131953
+  },
+  {
+   "x": 8446,
+   "y": 6003,
+   "path": "data/osm/tile-8446-6003-40d9ef48246862b6.json",
+   "sha256": "40d9ef48246862b69f1bc7ab7d1e064f39ad32380eaed55666212a8bea6d72b5",
+   "bytes": 6913
+  },
+  {
+   "x": 8446,
+   "y": 6004,
+   "path": "data/osm/tile-8446-6004-050643dc2fd21011.json",
+   "sha256": "050643dc2fd2101100da733a69311c55509ed107d0de3733cfe342f418f37ab6",
+   "bytes": 48148
+  },
+  {
+   "x": 8446,
+   "y": 6005,
+   "path": "data/osm/tile-8446-6005-a8d00ab41cfdd456.json",
+   "sha256": "a8d00ab41cfdd4567633c7c0563996d9e451793741909755d8d40aef57dd5cbb",
+   "bytes": 13139
+  },
+  {
+   "x": 8446,
+   "y": 6006,
+   "path": "data/osm/tile-8446-6006-312903e138627b27.json",
+   "sha256": "312903e138627b275a25ceb719d7ebf1c7b608d9f11b8a84b63b4a6bb43af216",
+   "bytes": 8054
+  },
+  {
+   "x": 8446,
+   "y": 6007,
+   "path": "data/osm/tile-8446-6007-c5fa487975af89e8.json",
+   "sha256": "c5fa487975af89e8676a390d93bfb4f24d38ebc61b006c9323a5f0febeda4c53",
+   "bytes": 136606
+  },
+  {
+   "x": 8446,
+   "y": 6008,
+   "path": "data/osm/tile-8446-6008-01f432fe4aa18212.json",
+   "sha256": "01f432fe4aa1821259d357fc102c6b390b7ca4040345f9855c9b72418e29a91b",
+   "bytes": 56482
+  },
+  {
+   "x": 8446,
+   "y": 6009,
+   "path": "data/osm/tile-8446-6009-5d221ec7d36c8b6e.json",
+   "sha256": "5d221ec7d36c8b6e2cf1ddcd4ff4afe63981141d312c66ad120035c25cebdcc7",
+   "bytes": 67722
+  },
+  {
+   "x": 8446,
+   "y": 6010,
+   "path": "data/osm/tile-8446-6010-5a4f5603b8de703b.json",
+   "sha256": "5a4f5603b8de703bb239827c5bcbb54dca360608ddf934d7a0eb40f1ab7c9261",
+   "bytes": 5144
+  },
+  {
+   "x": 8447,
+   "y": 5995,
+   "path": "data/osm/tile-8447-5995-0d79a84e844b2b97.json",
+   "sha256": "0d79a84e844b2b97254cb0cb1f1e561e0810e96a0ce2b469de878253dd7efa78",
+   "bytes": 9000
+  },
+  {
+   "x": 8447,
+   "y": 5996,
+   "path": "data/osm/tile-8447-5996-8863f65f6cf68947.json",
+   "sha256": "8863f65f6cf689479e42fcdf1258d5b52542e87a9347cbacc3c0ed6547aed752",
+   "bytes": 19424
+  },
+  {
+   "x": 8447,
+   "y": 5997,
+   "path": "data/osm/tile-8447-5997-d72ca098729830c6.json",
+   "sha256": "d72ca098729830c6a606ae334721c112abf0dfc6a443479bc3531c5f6eb675c8",
+   "bytes": 17728
+  },
+  {
+   "x": 8447,
+   "y": 5998,
+   "path": "data/osm/tile-8447-5998-ede9a9aaad0097f8.json",
+   "sha256": "ede9a9aaad0097f895e8decad5f7b3ce29276d35da81469e221bff5892223829",
+   "bytes": 25469
+  },
+  {
+   "x": 8447,
+   "y": 5999,
+   "path": "data/osm/tile-8447-5999-8f8e85fd7690699b.json",
+   "sha256": "8f8e85fd7690699b864041c6c586b85efe24fc30207d3607be72edb12ae6345f",
+   "bytes": 13515
+  },
+  {
+   "x": 8447,
+   "y": 6000,
+   "path": "data/osm/tile-8447-6000-b3ae997cde61f3b2.json",
+   "sha256": "b3ae997cde61f3b2d9443d5fb4bbf4e88eccc7e738fb9a93c8f8a965086e102f",
+   "bytes": 22838
+  },
+  {
+   "x": 8447,
+   "y": 6001,
+   "path": "data/osm/tile-8447-6001-f7a13c3aa6bed011.json",
+   "sha256": "f7a13c3aa6bed01167f6d2561ff90194914a1ad2defb9434ca56f083370a992b",
+   "bytes": 52598
+  },
+  {
+   "x": 8447,
+   "y": 6002,
+   "path": "data/osm/tile-8447-6002-75389ddb471adee2.json",
+   "sha256": "75389ddb471adee22fd10dd772cf54e771bf0cbe80356697b094aad9f9aee837",
+   "bytes": 83796
+  },
+  {
+   "x": 8447,
+   "y": 6003,
+   "path": "data/osm/tile-8447-6003-79897a5d23e57f52.json",
+   "sha256": "79897a5d23e57f521ea08994aa389304db0f1f15fbbc07751ba600fd25398190",
+   "bytes": 4829
+  },
+  {
+   "x": 8447,
+   "y": 6004,
+   "path": "data/osm/tile-8447-6004-50783dc2108d4986.json",
+   "sha256": "50783dc2108d49864e1830b20042c3833fac6a5572b633809ff7e49421cc97e8",
+   "bytes": 24037
+  },
+  {
+   "x": 8447,
+   "y": 6005,
+   "path": "data/osm/tile-8447-6005-15ca3d83e26b22d2.json",
+   "sha256": "15ca3d83e26b22d26ec4adde0f8b100f09671f9639143817d62f873a063912eb",
+   "bytes": 3146
+  },
+  {
+   "x": 8447,
+   "y": 6006,
+   "path": "data/osm/tile-8447-6006-a918cb7afb106140.json",
+   "sha256": "a918cb7afb1061409d109b9118cd9ee307204956e13c981a2af711b9c13c9d08",
+   "bytes": 6875
+  },
+  {
+   "x": 8447,
+   "y": 6007,
+   "path": "data/osm/tile-8447-6007-cde14fe9d4f57b67.json",
+   "sha256": "cde14fe9d4f57b677c40f7e2ccae8071b1caab2ee932bb78db34d8e3528992f3",
+   "bytes": 92341
+  },
+  {
+   "x": 8447,
+   "y": 6008,
+   "path": "data/osm/tile-8447-6008-77fd8bac0169e2c0.json",
+   "sha256": "77fd8bac0169e2c09ba03f3cf60231a03c26587fe4e07e6a30a375deabf7e62d",
+   "bytes": 142331
+  },
+  {
+   "x": 8447,
+   "y": 6009,
+   "path": "data/osm/tile-8447-6009-0fcbfc79e7f0dcb4.json",
+   "sha256": "0fcbfc79e7f0dcb4701e73c3aec73b9f30e10eb5690a45263f70d74e2bea4025",
+   "bytes": 57407
+  },
+  {
+   "x": 8447,
+   "y": 6010,
+   "path": "data/osm/tile-8447-6010-0d198f0c7d3d282e.json",
+   "sha256": "0d198f0c7d3d282e32df40491c1aa3fcf9374e5aa8eff863f84fec10362e59b7",
+   "bytes": 12963
+  },
+  {
+   "x": 8448,
+   "y": 5995,
+   "path": "data/osm/tile-8448-5995-24434b8bc660968b.json",
+   "sha256": "24434b8bc660968b86071f004e4a0a1d84f4df5af44879e045390fdc54ee2d6d",
+   "bytes": 1805
+  },
+  {
+   "x": 8448,
+   "y": 5996,
+   "path": "data/osm/tile-8448-5996-31499c3894ccab52.json",
+   "sha256": "31499c3894ccab52f802c2821351cdf12bb30d005c5fca375ef54136ba90ed7f",
+   "bytes": 4507
+  },
+  {
+   "x": 8448,
+   "y": 5997,
+   "path": "data/osm/tile-8448-5997-000adaf9d44752c7.json",
+   "sha256": "000adaf9d44752c722a5dd1a7714754a7046044836145b5a8959ee75ed5f041f",
+   "bytes": 19200
+  },
+  {
+   "x": 8448,
+   "y": 5998,
+   "path": "data/osm/tile-8448-5998-eff6d027042632a5.json",
+   "sha256": "eff6d027042632a560e21ed1a3680683592b0be89df12a17a9e11d526634e063",
+   "bytes": 8315
+  },
+  {
+   "x": 8448,
+   "y": 5999,
+   "path": "data/osm/tile-8448-5999-500a4644eb356704.json",
+   "sha256": "500a4644eb3567047135efdbbf073b026fe7e01d140c29d288c5954c76c5f9ce",
+   "bytes": 24741
+  },
+  {
+   "x": 8448,
+   "y": 6000,
+   "path": "data/osm/tile-8448-6000-1b145a2b93013e97.json",
+   "sha256": "1b145a2b93013e97e7991092d867ff48afd5b9369ac3a1dc9dda1be095593024",
+   "bytes": 20458
+  },
+  {
+   "x": 8448,
+   "y": 6001,
+   "path": "data/osm/tile-8448-6001-a1b9c7ed1ca5591e.json",
+   "sha256": "a1b9c7ed1ca5591e4b37f8c78ed15b09cf6096704d10450584acd1cad6440365",
+   "bytes": 36206
+  },
+  {
+   "x": 8448,
+   "y": 6002,
+   "path": "data/osm/tile-8448-6002-f378adee077942d3.json",
+   "sha256": "f378adee077942d32be3b33c41b527acef2940cd70039ae94950ab0474835eaa",
+   "bytes": 24321
+  },
+  {
+   "x": 8448,
+   "y": 6003,
+   "path": "data/osm/tile-8448-6003-9ba0c30e34436ff5.json",
+   "sha256": "9ba0c30e34436ff5a9765e6d830890ef2b69d949ed1edc4e4fe818af668979cb",
+   "bytes": 9752
+  },
+  {
+   "x": 8448,
+   "y": 6004,
+   "path": "data/osm/tile-8448-6004-4f9be72d79aaefb8.json",
+   "sha256": "4f9be72d79aaefb812aef8bba5ff4adcd08b84540cccabf47fa9cb1c1e312f42",
+   "bytes": 10868
+  },
+  {
+   "x": 8448,
+   "y": 6005,
+   "path": "data/osm/tile-8448-6005-ea8fed45064bb9ee.json",
+   "sha256": "ea8fed45064bb9ee929b7dd542ec42b579d9322a058e268b789aab94d9fd40c7",
+   "bytes": 1280
+  },
+  {
+   "x": 8448,
+   "y": 6006,
+   "path": "data/osm/tile-8448-6006-1fc7fbab2fe14b6d.json",
+   "sha256": "1fc7fbab2fe14b6dadc350bbac5a694670069256ceba85c5237c40abd2b67c99",
+   "bytes": 36062
+  },
+  {
+   "x": 8448,
+   "y": 6007,
+   "path": "data/osm/tile-8448-6007-8c9326789561ce88.json",
+   "sha256": "8c9326789561ce889e26e0ec50691eaaf69b5d9841ba1c5b1cfde11945841863",
+   "bytes": 74320
+  },
+  {
+   "x": 8448,
+   "y": 6008,
+   "path": "data/osm/tile-8448-6008-ef905e423dd8c2ef.json",
+   "sha256": "ef905e423dd8c2ef44e5de3445c58f68d49ade71994e91246d5893287c6a5f56",
+   "bytes": 63325
+  },
+  {
+   "x": 8449,
+   "y": 5995,
+   "path": "data/osm/tile-8449-5995-11d25f084bf2981a.json",
+   "sha256": "11d25f084bf2981a0b1a1b853811ac2fde9cc6e835ae438c3bbd86024a97552f",
+   "bytes": 972
+  },
+  {
+   "x": 8449,
+   "y": 5996,
+   "path": "data/osm/tile-8449-5996-e02f9c0a8cd9c229.json",
+   "sha256": "e02f9c0a8cd9c22940615a9287358da68b4c2d5529b721aa6e36f1f698bf1c31",
+   "bytes": 8032
+  },
+  {
+   "x": 8449,
+   "y": 5997,
+   "path": "data/osm/tile-8449-5997-eea55c89cea59c14.json",
+   "sha256": "eea55c89cea59c1446f2296afc24c6bdd62be69854f53c55f6fb9c372640f805",
+   "bytes": 34041
+  },
+  {
+   "x": 8449,
+   "y": 5998,
+   "path": "data/osm/tile-8449-5998-1fefc15edf078915.json",
+   "sha256": "1fefc15edf0789154bda7e98f068c1c3acc2f820d4059bbb20a82756d33f364a",
+   "bytes": 14230
+  },
+  {
+   "x": 8449,
+   "y": 5999,
+   "path": "data/osm/tile-8449-5999-91a6b5a1d23e7898.json",
+   "sha256": "91a6b5a1d23e78980ee85ebe587e0e2c395441fe5c27872d915df654d47a8b98",
+   "bytes": 17295
+  },
+  {
+   "x": 8449,
+   "y": 6000,
+   "path": "data/osm/tile-8449-6000-b4e5450db536f407.json",
+   "sha256": "b4e5450db536f40717a09f645838081632e4169217a4ad63a14a5eb20763d0e0",
+   "bytes": 10771
+  },
+  {
+   "x": 8449,
+   "y": 6001,
+   "path": "data/osm/tile-8449-6001-061a08dab4d9e5fb.json",
+   "sha256": "061a08dab4d9e5fb68d6a0681eedb1c45c0ce1c20c82235d31c7cee60d95c7fe",
+   "bytes": 15142
+  },
+  {
+   "x": 8449,
+   "y": 6002,
+   "path": "data/osm/tile-8449-6002-df4ecf718e85d032.json",
+   "sha256": "df4ecf718e85d032da4607b8ca4f42491a799fa7345236308eb946d46fb71d94",
+   "bytes": 9500
+  },
+  {
+   "x": 8449,
+   "y": 6003,
+   "path": "data/osm/tile-8449-6003-da725c3168ed7aca.json",
+   "sha256": "da725c3168ed7acacc303d0d65bfaab9087d34fdb9e7be2305b27cc5c6cee92c",
+   "bytes": 2308
+  },
+  {
+   "x": 8449,
+   "y": 6004,
+   "path": "data/osm/tile-8449-6004-0ed9726faf23dace.json",
+   "sha256": "0ed9726faf23dace7056902ca17e50a564c1170c6969765b835aba098d2a26b6",
+   "bytes": 12395
+  },
+  {
+   "x": 8449,
+   "y": 6005,
+   "path": "data/osm/tile-8449-6005-a78df169d7428b59.json",
+   "sha256": "a78df169d7428b5917d534f479f974216cd4ab2cfe05927436a15c1c4eec125e",
+   "bytes": 10577
+  },
+  {
+   "x": 8449,
+   "y": 6006,
+   "path": "data/osm/tile-8449-6006-3334080832c467d5.json",
+   "sha256": "3334080832c467d5f6e6058520542b9a69489a621a220eec51e36094f961d367",
+   "bytes": 12386
+  },
+  {
+   "x": 8449,
+   "y": 6007,
+   "path": "data/osm/tile-8449-6007-720d7630e00980ed.json",
+   "sha256": "720d7630e00980ed2bf4b75f3f213fb84b66632150f719704e3e91997985871c",
+   "bytes": 7637
+  },
+  {
+   "x": 8449,
+   "y": 6008,
+   "path": "data/osm/tile-8449-6008-548cdfa417dd6cd4.json",
+   "sha256": "548cdfa417dd6cd4386c660946c86bece79d8c09371d9885d011f576601188f3",
+   "bytes": 34115
+  },
+  {
+   "x": 8450,
+   "y": 5995,
+   "path": "data/osm/tile-8450-5995-e8b99abfd228dbac.json",
+   "sha256": "e8b99abfd228dbac6ca2464a3bf9c097470dc41c30b7b72ea22f2a217d8aa9bf",
+   "bytes": 950
+  },
+  {
+   "x": 8450,
+   "y": 5996,
+   "path": "data/osm/tile-8450-5996-3ff36b197a7ee19b.json",
+   "sha256": "3ff36b197a7ee19b6887c3bbf40fede87001f1082cafe0ab3072c6e326a5abfc",
+   "bytes": 10815
+  },
+  {
+   "x": 8450,
+   "y": 5997,
+   "path": "data/osm/tile-8450-5997-d26b1a5786191487.json",
+   "sha256": "d26b1a578619148749cdb51d46e8ddce02164163137ec8d4b4c988c932bb7595",
+   "bytes": 6229
+  },
+  {
+   "x": 8450,
+   "y": 5998,
+   "path": "data/osm/tile-8450-5998-9893ca81514c2f1c.json",
+   "sha256": "9893ca81514c2f1c1525c4b3d3008630d1cbfb38949edb21ae8219a03269cf14",
+   "bytes": 2830
+  },
+  {
+   "x": 8450,
+   "y": 5999,
+   "path": "data/osm/tile-8450-5999-3f4eae22d44696fd.json",
+   "sha256": "3f4eae22d44696fdc3cc412144dff0fe7b7d6ba516994bcf8e835314e11b8185",
+   "bytes": 13090
+  },
+  {
+   "x": 8450,
+   "y": 6000,
+   "path": "data/osm/tile-8450-6000-9f61d2c92665f8ec.json",
+   "sha256": "9f61d2c92665f8eca19c811ccbc3d1fee12518d4540f12b66606d4cf0440da23",
+   "bytes": 14762
+  },
+  {
+   "x": 8450,
+   "y": 6001,
+   "path": "data/osm/tile-8450-6001-c5578ab287b04214.json",
+   "sha256": "c5578ab287b0421477f5b3444bd612043a78f3a0b4e87e3ad893c3b0f8c8b01a",
+   "bytes": 5849
+  },
+  {
+   "x": 8450,
+   "y": 6002,
+   "path": "data/osm/tile-8450-6002-5eda162c67242ef8.json",
+   "sha256": "5eda162c67242ef87f2a630bc46397ae38da5fbd6f75cf7a815a79dac4a5e01e",
+   "bytes": 4998
+  },
+  {
+   "x": 8450,
+   "y": 6003,
+   "path": "data/osm/tile-8450-6003-338d7ab3454f56b9.json",
+   "sha256": "338d7ab3454f56b9e837250b2b94d7a340e426478b7782da27584113b2ac3c58",
+   "bytes": 6169
+  },
+  {
+   "x": 8450,
+   "y": 6004,
+   "path": "data/osm/tile-8450-6004-7533fcc892a7b6b3.json",
+   "sha256": "7533fcc892a7b6b385fc2f90b34c420513a4e72c7845999049aab556a765d296",
+   "bytes": 2911
+  },
+  {
+   "x": 8450,
+   "y": 6005,
+   "path": "data/osm/tile-8450-6005-4a8143be8f316442.json",
+   "sha256": "4a8143be8f316442e64c16c990c7c2843ae39ad475cb4aac946fdddbb9dffb4d",
+   "bytes": 9196
+  },
+  {
+   "x": 8450,
+   "y": 6006,
+   "path": "data/osm/tile-8450-6006-ddb6752d9dd015c4.json",
+   "sha256": "ddb6752d9dd015c43bf1aa05f8379c2417298d75b163f7d8957cf61c82fb4eed",
+   "bytes": 1392
+  },
+  {
+   "x": 8450,
+   "y": 6007,
+   "path": "data/osm/tile-8450-6007-33f3d9b2db3465d4.json",
+   "sha256": "33f3d9b2db3465d4ee5e0e6a70f00ee2fb5913b75c81e7f8c7c5f085217a6255",
+   "bytes": 5606
+  },
+  {
+   "x": 8450,
+   "y": 6008,
+   "path": "data/osm/tile-8450-6008-5fba42f651a8dd1a.json",
+   "sha256": "5fba42f651a8dd1aa728362dc75b95156c45387476182fb186b5ef1c054ebf98",
+   "bytes": 31406
+  },
+  {
+   "x": 8450,
+   "y": 6009,
+   "path": "data/osm/tile-8450-6009-f59dbfd413309fa7.json",
+   "sha256": "f59dbfd413309fa79a5d69cc4575174d6e900328bb274c359623644ad61ab1f3",
+   "bytes": 12918
+  },
+  {
+   "x": 8450,
+   "y": 6010,
+   "path": "data/osm/tile-8450-6010-470502b6a2e34e3e.json",
+   "sha256": "470502b6a2e34e3e56e3edeedf4d5254ea74da76bcf8873a9d995ec45a21f48a",
+   "bytes": 1627
+  },
+  {
+   "x": 8451,
+   "y": 5995,
+   "path": "data/osm/tile-8451-5995-a2b43aeae62775d5.json",
+   "sha256": "a2b43aeae62775d52c86fa626f561b9b79f20eac37bfe471475b471e88a3b2df",
+   "bytes": 8652
+  },
+  {
+   "x": 8451,
+   "y": 5996,
+   "path": "data/osm/tile-8451-5996-ada9ceb67081dceb.json",
+   "sha256": "ada9ceb67081dceb34c9b0a6f91aafa0492b5e183002192c34f0824a21d11840",
+   "bytes": 33357
+  },
+  {
+   "x": 8451,
+   "y": 5997,
+   "path": "data/osm/tile-8451-5997-616039dd89a30493.json",
+   "sha256": "616039dd89a30493d898f778587ddc064521795c8135d47ef4aa67c936cbf57a",
+   "bytes": 2031
+  },
+  {
+   "x": 8451,
+   "y": 5998,
+   "path": "data/osm/tile-8451-5998-f39388d61aa0cda2.json",
+   "sha256": "f39388d61aa0cda211aea24698e956a820dd4003fb2921210b2b53ce8eb19357",
+   "bytes": 1010
+  },
+  {
+   "x": 8451,
+   "y": 5999,
+   "path": "data/osm/tile-8451-5999-9503a07476704e4b.json",
+   "sha256": "9503a07476704e4b208b39267cc43e01562c137e2e8f0e92a13ebd24bbd3117b",
+   "bytes": 15036
+  },
+  {
+   "x": 8451,
+   "y": 6000,
+   "path": "data/osm/tile-8451-6000-084075b8367f2c0b.json",
+   "sha256": "084075b8367f2c0b19cf9fc66d20ebba2b858684c6aabde090080b23468eca56",
+   "bytes": 8967
+  },
+  {
+   "x": 8451,
+   "y": 6001,
+   "path": "data/osm/tile-8451-6001-a60d67492a670918.json",
+   "sha256": "a60d67492a670918b992f8f99af3c768d796057a82cd82c740cdfd3dcac8a377",
+   "bytes": 1429
+  },
+  {
+   "x": 8451,
+   "y": 6002,
+   "path": "data/osm/tile-8451-6002-fbc53d49343c8b88.json",
+   "sha256": "fbc53d49343c8b884af10338a3f1ec190e493d2940c73d174d5c2893f6f95ce7",
+   "bytes": 5158
+  },
+  {
+   "x": 8451,
+   "y": 6003,
+   "path": "data/osm/tile-8451-6003-6fd378a7dbf1090c.json",
+   "sha256": "6fd378a7dbf1090c4ae10dd439f346afd5b71bfc827bf78d10c6ca3d5f60102e",
+   "bytes": 6877
+  },
+  {
+   "x": 8451,
+   "y": 6004,
+   "path": "data/osm/tile-8451-6004-f81dc8c001f4fc35.json",
+   "sha256": "f81dc8c001f4fc351f6bc8c35454eca0e19a0764948b9df3c31947d6fa328b7c",
+   "bytes": 1413
+  },
+  {
+   "x": 8451,
+   "y": 6005,
+   "path": "data/osm/tile-8451-6005-5303e0945f84c03c.json",
+   "sha256": "5303e0945f84c03cfb641a255e656a9fb83d532d37fde6301c9d1c1a978b4ebd",
+   "bytes": 8068
+  },
+  {
+   "x": 8451,
+   "y": 6006,
+   "path": "data/osm/tile-8451-6006-b65086621ab27d49.json",
+   "sha256": "b65086621ab27d493759e0c9995f79fbe1c6d7c9b156475dc1a79f8ef30a115f",
+   "bytes": 1613
+  },
+  {
+   "x": 8451,
+   "y": 6007,
+   "path": "data/osm/tile-8451-6007-e71e88697dbced00.json",
+   "sha256": "e71e88697dbced00b13a8fb66b3e404736c5d55ae010a884bc3d2707b9a28339",
+   "bytes": 18395
+  },
+  {
+   "x": 8451,
+   "y": 6008,
+   "path": "data/osm/tile-8451-6008-68145d5c2c8f3d64.json",
+   "sha256": "68145d5c2c8f3d6477a88ad41a47a146b249100d31e2ba242bce848049467da4",
+   "bytes": 57529
+  },
+  {
+   "x": 8451,
+   "y": 6009,
+   "path": "data/osm/tile-8451-6009-6dc3787465e60ada.json",
+   "sha256": "6dc3787465e60ada1d6ef0d9692ed133aff821534d3d49a4f341e01481af4e15",
+   "bytes": 33735
+  },
+  {
+   "x": 8451,
+   "y": 6010,
+   "path": "data/osm/tile-8451-6010-7aa4d48c59b5e521.json",
+   "sha256": "7aa4d48c59b5e521a9e4dcc4729bf7c220c6f76f6f31699b315574df4d0e927c",
+   "bytes": 37069
+  },
+  {
+   "x": 8451,
+   "y": 6011,
+   "path": "data/osm/tile-8451-6011-610fec2abf78e39c.json",
+   "sha256": "610fec2abf78e39c068816a0a7449b279195f6b499ad44408ed6f8c24198569a",
+   "bytes": 10185
+  },
+  {
+   "x": 8452,
+   "y": 5995,
+   "path": "data/osm/tile-8452-5995-029c900d9f539c54.json",
+   "sha256": "029c900d9f539c54f4a1cc60c023e2c77472d30112c05ecae98b54753c7630e1",
+   "bytes": 994
+  },
+  {
+   "x": 8452,
+   "y": 5996,
+   "path": "data/osm/tile-8452-5996-d2678daaed46b48f.json",
+   "sha256": "d2678daaed46b48f41bcafed90734c4bf35dc78a7ad1508265a63e64dc17c05e",
+   "bytes": 8186
+  },
+  {
+   "x": 8452,
+   "y": 5997,
+   "path": "data/osm/tile-8452-5997-18073cf0e5694180.json",
+   "sha256": "18073cf0e5694180b76dedbe7381839d721acf1ffa7ebae92d00fe2549ddd346",
+   "bytes": 2671
+  },
+  {
+   "x": 8452,
+   "y": 5998,
+   "path": "data/osm/tile-8452-5998-61e94f319f64b470.json",
+   "sha256": "61e94f319f64b470bf2c6132b6191c735af31fcddd2cdaff17cb03c9f351c0da",
+   "bytes": 2426
+  },
+  {
+   "x": 8452,
+   "y": 5999,
+   "path": "data/osm/tile-8452-5999-83828da2798377df.json",
+   "sha256": "83828da2798377dffc8e13a5c7dea906e5fd4e9c92501f91eb7bda5238a5df7b",
+   "bytes": 12705
+  },
+  {
+   "x": 8452,
+   "y": 6000,
+   "path": "data/osm/tile-8452-6000-fafc797d77ddad52.json",
+   "sha256": "fafc797d77ddad52039ebeea97d5f680640ce25118fb23e4a0a745896b4bc1b6",
+   "bytes": 8038
+  },
+  {
+   "x": 8452,
+   "y": 6001,
+   "path": "data/osm/tile-8452-6001-c7fd0ec816ea5505.json",
+   "sha256": "c7fd0ec816ea5505a0ae943ecca9d1de3e7bf5761a2f5c4df79b74a6ce67a92f",
+   "bytes": 3156
+  },
+  {
+   "x": 8452,
+   "y": 6002,
+   "path": "data/osm/tile-8452-6002-25aa3a9188435253.json",
+   "sha256": "25aa3a9188435253d3cb1affd2163451469810b1dfc9f491f4f88f58fff76ed9",
+   "bytes": 5852
+  },
+  {
+   "x": 8452,
+   "y": 6003,
+   "path": "data/osm/tile-8452-6003-370c54046f9183fd.json",
+   "sha256": "370c54046f9183fdb0f52b3e256c4ca9ef5c5def71f8dc84043b68287839043b",
+   "bytes": 25529
+  },
+  {
+   "x": 8452,
+   "y": 6004,
+   "path": "data/osm/tile-8452-6004-b157a28037fd8b6c.json",
+   "sha256": "b157a28037fd8b6c7a4c5242ae2be3dd152232d6a709bc2fbeeb0c00d7abffbe",
+   "bytes": 7141
+  },
+  {
+   "x": 8452,
+   "y": 6005,
+   "path": "data/osm/tile-8452-6005-3b9023e9cddb4205.json",
+   "sha256": "3b9023e9cddb420551f37a18869632553759dd57e4a7f48e5b585baa99a90430",
+   "bytes": 3912
+  },
+  {
+   "x": 8452,
+   "y": 6006,
+   "path": "data/osm/tile-8452-6006-871548c95d3a8a63.json",
+   "sha256": "871548c95d3a8a639f6f77313da7f93948f74ce4f00557f7842d9ad62b992339",
+   "bytes": 11433
+  },
+  {
+   "x": 8452,
+   "y": 6007,
+   "path": "data/osm/tile-8452-6007-63c8b0f270f55563.json",
+   "sha256": "63c8b0f270f555639d6281b159992db055daaf75ec5b0027d6bacd7fc7613ead",
+   "bytes": 27766
+  },
+  {
+   "x": 8452,
+   "y": 6008,
+   "path": "data/osm/tile-8452-6008-6d698af21935c852.json",
+   "sha256": "6d698af21935c85281119f25c8e3a7493d3a6b80a29fcaaf230e89b74e26ee05",
+   "bytes": 52240
+  },
+  {
+   "x": 8452,
+   "y": 6009,
+   "path": "data/osm/tile-8452-6009-cd0cb61a75a8db37.json",
+   "sha256": "cd0cb61a75a8db370bbff964cb37d769d3ce00d3cd476fc5a83c9d3b7525009d",
+   "bytes": 80663
+  },
+  {
+   "x": 8452,
+   "y": 6010,
+   "path": "data/osm/tile-8452-6010-0b53a26a16cc53fa.json",
+   "sha256": "0b53a26a16cc53fa147e7d1b26d5864349f06a459235073799ca8ff5d73be8fa",
+   "bytes": 77570
+  },
+  {
+   "x": 8452,
+   "y": 6011,
+   "path": "data/osm/tile-8452-6011-c611080fbf59766b.json",
+   "sha256": "c611080fbf59766b916a6bf2d54cfd2e3b9c9c6a27ce878c2ceb568966bc704a",
+   "bytes": 44406
+  },
+  {
+   "x": 8452,
+   "y": 6012,
+   "path": "data/osm/tile-8452-6012-f991f81e7c7673b4.json",
+   "sha256": "f991f81e7c7673b41cc69302c9224379fa4fda991203fb32d9cdd937ddbf60e0",
+   "bytes": 511
+  },
+  {
+   "x": 8453,
+   "y": 5995,
+   "path": "data/osm/tile-8453-5995-dbed37122450a6de.json",
+   "sha256": "dbed37122450a6de464b8466603cb50b5ad1c7a8908f99a1e913b3ba20e3e548",
+   "bytes": 494
+  },
+  {
+   "x": 8453,
+   "y": 5996,
+   "path": "data/osm/tile-8453-5996-f7d5fb805a45f1d4.json",
+   "sha256": "f7d5fb805a45f1d42b0ce6f0189329e2adb5a4db4f2a63c1adde6f500198781d",
+   "bytes": 784
+  },
+  {
+   "x": 8453,
+   "y": 5997,
+   "path": "data/osm/tile-8453-5997-a21c65ffa791c89c.json",
+   "sha256": "a21c65ffa791c89cd7c8f145269fb49fadee0efe16d5071089e161576b35aed8",
+   "bytes": 1429
+  },
+  {
+   "x": 8453,
+   "y": 5998,
+   "path": "data/osm/tile-8453-5998-53063d829237c242.json",
+   "sha256": "53063d829237c2429071953c124f021b38e7414b47702d2f38155f6a0d581cdf",
+   "bytes": 1781
+  },
+  {
+   "x": 8453,
+   "y": 5999,
+   "path": "data/osm/tile-8453-5999-983720c55e667dde.json",
+   "sha256": "983720c55e667dde7411a980f5a67123969609b8d495f789eb42735f6dc350d1",
+   "bytes": 2539
+  },
+  {
+   "x": 8453,
+   "y": 6000,
+   "path": "data/osm/tile-8453-6000-aaa12231e1698c54.json",
+   "sha256": "aaa12231e1698c545b40ccf11b4d28a9da8adcc7b7366f74c4a4be684cf72ab6",
+   "bytes": 2890
+  },
+  {
+   "x": 8453,
+   "y": 6001,
+   "path": "data/osm/tile-8453-6001-721031b0414d2d60.json",
+   "sha256": "721031b0414d2d6007380ad4b47f94c69264ae71dd8c493f790c4f9d20ac9ba8",
+   "bytes": 2468
+  },
+  {
+   "x": 8453,
+   "y": 6002,
+   "path": "data/osm/tile-8453-6002-2226b5519a51afdd.json",
+   "sha256": "2226b5519a51afddef17ca847c916aa7259d895adf04b8157156d9b2118029fc",
+   "bytes": 1035
+  },
+  {
+   "x": 8453,
+   "y": 6003,
+   "path": "data/osm/tile-8453-6003-6a5788d93fdfbae4.json",
+   "sha256": "6a5788d93fdfbae4d15755c018ba57d9adb37d575c914d1901fee36ed6b04e5d",
+   "bytes": 2330
+  },
+  {
+   "x": 8453,
+   "y": 6004,
+   "path": "data/osm/tile-8453-6004-601fc32b2a7319dc.json",
+   "sha256": "601fc32b2a7319dc785674b88f56122ac6dc72e35ce56d541b79d5f6fafbf750",
+   "bytes": 842
+  },
+  {
+   "x": 8453,
+   "y": 6005,
+   "path": "data/osm/tile-8453-6005-c4dc475da44527e4.json",
+   "sha256": "c4dc475da44527e4ef66ef96eaedaca469abcb226e98b88c9475d769d1c21f0b",
+   "bytes": 194
+  },
+  {
+   "x": 8453,
+   "y": 6006,
+   "path": "data/osm/tile-8453-6006-92c401263ba38ae5.json",
+   "sha256": "92c401263ba38ae59b3690bb7e64cafe4b7769d89e7379d4b3341f8e7c9a8e0d",
+   "bytes": 2484
+  },
+  {
+   "x": 8453,
+   "y": 6007,
+   "path": "data/osm/tile-8453-6007-c289bc40b6bcdedc.json",
+   "sha256": "c289bc40b6bcdedc389a3a1b07f5566d8d8ce10589c6d8985e7a620a1e003f70",
+   "bytes": 4382
+  },
+  {
+   "x": 8453,
+   "y": 6008,
+   "path": "data/osm/tile-8453-6008-9a84abdc8253dd4c.json",
+   "sha256": "9a84abdc8253dd4c56059d6c2fed3d035d9592a8bc8f0c30be9b27793ab04c96",
+   "bytes": 5868
+  },
+  {
+   "x": 8453,
+   "y": 6009,
+   "path": "data/osm/tile-8453-6009-d0a022d21b73c67b.json",
+   "sha256": "d0a022d21b73c67b6177835b93e983b209784dca3436fd0d417f89401f08c48f",
+   "bytes": 11251
+  },
+  {
+   "x": 8453,
+   "y": 6010,
+   "path": "data/osm/tile-8453-6010-32d3d7551a42b3e7.json",
+   "sha256": "32d3d7551a42b3e7013ceccb960392c730e0670e4b56f032921b868547eeb584",
+   "bytes": 9203
+  },
+  {
+   "x": 8453,
+   "y": 6011,
+   "path": "data/osm/tile-8453-6011-10276cc547d62ba3.json",
+   "sha256": "10276cc547d62ba3ebc8538ba67016de4c7952331f58831b7dc12f4fbcf13784",
+   "bytes": 9117
+  },
+  {
+   "x": 8453,
+   "y": 6012,
+   "path": "data/osm/tile-8453-6012-9bd9411c4dee0945.json",
+   "sha256": "9bd9411c4dee0945631f455169d93091c837019a583dba1b9fcf3b63dbff02f2",
+   "bytes": 1055
+  }
+ ],
+ "places": {
+  "path": "data/osm/places-8de18e3be66a9da2.json",
+  "sha256": "8de18e3be66a9da2768ed7ed8265a4f58cf02120be6cfdd3e288f29378f4b2ce",
+  "bytes": 655776,
+  "count": 536
+ }
+}

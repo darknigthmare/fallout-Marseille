@@ -137,3 +137,7 @@ Le [rapport de consolidation](docs/AUDIT_BIBLE_2026_11_11.md) distingue les fond
 [Armes régionales : histoire et présentation](docs/LORE_ARSENAL_REGIONAL.md) · [Inventaire détaillé des armes et désignations du bestiaire](docs/INVENTAIRE_ARSENAL_BESTIAIRE.md) · [Données et empreintes](docs/INVENTAIRE_ARSENAL_BESTIAIRE.json).
 
 Les 55 IDs existaient déjà. Trois profils supplémentaires et le carnet consultable ne terminent pas toutes les armes, leurs voies d’acquisition ou les créatures seulement conçues. Le registre narratif précédent reste inchangé.
+
+## La bible en jeu — modules 26 à 30
+
+[Arsenal, bestiaire, compagnons, trente dossiers et vie publique](docs/BIBLE_EN_JEU.md) : ce qui est jouable, comment c’est vérifié et ce qui manque encore.

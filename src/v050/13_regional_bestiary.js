@@ -155,7 +155,7 @@ if(typeof v042SpawnEnemies==='function'&&typeof v049Identify==='function'){
   const target=e.alerted?(sight?p:e.lastKnown||e.home):e.home,a=e.phase+f.elapsed*.45,r=e.alerted&&sight?4:2.4,goal=d>7&&e.alerted?[target[0],0,target[2]]:[target[0]+Math.sin(a)*r,0,target[2]+Math.cos(a)*r],h=column(world,goal[0],goal[2]);
   if(e.v021Windup){const w=e.v021Windup;f.mode='release';e.state='windup';w.elapsed+=dt;if(w.scene!==world.id){e.v021Windup=null;}else if(w.elapsed>=w.duration){release(e,w);e.v021Windup=null;e.attackCooldown=1.7;f.mode='recover';}}
   else{f.mode=e.alerted?(d>7?'approach':'orbit'):'patrol';e.state=e.alerted?(sight?'chase':'search'):'patrol';if(Number.isFinite(h)){goal[1]=h+specs.gabianBombardier.flight.clearance;if(Math.hypot(goal[0]-e.home[0],goal[2]-e.home[2])<=80)airMove(e,goal,dt);}const floor=column(world,e.pos[0],e.pos[2]);if(Number.isFinite(floor)&&e.pos[1]-floor>=1.2&&e.alerted&&sight&&e.attackCooldown<=0&&d<=specs.gabianBombardier.attack.reach&&(e.suppressed||0)<1.2){e.v021Windup={target:p.slice(),duration:specs.gabianBombardier.attack.duration,elapsed:0,yaw:e.yaw,scene:world.id,label:specs.gabianBombardier.attack.label};}}
-  e.yaw=Math.atan2(target[0]-e.pos[0],-(target[2]-e.pos[2]));
+  e.yaw=Math.atan2(e.pos[0]-target[0],e.pos[2]-target[2]);
  }
  function prior(id){return !!state.v049?.actors?.[id]||!!state.flags?.enemyDead?.[id]||Object.keys(state.v022?.encounters||{}).some(key=>key.endsWith('|'+id))||Object.values(state.v026?.containers||{}).some(c=>c.id==='remains:'+id);}
  function speciesOf(e){const entry=state.v053Bestiary?.assignments?.[e?.id];return e?.v053RegionalSpecies&&entry?.species===e.v053RegionalSpecies&&entry.baseType===e.type?entry.species:null;}

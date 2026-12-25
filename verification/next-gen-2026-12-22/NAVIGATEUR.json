@@ -1,0 +1,519 @@
+{
+  "scope": "Smoke navigateur du rendu WebGL2 sur la page de production.\n\nSans argument : Aubagne, Abri 113, repli, qualités, sauvegarde (aucune carte requise).\n--url http://127.0.0.1:8765/index.html (serve_game.py + pack IGN) : ajoute un\naller-retour dans Marseille. Positions scriptées, rendu logiciel : ni partie\nhumaine, ni mesure de performance GPU.\n",
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "GPU logiciel : ancien rendu conservé",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ancien rendu non vide",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "activation à chaud",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Aubagne high clear 12 h",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 13.666666666666666,
+        "max": 197.33333333333334,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.36,
+          "density": 0.75,
+          "wind": [
+            4,
+            3
+          ],
+          "haze": 1,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.35,
+          "wet": 0,
+          "offset": [
+            1,
+            0.75
+          ],
+          "type": "clear"
+        },
+        "exposure": 0.18578797239828365,
+        "sun": [
+          -0.0,
+          0.826098294495764,
+          0.5635260489375714
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 308513,
+          "bufferGroups": 0,
+          "drawCalls": 77,
+          "shadowCalls": 13,
+          "instances": 4678,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 8.9,
+            "total": 45.6
+          }
+        }
+      }
+    },
+    {
+      "name": "Aubagne medium rain 15 h",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 11.666666666666666,
+        "max": 211.33333333333334,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.9,
+          "density": 1.35,
+          "wind": [
+            -9,
+            -8
+          ],
+          "haze": 3.2,
+          "precip": 1,
+          "rad": 0,
+          "cirrus": 0,
+          "wet": 1,
+          "offset": [
+            -2.25,
+            -2
+          ],
+          "type": "rain"
+        },
+        "exposure": 0.5672167175267836,
+        "sun": [
+          -0.6984011233337103,
+          0.6155629386344343,
+          0.3651275660723952
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 281409,
+          "bufferGroups": 0,
+          "drawCalls": 53,
+          "shadowCalls": 17,
+          "instances": 3865,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 6.3,
+            "total": 33.5
+          }
+        }
+      }
+    },
+    {
+      "name": "Aubagne low radstorm 21 h",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 4,
+        "max": 232.33333333333334,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.96,
+          "density": 1.7,
+          "wind": [
+            -14,
+            -9
+          ],
+          "haze": 4,
+          "precip": 0.45,
+          "rad": 1,
+          "cirrus": 0,
+          "wet": 0.47244579858997404,
+          "offset": [
+            -3.5,
+            -2.25
+          ],
+          "type": "radstorm"
+        },
+        "exposure": 8.472288800606295,
+        "sun": [
+          -0.6984011233337104,
+          -0.4009916843245016,
+          -0.5928250501023138
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 457307,
+          "bufferGroups": 0,
+          "drawCalls": 60,
+          "shadowCalls": 22,
+          "instances": 3591,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            480,
+            270
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 4.2,
+            "total": 6.5
+          }
+        }
+      }
+    },
+    {
+      "name": "Aubagne medium cloudy 2 h",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 6.333333333333333,
+        "max": 236.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.7,
+          "density": 1,
+          "wind": [
+            -5,
+            -4
+          ],
+          "haze": 1.6,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.5,
+          "wet": 0,
+          "offset": [
+            -1.25,
+            -1
+          ],
+          "type": "cloudy"
+        },
+        "exposure": 9.011775748370463,
+        "sun": [
+          0.49384417029756883,
+          -0.5152244033242173,
+          -0.7004725188630245
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 468461,
+          "bufferGroups": 0,
+          "drawCalls": 62,
+          "shadowCalls": 26,
+          "instances": 3790,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 2.6,
+            "total": 5.8
+          }
+        }
+      }
+    },
+    {
+      "name": "modèles sculptés : fabriqués et dessinés",
+      "ok": true,
+      "detail": {
+        "built": 7,
+        "ms": 0,
+        "drawn": 11,
+        "queued": 0,
+        "rigs": 7,
+        "held": true
+      }
+    },
+    {
+      "name": "Aubagne : couvert végétal",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 6,
+        "max": 236.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.7,
+          "density": 1,
+          "wind": [
+            -5,
+            -4
+          ],
+          "haze": 1.6,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.5,
+          "wet": 0,
+          "offset": [
+            -8.75,
+            -7
+          ],
+          "type": "cloudy"
+        },
+        "exposure": 9.011775748370463,
+        "sun": [
+          0.49384417029756883,
+          -0.5152244033242173,
+          -0.7004725188630245
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 717901,
+          "bufferGroups": 0,
+          "drawCalls": 97,
+          "shadowCalls": 32,
+          "instances": 4529,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            640,
+            360
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 4,
+            "total": 6.8
+          }
+        }
+      }
+    },
+    {
+      "name": "couvert : touffes dessinées, portée bornée",
+      "ok": true,
+      "detail": {
+        "cells": 56,
+        "blades": 2014,
+        "filled": 78,
+        "reach": 34
+      }
+    },
+    {
+      "name": "redimensionnement",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 5.666666666666667,
+        "max": 235.33333333333334,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.7,
+          "density": 1,
+          "wind": [
+            -5,
+            -4
+          ],
+          "haze": 1.6,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.5,
+          "wet": 0,
+          "offset": [
+            -11.25,
+            -9
+          ],
+          "type": "cloudy"
+        },
+        "exposure": 9.011775748370463,
+        "sun": [
+          0.49384417029756883,
+          -0.5152244033242173,
+          -0.7004725188630245
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 681471,
+          "bufferGroups": 0,
+          "drawCalls": 71,
+          "shadowCalls": 29,
+          "instances": 3480,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            480,
+            300
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 3.5,
+            "total": 7
+          }
+        }
+      }
+    },
+    {
+      "name": "intérieur Abri 113",
+      "ok": true,
+      "detail": {
+        "glError": 0,
+        "min": 13.333333333333334,
+        "max": 179.66666666666666,
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.7,
+          "density": 1,
+          "wind": [
+            -5,
+            -4
+          ],
+          "haze": 1.6,
+          "precip": 0,
+          "rad": 0,
+          "cirrus": 0.5,
+          "wet": 0,
+          "offset": [
+            -12.5,
+            -10
+          ],
+          "type": "cloudy"
+        },
+        "exposure": 9.989708654079163,
+        "sun": [
+          0.742583411842279,
+          -0.36666049689710656,
+          -0.5604729756837945
+        ],
+        "r": {
+          "backend": "WebGL2 HDR",
+          "customMeshes": 0,
+          "triangles": 171950,
+          "bufferGroups": 0,
+          "drawCalls": 17,
+          "shadowCalls": 0,
+          "instances": 1339,
+          "culled": 0,
+          "batchedMeshes": 0,
+          "batchGroups": 0,
+          "batchBuilds": 0,
+          "resolution": [
+            480,
+            300
+          ],
+          "tier": 0,
+          "cpu": {
+            "gather": 1.5,
+            "total": 3.6
+          }
+        }
+      }
+    },
+    {
+      "name": "repli à chaud vers l’ancien rendu",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sauvegarde chargée",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sauvegarde puis chargement : météo « rain » restaurée",
+      "ok": true,
+      "detail": "rain"
+    },
+    {
+      "name": "boucle de jeu réelle : pipeline toujours actif",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "error": null,
+        "software": true,
+        "tier": 0,
+        "scale": 1,
+        "weather": {
+          "cover": 0.9,
+          "density": 1.35,
+          "wind": [
+            -9,
+            -8
+          ],
+          "haze": 3.2,
+          "precip": 1,
+          "rad": 0,
+          "cirrus": 0,
+          "wet": 1,
+          "offset": [
+            -31.5,
+            -28
+          ],
+          "type": "rain"
+        },
+        "exposure": 11.548422416520062,
+        "sun": [
+          0.913031927435775,
+          -0.16686450400906486,
+          -0.3721947565250247
+        ]
+      }
+    },
+    {
+      "name": "aucune erreur de page",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

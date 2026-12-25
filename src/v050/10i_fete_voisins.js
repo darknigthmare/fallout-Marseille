@@ -168,7 +168,7 @@ if(typeof baseState==='function'&&typeof MistralNotaires!=='undefined'){
   choices.push(back());openDialogue(speaker(id==='buffet'?'Le buffet des communs':id==='console'?'Sonorisation de 2076':M.LABELS[id]||'Réserve festive','RÉSERVE FINIE · SERVICE LOCAL','FV'),text,choices);return true;
  }
  function unstage(w){if(!w?.v066Homes)return;for(const n of w.npcs){const old=w.v066Homes[n.id];if(old){n.pos=old.pos.slice();n.home=old.home.slice();n.yaw=old.yaw;n.v020Static=old.static;n.activity=old.activity;delete n.v066Staged;}}w.v066Homes=null;}
- function stage(w,active){if(!active){unstage(w);return;}w.v066Homes??={};for(const [id,pos]of Object.entries(SEATS)){const n=w.npcs.find(n=>n.id==='r63:'+id);if(!n||!n.alive)continue;if(!w.v066Homes[n.id])w.v066Homes[n.id]={pos:n.pos.slice(),home:n.home.slice(),yaw:n.yaw,static:n.v020Static,activity:n.activity};n.pos=pos.slice();n.home=pos.slice();n.yaw=Math.atan2(P.buffet[0]-pos[0],pos[2]-P.buffet[2]);n.v020Static=true;n.activity='repas';n.v066Staged=true;}}
+ function stage(w,active){if(!active){unstage(w);return;}w.v066Homes??={};for(const [id,pos]of Object.entries(SEATS)){const n=w.npcs.find(n=>n.id==='r63:'+id);if(!n||!n.alive)continue;if(!w.v066Homes[n.id])w.v066Homes[n.id]={pos:n.pos.slice(),home:n.home.slice(),yaw:n.yaw,static:n.v020Static,activity:n.activity};n.pos=pos.slice();n.home=pos.slice();n.yaw=Math.atan2(pos[0]-P.buffet[0],pos[2]-P.buffet[2]);n.v020Static=true;n.activity='repas';n.v066Staged=true;}}
  function bind(w){
   if(!w?.v063Radieuse)return;
   if(w.v066Owner!==state){unstage(w);for(const k of ['staticDraws','colliders','interactables'])w[k]=w[k].filter(o=>!o.v066Voisins);w.v066Owner=state;w.v066Installed=false;w.v066Key=null;}

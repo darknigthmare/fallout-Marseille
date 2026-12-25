@@ -13,11 +13,13 @@ class RegionalInventoryTests(unittest.TestCase):
  def test_current_bible_scope(self):self.assertEqual(len(self.data['bible_weapons']),49);self.assertEqual(len(self.data['creatures']),98)
  def test_nine_existing_rigs_not_ninety_eight(self):self.assertEqual(self.data['counts']['regional_rigs'],9)
  def test_general_biset_not_postal_pigeon(self):
-  x=next(x for x in self.data['creatures'] if x['name']=='Général Biset');self.assertEqual(x['status'],'concept-ou-temoignage');self.assertFalse(x['rig_ids'])
+  x=next(x for x in self.data['creatures'] if x['name']=='Général Biset');self.assertEqual(x['module_ids'],['generalBiset']);self.assertFalse(x['rig_ids']);self.assertFalse(x['catalogue_ids'])
  def test_crowned_rat_does_not_claim_aggregate(self):
-  x=next(x for x in self.data['creatures'] if x['name']=='Rat-couronné');self.assertEqual(x['rig_ids'],['ratCrowned']);self.assertIn('pas l’agrégat',x['limit'])
+  x=next(x for x in self.data['creatures'] if x['name']=='Rat-couronné');self.assertEqual(x['rig_ids'],['ratCrowned']);self.assertEqual(x['module_ids'],['grappeCouronnee']);self.assertIn('pas l’agrégat',x['limit'])
  def test_revolutionary_pike_not_assimilated(self):
-  x=next(x for x in self.data['bible_weapons'] if x['name']=='Pique de la République');self.assertFalse(x['catalogue_ids'])
+  x=next(x for x in self.data['bible_weapons'] if x['name']=='Pique de la République');self.assertFalse(x['catalogue_ids']);self.assertEqual(x['module_ids'],['b26Pike'])
+ def test_every_bible_weapon_has_an_exact_entry(self):self.assertFalse([x['name'] for x in self.data['bible_weapons'] if not x['catalogue_ids']+x['module_ids']])
+ def test_only_the_unresolved_witness_name_stays_a_concept(self):self.assertEqual([x['name'] for x in self.data['creatures'] if x['status']=='concept-ou-temoignage'],['Roi-Couronne'])
  def test_regional_visuals_are_not_all_unique(self):
   self.assertTrue(all('unique_model' not in x for x in self.data['regional_weapons']));self.assertEqual(sum(x['additional_presentation'] for x in self.data['regional_weapons']),4)
  def test_actual_ammunition_names(self):
@@ -63,5 +65,5 @@ class RegionalInventoryTests(unittest.TestCase):
   before={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in self.data['source_sha256']};audit.build(ROOT)
   self.assertEqual(before,{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in before})
  def test_limits_survive_generated_table(self):
-  s=audit.markdown(self.data);self.assertIn('pas un décompte d’espèces uniques',s);self.assertIn('COCHONNET',s);self.assertIn('concept à traiter',s)
+  s=audit.markdown(self.data);self.assertIn('pas un décompte d’espèces uniques',s);self.assertIn('COCHONNET',s);self.assertIn('ne certifie ni leur équilibrage',s)
 if __name__=='__main__':unittest.main()

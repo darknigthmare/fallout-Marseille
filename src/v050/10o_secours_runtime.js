@@ -128,7 +128,7 @@ if(typeof baseState==='function'&&typeof MistralSecours!=='undefined'){
       catch(e){restore(owner,before);rt.saveBlocked=id;visuals(scene);notice(e.message+' Dites à la personne d’attendre, puis reprenez.');return;}
     }
     if(owner!==state||scene!==world)return;
-    npc.pos=p;npc.home=p.slice();npc.yaw=Math.atan2(p[0]-current[0],current[2]-p[2]);npc.moving=!next.arrived;
+    npc.pos=p;npc.home=p.slice();npc.yaw=Math.atan2(current[0]-p[0],current[2]-p[2]);npc.moving=!next.arrived;
     if(next.arrived){visuals(scene);updateQuestUI(true);toast(M.PEOPLE[id].name+' au rassemblement.','good');}
   }
   const npcBase=updateNPCSchedules;updateNPCSchedules=function(dt){if(!local())return npcBase(...arguments);escortTick(dt);};

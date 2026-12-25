@@ -1,0 +1,59 @@
+# La bible en jeu — arsenal, bestiaire, compagnons, dossiers et vie publique
+
+Ce chapitre décrit ce que les modules `src/v050/26` à `30` ajoutent réellement. Tout est de la fiction Fallout superposée aux lieux existants : aucun bâtiment, axe routier, pont ou relief relevé n’est créé ni modifié.
+
+## Arsenal (`26_bible_arsenal.js`)
+
+- Les armes des sections 38 à 42 qui n’avaient pas d’entrée au catalogue en ont une. Les 49 noms de la bible correspondent maintenant à une arme du jeu, à l’identique.
+- Les boules, pavés, bombes et cochonnets sont de vrais projectiles : trajectoire, rebond, choc, ramassage. Les boules laissées au sol reviennent au sac en quittant le lieu.
+- Quinze tenues portent un effet chiffré ; douze vivres régionaux se consomment. Les bonus et sources se lisent dans **DATA → MATÉRIEL**.
+- Chaque entrée a une source vérifiée : marchand, boss, dossier ou compagnon.
+
+## Bestiaire (`27_bible_bestiary.js`)
+
+- 75 espèces à corps paramétrique : insectes, oiseaux, rongeurs, faune marine, végétaux, goules, mutants et automates civils.
+- Traits propres : émergence, vol de capsules (rendues à la mort), essaim, aura, régénération, onde sonore, étreinte. Le mistral dissipe les auras végétales.
+- Boss : Midi-Zéro, Général Biset, Roi des Égouts, La Sardine, César ATLAS et d’autres.
+- Les goules conscientes et les agents municipaux sont neutres. On leur parle ou on suit leur procédure ; les frapper rompt cette neutralité.
+- Le relevé des espèces rencontrées se trouve dans **DATA → BESTIAIRE**.
+
+## Compagnons (`28_bible_companions.js`)
+
+Quatorze personnes à rencontrer dans leur lieu, chacune avec un besoin, deux réponses possibles, un passif, un souvenir et un cadeau : Carmagnole, Nora, Baptiste, Camille, René, COCHONNET‑3, Inès, Composteur, Sœur Agnès, Maître Élias, Josiane, Mireia, Livia et GASTON.
+
+## Trente dossiers (`29_bible_quests.js`)
+
+- Les vingt quêtes emblématiques de la section 55.
+- Dix dossiers pour les factions de la section 27 restées documentaires : Enseignes, Virages, Maquis des Treize Vents, Cohorte Viénot, Confrérie du Vœu, Félibres, Brigade 13, Conservateurs du MuCEM et Friche Libre, plus la succession du Lys.
+- Chacun suit la même forme : une institution, une absurdité, un besoin, deux pièces à retrouver, deux solutions défendables et une installation posée sur place.
+- Quand une conséquence dépasse cette installation, le texte dit qu’elle n’a pas encore eu lieu.
+
+## Vie publique (`30_bible_life.js`)
+
+- Belote jouable contre l’ordinateur, six jeux de lecture, loto, bouillabaisse, brocante, Tour des Ruines.
+- Cinq pétanques : classique, magnétique, siège, explosive, civique.
+- Huit émissions de Radio Mistral dont le texte lit l’état réel de la partie.
+- Minitel 3615, pneumatiques, santons civiques gravés avec trois témoins, turbines.
+- Un scooter conductible ; six autres véhicules sont fouillables mais immobiles.
+- Le mistral dévie les objets lancés, étend le feu, porte le bruit et fait confirmer la sortie en mer.
+
+## Sauvegarde
+
+Cinq registres séparés, `b26` à `b30`, chacun avec sa migration. Une ancienne partie les reçoit vides ; ses quêtes, lieux et objets ne sont pas touchés. Une donnée invalide est ignorée sans réinitialiser le reste.
+
+## Ce qui a été vérifié
+
+- **Tests unitaires** : `node --test tests/expansion/bible_content.cjs` — sources, géométrie finie, règles des jeux, migrations.
+- **Smoke navigateur** : `python tests/expansion/bible_browser_smoke.py` — le programme livré, dans Chromium, avec positions scriptées, stockage isolé et rendu logiciel. Il joue les 30 dossiers, recrute les 14 compagnons, tire, vole, sauvegarde et relit.
+- **Test humain** : aucun. L’équilibrage, la durée et le plaisir de jeu ne sont pas certifiés.
+
+Captures du jeu : `verification/bible/`.
+
+## Ce qui manque encore
+
+- Les sièges des dix délégations (Vélodrome, MuCEM, Friche, Plan-de-Campagne…) n’ont pas de lieu propre : on rencontre leurs envoyés ailleurs. Leurs campagnes complètes restent à écrire.
+- La succession du Lys se joue en un dossier. Les opérations maritimes, la flotte et les trains ne sont pas simulés.
+- L’écologie n’existe que dans les lieux instanciés et aux nids de la grande carte : pas de migrations ni de chaîne alimentaire.
+- Pas de doublage, pas d’animation de métier ou de repas.
+- Un seul véhicule terrestre se conduit.
+- « Roi-Couronne », nom cité par la liste des témoins, attend une décision éditoriale face au Roi des Égouts.

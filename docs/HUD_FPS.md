@@ -29,3 +29,56 @@ Les notifications cherchent aussi une zone libre parmi les rectangles réels des
 Les neuf vues du bilan du 1er novembre incluaient un contexte tactile émulé et exposaient une notification transitoire sous assistance/suivi en petit paysage. Elles restent historiques. Le pilote courant conserve leurs contrôles et ajoute de vraies notifications déclenchées par H, l’arrivée d’un sous-titre de dégât et le passage au portrait ; ses résultats sont consignés dans le nouveau bilan de livraison. Les [huit cas contrôlés du placement](../tests/expansion/hud_notification_layout.cjs) restent distincts de ces essais Chromium. La capture immédiate de maintien de visée sous gel de simulation ne démontre pas, seule, son interpolation animée : les états et relâchements réels sont contrôlés séparément. Les captures des retours de combat utilisent un pré-rendu avant événement et un encodage PNG sans perte, avec états DOM avant/après et temps enregistrés ; aucune horloge ni durée de vie du jeu n’est remplacée.
 
 Sur le HTML final `4581c0c29ce5c74da3aba7430227fba844aed1eb40f1b1fc4d7965c7a6600d78`, la [passe HUD](../verification/expansion/city_continuation_20261102/hud/FPS_HUD_NATIVE.json) réussit 98 contrôles et 12 captures ; les [retours de combat](../verification/expansion/city_continuation_20261102/feedback/FPS_FEEDBACK_NATIVE.json) en réussissent 43 avec huit captures. Les deux processus sortent réellement avec le code 0. Une première tentative du même pilote de combat avait manqué un échantillon d’affichage transitoire ; elle reste archivée hors du bilan et la reprise réussie conserve exactement le pilote, les horloges et les durées du jeu. Les vingt images ont été ouvertes : la zone basse droite reste chargée en portrait et le suivi peu lisible en paysage court. La seule vue HUD `live_notifications_portrait` montre ses deux notifications et son sous-titre, mais sa marque orange de dégâts n’est pas clairement lisible ; les vues spécialisées des retours de combat montrent leurs pertes réelles de PV.
+
+## Vue subjective WebGL2
+
+Le rendu WebGL2 remplace l'ancienne vue en main. Le repli WebGL1/Canvas garde
+`17_first_person.js` sans changement de gameplay.
+
+| Module | Rôle |
+| --- | --- |
+| `23g_viewmodel.js` | 39 mécanismes procéduraux (pistolet, pompe, levier, barillet, bobine, scie…), choisis d'après l'arme ou son champ `view` |
+| `23h_view_rig.js` | bras sculptés à 18 os, doigts enroulés sur la prise, recul, balancement, course, mur proche, visée, sept familles de rechargement, enchaînements de mêlée |
+| `25b_view_render.js` | matières (tissu, cuir, acier, bois, peinture écaillée…), terminal avec jauge de santé, armure assistée, lunette |
+| `25c_view_fx.js` | flammes et lumière de bouche, fumée, douilles, traçantes, faisceaux, arcs, jets, impacts, sang ou étincelles, explosions, ripostes ennemies, sons superposés |
+| `26b_fps_arsenal.js` | huit armes des ateliers marseillais |
+
+Règles :
+
+- la vue lit l'état du jeu et ne l'écrit jamais. Dégâts, cadence, dispersion,
+  portée et consommation viennent toujours de `v020Emit`. Le test navigateur
+  compare tirages aléatoires et munitions avec et sans effets ;
+- une rafale est résolue d'un coup par la règle, puis montrée balle par balle ;
+- les traits partent de la bouche et finissent au point calculé par la règle.
+  Le sol n'arrête que le trait visible ;
+- viser rapproche l'image (×1,22, ou le grossissement de la lunette) et ralentit
+  la souris d'autant. La dispersion ne change pas ;
+- **Mouvement réduit** coupe roulis, balancement et secousse. **Flashs réduits**
+  supprime les lumières de tir et atténue les flammes.
+
+### Armes des ateliers
+
+Création originale. Aucune n'est donnée : chaque marchand reçoit son lot une
+seule fois, y compris sur une ancienne sauvegarde (`state.v064Arsenal`).
+
+| Arme | Vendeur |
+| --- | --- |
+| Frelon du Panier (pistolet-mitrailleur) | Marché de Noailles |
+| Rascasse (pompe courte) | Comptoir du Vieux-Port |
+| Sémaphore (fusil à lunette) | Baptiste Arnaud, Aubagne |
+| Cigale électrique (arc) | Bourse des Arcades |
+| Escourtin (lance-grenades à barillet) | Magasin de la Cale Sèche |
+| Sourdine (arbalète à poulies) | Comptoir des Céramistes |
+| Tranche-thon (longue lame) | Comptoir du Vieux-Port |
+| Griffes de docker (poing) | Comptoir de l'Arsenal |
+
+### Vérifier
+
+```sh
+node --test tests/expansion/fps_view.cjs
+python tests/expansion/fps_view_browser.py
+```
+
+Captures du jeu : `verification/fps-view/`. Limites : pas de mesure sur GPU
+réel, pas de partie humaine ; équilibrage des huit armes à éprouver ; impacts
+sans distinction fine des matériaux ; douilles et impacts temporaires.

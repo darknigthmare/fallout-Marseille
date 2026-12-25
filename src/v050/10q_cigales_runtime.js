@@ -75,7 +75,7 @@ if(typeof baseState==='function'&&typeof MistralCigales!=='undefined'){
    }
    e.c71Cooldown=Math.max(0,(e.c71Cooldown||0)-dt);const p=owner.player.pos,origin=[e.pos[0],e.pos[1]+1,e.pos[2]],d=Math.hypot(p[0]-e.pos[0],p[2]-e.pos[2]),sight=d<=14&&Math.abs(p[1]-origin[1])<3&&lineOfSight(origin,p);
    if(e.c71Wind){combat=true;const wind=e.c71Wind;wind.elapsed+=dt;e.state='windup';if(wind.elapsed>=1.4){const hits=M.cone(origin,wind.target,p,lineOfSight(origin,p));e.c71Wind=null;e.c71Cooldown=3.4;e.state='idle';if(hits){const power=(1-a.arms/100)*(.45+.55*a.hp/M.MAX_HP);hurtPlayer(6*power,e.name+' · crissement');owner.player.ap=Math.max(0,owner.player.ap-12*power);updateHUD();}if(audio?.noise)audio.noise(.07,.025,650);} }
-   else if(sight&&e.c71Cooldown<=0){combat=true;e.c71Wind={target:p.slice(),elapsed:0};e.yaw=Math.atan2(p[0]-e.pos[0],-(p[2]-e.pos[2]));e.state='windup';subtitle(e.name,'CRISSEMENT — quittez l’axe ou passez derrière un muret.',1400);}
+   else if(sight&&e.c71Cooldown<=0){combat=true;e.c71Wind={target:p.slice(),elapsed:0};e.yaw=Math.atan2(e.pos[0]-p[0],e.pos[2]-p[2]);e.state='windup';subtitle(e.name,'CRISSEMENT — quittez l’axe ou passez derrière un muret.',1400);}
    else e.state='idle';
   }
   inCombat=combat;

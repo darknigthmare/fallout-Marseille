@@ -48,4 +48,4 @@ function v046DrawBounds(draw){
  const x=Number.isFinite(draw.pos?.[0])?draw.pos[0]:0,z=Number.isFinite(draw.pos?.[2])?draw.pos[2]:0;
  return{minX:x-10,maxX:x+10,minZ:z-10,maxZ:z+10};
 }
-const v046CollectOld=collectDraws;collectDraws=function(t){const ds=v046CollectOld(t);if(!world?.v046)return ds;const[x,,z]=state.player.pos;return ds.filter(d=>{if(!d.v046Tile&&!d.v046Nature&&!d.v046Terrain)return true;const b=d.v046Bounds||(d.v046Bounds=v046DrawBounds(d));return Math.hypot(x-Math.max(b.minX,Math.min(b.maxX,x)),z-Math.max(b.minZ,Math.min(b.maxZ,z)))<720;});};
+const v046CollectOld=collectDraws;collectDraws=function(t){const ds=v046CollectOld(t);if(!world?.v046)return ds;const[x,,z]=state.player.pos;return ds.filter(d=>{if(!d.v046Tile&&!d.v046Nature&&!d.v046Terrain)return true;const b=d.v059Cell||d.v046Bounds||(d.v046Bounds=v046DrawBounds(d));return Math.hypot(x-Math.max(b.minX,Math.min(b.maxX,x)),z-Math.max(b.minZ,Math.min(b.maxZ,z)))<720;});};
