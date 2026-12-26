@@ -3079,8 +3079,8 @@ function boatParts(draws,t){
 }
 
 function playerParts(draws,t){
-  const ground=state.player.pos[1]-playerEyeHeight(),p=[state.player.pos[0],ground,state.player.pos[2]],npc={pos:p,yaw:state.player.yaw,color:[.27,.34,.28],skin:COLORS.skin,scale:1,anim:0,moving:keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD')};humanParts(draws,npc,t);
-  part(draws,'cube',[p[0]+Math.sin(state.player.yaw)*.5,ground+1.3,p[2]-Math.cos(state.player.yaw)*.5],[.14,.14,1.0],COLORS.darkMetal,state.player.yaw);
+  const ground=state.player.pos[1]-playerEyeHeight(),p=[state.player.pos[0],ground,state.player.pos[2]],npc={pos:p,yaw:-state.player.yaw,color:[.27,.34,.28],skin:COLORS.skin,scale:1,anim:0,moving:keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD')};humanParts(draws,npc,t);
+  part(draws,'cube',[p[0]+Math.sin(state.player.yaw)*.5,ground+1.3,p[2]-Math.cos(state.player.yaw)*.5],[.14,.14,1.0],COLORS.darkMetal,-state.player.yaw);
 }
 function lootParts(draws,l,t){
   const x=l.pos[0],y=(l.pos[1]||0),z=l.pos[2],rot=((detailHash(l.id||l.item)%628)/100),id=l.item||'';
@@ -3139,7 +3139,7 @@ function loadZone(id,opts={}){
   const previous=state.player.zone;
   const perform=()=>{
     if(transitionToken!==V018.transitionEpoch)return;world=buildWorld(id);state.player.zone=id;for(const e of world.enemies||[])state.flags.enemySeen[e.type]=true;const spawn=opts.spawn||world.spawn;state.player.pos=[spawn[0],spawn[1]||1.65,spawn[2]];state.player.yaw=opts.yaw==null?world.spawnYaw:opts.yaw;state.player.pitch=0;jumpVelocity=0;onGround=true;
-    if(world.vehicleMode){state.player.pos[1]=.8;state.player.cameraMode='third';state.vehicle.speed=0}else{state.player.pos[1]=groundHeightAt(spawn[0],spawn[2],(spawn[1]||1.65)-1.65)+playerEyeHeight();if(state.player.cameraMode!=='first'&&state.player.cameraMode!=='third')state.player.cameraMode='first'};
+    if(world.vehicleMode){state.player.pos[1]=.8;state.player.cameraMode='third';state.vehicle.speed=0}else{/* Décor des ports déplacé : une ancienne position peut tomber dedans. */if((id==='laciotat'||id==='marseille')&&collidesAt(spawn[0],spawn[2])){const free=ldFindFree(world,spawn[0],spawn[2]);state.player.pos[0]=free[0];state.player.pos[2]=free[2]}state.player.pos[1]=groundHeightAt(state.player.pos[0],state.player.pos[2],(spawn[1]||1.65)-1.65)+playerEyeHeight();if(state.player.cameraMode!=='first'&&state.player.cameraMode!=='third')state.player.cameraMode='first'};
     if(!state.player.discovered.includes(id)){state.player.discovered.push(id);toast(`Lieu découvert — ${world.name}`,'good');gainXP(18,'Exploration')}
     if(previous&&previous!==id&&!opts.noTravel){state.economy.travelCount=(state.economy.travelCount||0)+1;state.worldTime=(state.worldTime+1.25)%24;if(state.economy.travelCount%3===0)grantNetworkProduction();maybeTriggerRegionalEvent()}
     setupCompanionForZone();updateLocation();updateQuestUI();inCombat=false;zoneTransitioning=false;$('loadingScreen').classList.remove('active');
@@ -8408,7 +8408,7 @@ function v030DrawRig(draws,pos,yaw,t,rig=null,online=false,moving=false,id='mist
   m('cylinder',side*.22,.55,z,.14,.78,.18,frame);m('sphere',side*.22,.48,z,.28,.22,.31,rim);shell(leg,'cube',side*.22,.66,z,.31,.41,.36);shell(leg,'cube',side*.22,.29,z-.03,.29,.41,.34);shell(leg,'cube',side*.22,.105,z-.13,.40,.21,.59);m('cylinder',side*.37,.37,z+.13,.043,.45,.043,rim);}
  m('cube',0,1.37,.36,.41,.46,.28,frame);m('cylinder',0,1.45,.48,.21,.36,.21,[.68,.58,.26]);for(const side of[-1,1]){m('cylinder',side*.28,1.40,.30,.11,.49,.11,frame);m('cube',side*.19,1.61,.43,.075,.055,.1,lit,online?.45:0);}if(r.mod==='ceramic')for(const side of[-1,1])m('cube',side*.48,1.60,-.04,.54,.13,.57,[.78,.75,.60]);if(r.mod==='seal')m('cube',0,1.10,.48,.28,.14,.13,[.25,.48,.48]);if(r.mod==='servos')for(const side of[-1,1])m('cylinder',side*.36,.59,.22,.075,.62,.075,[.69,.52,.19]);
 }
-const v030PlayerParts=playerParts;playerParts=function(draws,t){if(!v030Rig())return v030PlayerParts(draws,t);v030DrawRig(draws,[state.player.pos[0],state.player.pos[1]-playerEyeHeight(),state.player.pos[2]],state.player.yaw,t,v030Rig(),v030Online(),['KeyW','KeyA','KeyS','KeyD','KeyZ','KeyQ'].some(k=>keys.has(k)),state.player.armorId);};
+const v030PlayerParts=playerParts;playerParts=function(draws,t){if(!v030Rig())return v030PlayerParts(draws,t);v030DrawRig(draws,[state.player.pos[0],state.player.pos[1]-playerEyeHeight(),state.player.pos[2]],-state.player.yaw,t,v030Rig(),v030Online(),['KeyW','KeyA','KeyS','KeyD','KeyZ','KeyQ'].some(k=>keys.has(k)),state.player.armorId);};
 function v030BuildWorld(w){if(w.id==='mooring_station'){
  // Work bay sits in the free strip between the facade and the bollards; no old wall removed.
  for(const x of[7.5,12.5]){addBox(w,[x,1.75,31],[.16,3.5,.24],[.49,.44,.27]);addCollider(w,x,31,.16,.24,{maxY:3.5,id:'v030:gantry:'+x});}addBox(w,[10,3.52,31],[5.18,.23,.29],[.61,.48,.23]);addPart(w,'cylinder',[10,3.05,31],[.05,.84,.05],[.4,.44,.40]);addBox(w,[10,.035,31],[3.8,.05,3.1],[.28,.32,.29]);for(let i=0;i<8;i++)addBox(w,[8.4+i*.45,.069,32.5],[.21,.024,.18],[.83,.68,.28]);
@@ -21804,6 +21804,25 @@ function v087Tag(draws,at,kind,e,t,scale=1,extra={}){if(draws.length<=at||typeof
 }
 if(typeof module!=='undefined')module.exports={V087};
 
+/* Châssis assistés : charpente, six plaques et modules modelés.
+   Une plaque détruite disparaît et laisse voir le vérin, comme dans la simulation v0.30. */
+const V089=(()=>{
+ const TONES={mistralRig:[.60,.36,.13],t51:[.42,.47,.40],advanced:[.17,.19,.21],base:[.34,.39,.33]},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const tone=(id,part)=>{const b=id==='mistralRig'?TONES.mistralRig:/t51/.test(id)?TONES.t51:/x01|advanced|hellfire/.test(id)?TONES.advanced:TONES.base,k=(100-cl(part,0,100))*.0045;return b.map((v,i)=>cl((v+([.26,.21,.16][i]-v)*k)/.60,.08,1.4));};
+ /* Repère local, avant vers -Z : [modèle, pivot, tangage, teinte, émission]. */
+ function pieces(rig,o={}){const P=rig.parts,t=o.still?0:o.t||0,run=o.moving&&!o.still?1:0,k=Math.sin(t*5.5),lit=o.online?[.80,1.25,.62]:[.20,.22,.18],bob=run*Math.abs(Math.cos(t*5.5))*.02,out=[],put=(asset,pos,pitch,tint,emissive=0)=>out.push({asset,pos,pitch,tint:tint||[1,1,1],emissive}),plate=(slot,asset,pos,pitch=0)=>{if(P[slot]>0)put(asset,pos,pitch,tone(o.id||'',P[slot]));};
+  put('p_cadre',[0,bob,0],0);plate('torso','p_torse',[0,bob,0]);plate('head','p_casque',[0,1.70+bob,0]);if(P.head>0&&P.torso>0)put('p_lueur',[0,bob,0],0,lit,o.online?.8:0);if(rig.mod==='seal')put('p_joint',[0,bob,0],0);
+  for(const e of[-1,1]){const arm=e<0?'rightArm':'leftArm',leg=e<0?'rightLeg':'leftLeg',a=-run*k*e*.30+.06,f=.26+run*.12,A=[e*.50,1.50+bob,0],q=v080Hinge([0,-.38,0],a),E=A.map((v,i)=>v+q[i]);
+   put('p_bras',A,a);plate(arm,'p_epaule',A,a);put('p_avant',E,a+f);plate(arm,'p_brassard',E,a+f);if(rig.mod==='ceramic')put('p_ceramique',A,a);
+   const s=run*k*e,h=s*.36,g=-Math.max(0,-s)*.55,H=[e*.225,.90+bob*.4,0],r=v080Hinge([0,-.42,0],h),G=H.map((v,i)=>v+r[i]);
+   put('p_cuisse',H,h);plate(leg,'p_cuissard',H,h);put('p_tibia',G,h+g);plate(leg,'p_jambiere',G,h+g);if(rig.mod==='servos')put('p_verin',H,h);}
+  return out;}
+ function place(rig,o){const C=Math.cos(o.yaw||0),N=Math.sin(o.yaw||0);return pieces(rig,o).map(p=>({...p,pos:[o.pos[0]+C*p.pos[0]+N*p.pos[2],o.pos[1]+p.pos[1],o.pos[2]-N*p.pos[0]+C*p.pos[2]],rotY:o.yaw||0,scale:[1,1,1]}));}
+ return{pieces,place,tone};
+})();
+{const base=v030DrawRig;v030DrawRig=function(draws,pos,yaw,t,rig=null,online=false,moving=false,id='mistralRig'){const at=draws.length,r=base(...arguments),tag={list:V089.place(rig||{parts:v030Parts(85),mod:null},{pos,yaw,t,online,moving,id,still:!!settings.reduceMotion}),keep:false,frame:-1,ok:false};for(let i=at;i<draws.length;i++)draws[i].v080=tag;return r;};}
+if(typeof module!=='undefined')module.exports={V089};
+
 /* Shaders WebGL2 du rendu extérieur et intérieur. Positions relatives à la caméra. */
 const V059_GLSL=(()=>{
  const head='#version 300 es\nprecision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DArrayShadow;\n';
@@ -23729,7 +23748,7 @@ if(typeof window!=='undefined'&&typeof baseState==='function'){
    if(!v.ride){car.col={};w.colliders.push(car.col);}addInteract(w,'b30-v:'+id,pos,v.name,()=>talk(car),{radius:2.8,kind:'archive',priority:.25});car.item=w.interactables.find(i=>i.id==='b30-v:'+id);settle(car);w.b30cars.push(car);}
   return w;};
  const draws=collectDraws;collectDraws=function(){const out=draws(...arguments);for(const c of world?.b30cars||[]){const p=state.player.pos;if(Math.hypot(c.pos[0]-p[0],c.pos[2]-p[2])>240)continue;const C=Math.cos(-c.h),N=Math.sin(-c.h),tag={list:V.pose(c),keep:false,frame:-1,ok:false};for(const d of c.parts)out.push({...d,pos:[c.pos[0]+C*d.pos[0]+N*d.pos[2],c.pos[1]+d.pos[1],c.pos[2]-N*d.pos[0]+C*d.pos[2]],rotY:-c.h,v080:tag});}return out;};
- const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v088Info:()=>({ride:mine()?R.car.id:null,camera:state.player.cameraMode,player:state.player.pos.slice(),cells:state.ammo.cells,wet:[...world.npcs,...world.interactables].filter(i=>waterBasin(world,i.pos[0],i.pos[2])).map(i=>i.id),cars:(world?.b30cars||[]).map(c=>({id:c.id,pos:c.pos.slice(),h:c.h,speed:c.speed,solid:c.col?!c.col.disabled:null,item:c.item.pos.slice()}))}),v088Mount:id=>{const c=world.b30cars.find(c=>c.id===id);if(c)mount(c);return!!c;},v088Drive:(gas,wheel,seconds)=>{const y=()=>state.player.yaw;for(let k=0;k<seconds*30;k++){const f=fwd(y());tryPlayerMove((f[0]*gas-f[2]*wheel)*.1,(f[2]*gas+f[0]*wheel)*.1);updateEnemies(1/30);}},v088Leave:dismount,b30Mount:on=>{if(on){const c=(world.b30cars||[]).find(c=>M.VEHICLES[c.id].ride);if(c)mount(c);}else dismount();}});const info=window.__MISTRAL_DEBUG.b30Info;window.__MISTRAL_DEBUG.b30Info=()=>({...info(),ride:mine()?1:0});};
+ const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v088Info:()=>({ride:mine()?R.car.id:null,camera:state.player.cameraMode,player:state.player.pos.slice(),cells:state.ammo.cells,wet:[...world.npcs,...world.interactables].filter(i=>waterBasin(world,i.pos[0],i.pos[2])).map(i=>i.id),cars:(world?.b30cars||[]).map(c=>({id:c.id,pos:c.pos.slice(),h:c.h,speed:c.speed,solid:c.col?!c.col.disabled:null,item:c.item.pos.slice()}))}),v088Mount:id=>{const c=world.b30cars.find(c=>c.id===id);if(c)mount(c);return!!c;},v088Drive:(gas,wheel,seconds)=>{const y=()=>state.player.yaw;for(let k=0;k<seconds*30;k++){const f=fwd(y());tryPlayerMove((f[0]*gas-f[2]*wheel)*.1,(f[2]*gas+f[0]*wheel)*.1);updateEnemies(1/30);}},v088Leave:dismount,v088Reopen:pos=>{const stuck=()=>collidesAt(state.player.pos[0],state.player.pos[2]),from=state.player.pos;state.player.pos=pos;const before=stuck();state.player.pos=from;loadZone(world.id,{spawn:pos,silent:true,force:true,noTravel:true});return{before,after:stuck(),pos:state.player.pos.slice()};},b30Mount:on=>{if(on){const c=(world.b30cars||[]).find(c=>M.VEHICLES[c.id].ride);if(c)mount(c);}else dismount();}});const info=window.__MISTRAL_DEBUG.b30Info;window.__MISTRAL_DEBUG.b30Info=()=>({...info(),ride:mine()?1:0});};
 }
 
 /* Emblèmes propres à Mistral : objets inventés pour ce jeu, posés dans les lieux

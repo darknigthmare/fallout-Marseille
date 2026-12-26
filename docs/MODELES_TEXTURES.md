@@ -41,3 +41,7 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 ## Bassins des ports
 
 `waterBasin` (cœur) est la règle unique des bassins de Marseille et de La Ciotat. Elle sert aux collisions et au placement automatique : plus aucun personnage, objet ou passage n'est posé dans l'eau de ces deux zones.
+
+## Châssis assisté
+
+`23n_rig.js` remplace les cubes de l'armure assistée par une charpente, six plaques et trois modules (`p_*`). Une plaque détruite disparaît et découvre le vérin ; l'usure assombrit les autres ; les feux suivent l'alimentation. Protection, énergie et réparations inchangées. Le dessin suit le harnais de manutention navale de la bible (§44) et ne reproduit aucune armure d'une autre œuvre.

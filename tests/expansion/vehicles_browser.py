@@ -58,6 +58,11 @@ def main():
             check(name + ' : une sauvegarde au volant se recharge à pied, à la première personne', saved['ride'] is None and saved['camera'] == 'first', saved)
         check('La Ciotat : rien ni personne dans le bassin', info()['wet'] == [], info()['wet'])
         debug('v018LoadInstance', 'marseille')
+        for zone, spot in (('laciotat', [-72, 1.65, 52]), ('laciotat', [90, 1.65, 0]), ('marseille', [0, 1.65, -90])):
+            debug('v018LoadInstance', zone)
+            stuck = page.evaluate('''p=>{const d=__MISTRAL_DEBUG;return d.v088Reopen(p);}''', spot)
+            check(f'{zone} : une ancienne position bloquée {spot[0]},{spot[2]} se rouvre dans un endroit libre', stuck['before'] and not stuck['after'], stuck)
+        debug('v018LoadInstance', 'marseille')
         check('Marseille : rien ni personne dans le bassin', info()['wet'] == [], info()['wet'])
         debug('b30Mount', True)
         check('scooter : première personne conservée', info()['ride'] == 'scooter' and info()['camera'] == 'first', info())

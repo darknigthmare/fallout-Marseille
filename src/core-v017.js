@@ -2290,8 +2290,8 @@ function boatParts(draws,t){
 }
 
 function playerParts(draws,t){
-  const ground=state.player.pos[1]-playerEyeHeight(),p=[state.player.pos[0],ground,state.player.pos[2]],npc={pos:p,yaw:state.player.yaw,color:[.27,.34,.28],skin:COLORS.skin,scale:1,anim:0,moving:keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD')};humanParts(draws,npc,t);
-  part(draws,'cube',[p[0]+Math.sin(state.player.yaw)*.5,ground+1.3,p[2]-Math.cos(state.player.yaw)*.5],[.14,.14,1.0],COLORS.darkMetal,state.player.yaw);
+  const ground=state.player.pos[1]-playerEyeHeight(),p=[state.player.pos[0],ground,state.player.pos[2]],npc={pos:p,yaw:-state.player.yaw,color:[.27,.34,.28],skin:COLORS.skin,scale:1,anim:0,moving:keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD')};humanParts(draws,npc,t);
+  part(draws,'cube',[p[0]+Math.sin(state.player.yaw)*.5,ground+1.3,p[2]-Math.cos(state.player.yaw)*.5],[.14,.14,1.0],COLORS.darkMetal,-state.player.yaw);
 }
 function lootParts(draws,l,t){
   const x=l.pos[0],y=(l.pos[1]||0),z=l.pos[2],rot=((detailHash(l.id||l.item)%628)/100),id=l.item||'';
@@ -2350,7 +2350,7 @@ function loadZone(id,opts={}){
   const previous=state.player.zone;
   const perform=()=>{
     world=buildWorld(id);state.player.zone=id;for(const e of world.enemies||[])state.flags.enemySeen[e.type]=true;const spawn=opts.spawn||world.spawn;state.player.pos=[spawn[0],spawn[1]||1.65,spawn[2]];state.player.yaw=opts.yaw==null?world.spawnYaw:opts.yaw;state.player.pitch=0;jumpVelocity=0;onGround=true;
-    if(world.vehicleMode){state.player.pos[1]=.8;state.player.cameraMode='third';state.vehicle.speed=0}else{state.player.pos[1]=groundHeightAt(spawn[0],spawn[2],(spawn[1]||1.65)-1.65)+playerEyeHeight();if(state.player.cameraMode!=='first'&&state.player.cameraMode!=='third')state.player.cameraMode='first'};
+    if(world.vehicleMode){state.player.pos[1]=.8;state.player.cameraMode='third';state.vehicle.speed=0}else{/* Décor des ports déplacé : une ancienne position peut tomber dedans. */if((id==='laciotat'||id==='marseille')&&collidesAt(spawn[0],spawn[2])){const free=ldFindFree(world,spawn[0],spawn[2]);state.player.pos[0]=free[0];state.player.pos[2]=free[2]}state.player.pos[1]=groundHeightAt(state.player.pos[0],state.player.pos[2],(spawn[1]||1.65)-1.65)+playerEyeHeight();if(state.player.cameraMode!=='first'&&state.player.cameraMode!=='third')state.player.cameraMode='first'};
     if(!state.player.discovered.includes(id)){state.player.discovered.push(id);toast(`Lieu découvert — ${world.name}`,'good');gainXP(18,'Exploration')}
     if(previous&&previous!==id&&!opts.noTravel){state.economy.travelCount=(state.economy.travelCount||0)+1;state.worldTime=(state.worldTime+1.25)%24;if(state.economy.travelCount%3===0)grantNetworkProduction();maybeTriggerRegionalEvent()}
     setupCompanionForZone();updateLocation();updateQuestUI();inCombat=false;zoneTransitioning=false;$('loadingScreen').classList.remove('active');

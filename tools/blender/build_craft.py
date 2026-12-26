@@ -1701,7 +1701,189 @@ def v_scooter():
     cyl((0, .43, 1.10), .055, .03, 'laiton', (.7, 0, 0), n=18)
 
 
-CRAFT = {'v_roue': (v_roue, 1600, 512), 'v_dauphine': (v_dauphine, 9000, 1024), 'v_phocea': (v_phocea, 9000, 1024), 'v_fourgon': (v_fourgon, 8000, 1024),
+def p_cadre():
+    """Portefaix : charpente de l'exo-harnais, dos moteur, bassin. Origine au sol, avant +Y."""
+    for s_ in (-1, 1):
+        tube([(s_ * .10, -.10, .92), (s_ * .20, -.13, 1.15), (s_ * .24, -.12, 1.40), (s_ * .16, -.08, 1.60)], .034, 'acier')
+        tube([(s_ * .16, .06, .94), (s_ * .23, .10, 1.12), (s_ * .27, .06, 1.44)], .024, 'fonte')
+        cyl((s_ * .40, 0, 1.50), .115, .15, 'fonte', FLANC, n=24)
+        ring((s_ * .47, 0, 1.50), .10, .014, 'laiton', FLANC, n=24)
+        cyl((s_ * .23, 0, .90), .105, .12, 'fonte', FLANC, n=22)
+        tube([(s_ * .12, -.30, 1.10), (s_ * .27, -.27, .98), (s_ * .25, -.08, .90)], .020, 'gomme')
+        tube([(s_ * .14, -.34, 1.60), (s_ * .30, -.24, 1.66), (s_ * .40, -.08, 1.60)], .020, 'gomme')
+        cyl((s_ * .115, -.36, 1.36), .085, .50, 'fonte', n=20, bevel=.03)
+        for z in (1.20, 1.36, 1.52):
+            ring((s_ * .115, -.36, z), .088, .008, 'laiton', n=20)
+        cyl((s_ * .115, -.36, 1.66), .035, .10, 'chrome', n=12)
+        cyl((s_ * .24, -.33, 1.62), .030, .22, 'fonte', (.25, 0, 0), n=12)
+    cyl((0, 0, 1.50), .06, .82, 'fonte', FLANC, n=16)
+    ball((0, .02, 1.24), (.44, .30, .56), 'gomme', n=24)
+    box((0, 0, .92), (.36, .26, .18), 'fonte', bevel=.05, seg=3)
+    for k in range(5):
+        ring((0, .01, 1.02 + k * .035), .165, .017, 'gomme', n=26).scale = (1, .82, 1)
+    box((0, -.24, 1.34), (.34, .14, .52), 'fonte', bevel=.04, seg=3)
+    for k in range(5):
+        box((0, -.455, 1.24 + k * .055), (.07, .02, .026), 'laiton', bevel=.004)
+    tourne([(.17, 1.58), (.18, 1.62), (.165, 1.68), (.14, 1.70)], (0, 0, 0), 'fonte', 26)
+    box((0, .16, .90), (.13, .05, .15), 'laiton', bevel=.02)
+
+
+def p_torse():
+    """Plaque de poitrine en tôle de coque, joints soudés, crochet de charge."""
+    loft([(1.08, .13, .19, .07), (1.12, .15, .235, .085), (1.26, .165, .285, .105), (1.42, .150, .315, .115), (1.54, .11, .29, .10), (1.60, .07, .22, .06)], 'blanc', axis='y', n=32, power=3)
+    o = bpy.context.object
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    o.scale = (1, 1, -1)
+    C.only([o])
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for s_ in (-1, 1):
+        box((s_ * .155, .245, 1.40), (.20, .045, .24), 'blanc', (-.10, 0, s_ * -.30), bevel=.022, seg=3)
+        for z in (1.32, 1.48):
+            for x in (.085, .215):
+                ball((s_ * x, .285 - x * .14, z), (.022, .018, .022), 'laiton', n=8)
+        box((s_ * .27, .10, 1.24), (.045, .20, .22), 'blanc', (0, s_ * -.10, s_ * -.25), bevel=.018)
+        box((s_ * .175, 0, 1.625), (.10, .30, .035), 'blanc', (0, s_ * .28, 0), bevel=.014)
+    cyl((0, .275, 1.26), .072, .05, 'fonte', FACE, n=22)
+    ring((0, .298, 1.26), .062, .012, 'laiton', FACE, n=24)
+    for k in range(3):
+        box((0, .262, 1.13 - k * .030), (.22 - k * .02, .03, .014), 'fonte', bevel=.004)
+    text('LC-4', (0, .262, 1.555), .060, 'safran', (math.pi / 2 + .35, 0, math.pi), .003)
+
+
+def p_casque():
+    """Casque de soudeur de cale : cloche, fente panoramique, frontale. Origine au cou."""
+    tourne([(.175, -.02), (.195, .02), (.205, .12), (.195, .22), (.155, .30), (.085, .345), (.01, .355)], (0, -.005, 0), 'blanc', 34)
+    ring((0, -.005, .0), .188, .018, 'laiton', n=32)
+    box((0, .150, .165), (.33, .12, .105), 'fonte', bevel=.035, seg=3)
+    box((0, .195, .165), (.29, .045, .060), 'verre', bevel=.018)
+    box((0, .165, .245), (.36, .15, .020), 'blanc', (-.22, 0, 0), bevel=.007)
+    box((0, .185, .055), (.17, .09, .11), 'fonte', bevel=.03, seg=3)
+    for k in range(4):
+        box((0, .232, .025 + k * .021), (.11, .012, .009), 'laiton', bevel=.002)
+    for s_ in (-1, 1):
+        cyl((s_ * .165, .10, .03), .048, .08, 'fonte', (math.pi / 2, 0, s_ * -.7), n=18)
+        cyl((s_ * .193, .135, .03), .036, .02, 'laiton', (math.pi / 2, 0, s_ * -.7), n=16)
+        cyl((s_ * .205, -.01, .165), .060, .03, 'laiton', FLANC, n=20)
+    box((0, -.01, .345), (.045, .26, .035), 'blanc', bevel=.012)
+    cyl((0, .115, .345), .046, .07, 'fonte', FACE, n=18)
+
+
+def p_lueur():
+    """Feux : frontale, fente du casque, veilleuses de dos. Origine au sol."""
+    cyl((0, .157, 2.045), .038, .012, 'lentille', FACE, n=16, bevel=.003)
+    box((0, .224, 1.865), (.20, .006, .014), 'lentille', bevel=.002)
+    for s_ in (-1, 1):
+        box((s_ * .115, -.447, 1.44), (.05, .010, .018), 'lentille', bevel=.003)
+
+
+def p_bras():
+    """Vérin de bras, pivot à l'épaule, coude à -0,38."""
+    tube([(0, 0, 0), (.02, 0, -.18), (0, 0, -.38)], .052, 'acier')
+    cyl((0, -.075, -.19), .022, .30, 'chrome', n=12, bevel=0)
+    cyl((0, -.075, -.10), .034, .14, 'fonte', n=14)
+    tube([(.05, .05, -.04), (.075, .07, -.2), (.05, .04, -.36)], .015, 'gomme')
+    cyl((0, 0, -.38), .068, .15, 'fonte', FLANC, n=20)
+    for s_ in (-1, 1):
+        cyl((s_ * .08, 0, -.38), .040, .015, 'laiton', FLANC, n=14)
+
+
+def p_epaule():
+    """Épaulière en lames de coque et plaque de bras."""
+    for k in range(3):
+        etire(tourne([(.215 - k * .012, -.07), (.222 - k * .012, -.03), (.205 - k * .015, .05), (.15 - k * .02, .115), (.06, .15)], (0, 0, 0), 'blanc', 28), (.86, 1, 1)).location.z = -.075 * k + .02
+    ring((0, 0, -.225), .185, .012, 'laiton', n=30).scale = (.88, 1, 1)
+    for k in range(6):
+        a = k * math.pi / 3
+        ball((.172 * math.cos(a), .20 * math.sin(a), -.02), (.022, .022, .022), 'laiton', n=8)
+    box((0, .02, -.27), (.19, .20, .12), 'blanc', bevel=.04, seg=3)
+
+
+def p_avant():
+    """Avant-bras : charpente et main de levage à trois doigts, pivot au coude."""
+    tube([(0, 0, 0), (0, .01, -.30)], .048, 'acier')
+    cyl((0, .01, -.31), .062, .06, 'fonte', n=18)
+    box((0, .02, -.375), (.075, .15, .10), 'fonte', bevel=.025, seg=3)
+    for k in range(3):
+        y = -.035 + k * .055
+        tube([(0, y, -.41), (.006, y, -.465), (-.004, y + .008, -.515), (-.03, y + .012, -.55)], .021, 'acier', taper=[1.1, 1, .9, .6])
+        ball((.004, y, -.463), (.05, .05, .05), 'fonte', n=10)
+    tube([(0, .09, -.35), (0, .135, -.41), (-.01, .12, -.47)], .021, 'acier', taper=[1.1, 1, .6])
+
+
+def p_brassard():
+    etire(tourne([(.095, -.02), (.125, -.045), (.138, -.12), (.125, -.22), (.105, -.275), (.09, -.285)], (0, 0, 0), 'blanc', 26), (.92, 1.05, 1))
+    ring((0, 0, -.265), .108, .011, 'laiton', n=24)
+    box((0, .125, -.14), (.10, .035, .17), 'blanc', bevel=.014)
+    box((0, -.13, -.14), (.07, .04, .16), 'fonte', bevel=.012)
+
+
+def p_cuisse():
+    """Pivot à la hanche, genou à -0,42."""
+    tube([(0, 0, 0), (0, 0, -.42)], .056, 'acier')
+    cyl((0, -.085, -.22), .024, .34, 'chrome', n=12, bevel=0)
+    cyl((0, -.085, -.12), .036, .16, 'fonte', n=14)
+    cyl((0, 0, -.42), .078, .16, 'fonte', FLANC, n=20)
+    for s_ in (-1, 1):
+        cyl((s_ * .086, 0, -.42), .046, .015, 'laiton', FLANC, n=14)
+
+
+def p_cuissard():
+    etire(tourne([(.115, -.05), (.155, -.075), (.172, -.17), (.155, -.29), (.125, -.345), (.10, -.355)], (0, 0, 0), 'blanc', 28), (.92, 1.05, 1))
+    box((0, .165, -.20), (.15, .035, .20), 'blanc', (.08, 0, 0), bevel=.016)
+    ring((0, 0, -.33), .128, .011, 'laiton', n=26)
+    ball((0, .085, -.42), (.15, .10, .16), 'blanc', n=18)
+
+
+def p_tibia():
+    """Pivot au genou, sol à -0,48."""
+    tube([(0, 0, 0), (0, -.01, -.38)], .050, 'acier')
+    for s_ in (-1, 1):
+        tube([(s_ * .055, -.06, -.06), (s_ * .06, -.10, -.22), (s_ * .05, -.09, -.38)], .015, 'chrome', n=8)
+    cyl((0, 0, -.39), .060, .17, 'fonte', FLANC, n=18)
+    box((0, .05, -.445), (.20, .40, .05), 'fonte', bevel=.02)
+    box((0, .05, -.466), (.225, .43, .028), 'gomme', bevel=.008)
+
+
+def p_jambiere():
+    etire(tourne([(.105, -.04), (.140, -.07), (.150, -.16), (.135, -.28), (.125, -.345), (.10, -.36)], (0, 0, 0), 'blanc', 28), (.92, 1.05, 1))
+    box((0, .145, -.20), (.13, .035, .22), 'blanc', (.06, 0, 0), bevel=.016)
+    loft([(-.13, -.41, .085, .035), (-.05, -.395, .112, .065), (.10, -.405, .118, .062), (.22, -.425, .108, .038), (.265, -.435, .07, .02)], 'blanc', axis='y', n=24, power=3.2)
+    ring((0, 0, -.335), .128, .011, 'laiton', n=26)
+    for s_ in (-1, 1):
+        box((s_ * .06, .24, -.435), (.07, .05, .045), 'laiton', bevel=.014)
+
+
+def p_ceramique():
+    """Module : tuiles de céramique sur l'épaule."""
+    for k in range(3):
+        for j in range(2 + k % 2):
+            box(((j - (1 + k % 2) / 2) * .115, (k - 1) * .115, .175 - abs(k - 1) * .03), (.105, .108, .035), 'email', ((k - 1) * -.35, 0, 0), bevel=.012, seg=3)
+
+
+def p_verin():
+    """Module : servomoteur de hanche."""
+    cyl((.13, .02, -.10), .040, .24, 'laiton', n=18, bevel=.01)
+    cyl((.13, .02, -.28), .020, .18, 'chrome', n=12, bevel=0)
+    for z in (-.02, -.36):
+        box((.115, .02, z), (.07, .06, .05), 'fonte', bevel=.012)
+
+
+def p_joint():
+    """Module : cartouche d'étanchéité, au dos. Origine au sol."""
+    cyl((0, -.36, 1.05), .065, .30, 'sarcelle', FLANC, n=20, bevel=.02)
+    for s_ in (-1, 1):
+        cyl((s_ * .16, -.36, 1.05), .040, .03, 'laiton', FLANC, n=16)
+        tube([(s_ * .15, -.36, 1.05), (s_ * .22, -.30, 1.10), (s_ * .20, -.20, 1.20)], .013, 'gomme', n=8)
+
+
+CRAFT = {'p_cadre': (p_cadre, 8000, 1024), 'p_torse': (p_torse, 4500, 512), 'p_casque': (p_casque, 4200, 512), 'p_lueur': (p_lueur, 400, 64), 'p_bras': (p_bras, 1400, 256),
+         'p_epaule': (p_epaule, 2800, 512), 'p_avant': (p_avant, 2000, 512), 'p_brassard': (p_brassard, 1600, 256), 'p_cuisse': (p_cuisse, 1300, 256), 'p_cuissard': (p_cuissard, 1900, 512),
+         'p_tibia': (p_tibia, 1500, 256), 'p_jambiere': (p_jambiere, 2400, 512), 'p_ceramique': (p_ceramique, 700, 256), 'p_verin': (p_verin, 700, 128), 'p_joint': (p_joint, 900, 128),
+         'v_roue': (v_roue, 1600, 512), 'v_dauphine': (v_dauphine, 9000, 1024), 'v_phocea': (v_phocea, 9000, 1024), 'v_fourgon': (v_fourgon, 8000, 1024),
          'v_draisine': (v_draisine, 9000, 1024), 'v_betaillere': (v_betaillere, 9500, 1024), 'v_train': (v_train, 9500, 1024), 'v_scooter': (v_scooter, 7000, 1024),
          'a_corps': (a_corps, 6500, 1024), 'a_tete': (a_tete, 3600, 512), 'a_optique': (a_optique, 300, 64), 'a_oeil': (a_oeil, 400, 64), 'a_bras': (a_bras, 2200, 512), 'a_avant': (a_avant, 2200, 512),
          'a_cuisse': (a_cuisse, 1800, 512), 'a_tibia': (a_tibia, 2200, 512), 'a_drone': (a_drone, 7000, 1024), 'a_helice': (a_helice, 420, 128), 'a_tourelle': (a_tourelle, 6500, 1024), 'a_grue': (a_grue, 9000, 1024),
