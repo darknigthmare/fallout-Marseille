@@ -51,3 +51,9 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 `23o_shipyard.js` habille les six grues (La Ciotat et cale sèche) et la grande coque avec des modèles `y_*` créés par `tools/blender/build_craft.py`. La coque est faite de sections répétées, dont une encore ouverte sur ses membrures. C'est un décor inventé, sans navire ni relevé réel. Emplacements, obstacles et passages ne changent pas.
 
 `build_materials.py` limite l'écart de teinte des dalles et des briques (`CALM`) : le rapport par canal rendait les dalles bleues, les joints orange et les briques trop vives. Les dalles sont aussi moins luisantes.
+
+## Pourtour des zones et gros œuvre
+
+`23p_skyline.js` habille les blocs posés par les passes communes : ateliers et hangars dans les zones industrielles, maisons dans les zones urbaines, chaufferie-repère, garde-corps des terrasses, rampes d'escalier et potence (`z_*`). Chaque modèle reprend l'emprise du bloc et tourne sa façade vers la zone. Collisions, planchers et marches sont inchangés. Les cartes géographiques relevées ne passent pas par ce code.
+
+Le shader des modèles remplace une normale nulle par celle du triangle. Sans cela, 27 modèles simplifiés affichaient au loin des taches blanches éblouissantes.

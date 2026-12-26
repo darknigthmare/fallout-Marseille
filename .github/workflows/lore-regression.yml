@@ -57,6 +57,7 @@ jobs:
           node --test tests/expansion/vehicles.cjs
           node --test tests/expansion/power_frame.cjs
           node --test tests/expansion/shipyard.cjs
+          node --test tests/expansion/skyline.cjs
           node --test tests/expansion/sieges.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py

@@ -161,6 +161,10 @@ void main(){
  if(drowned(vR))discard;
 #endif
  float dist=length(vR);vec3 V=-vR/max(dist,1e-4),N=normalize(vN);
+#ifdef ASSET
+ // Facette repliée par la simplification : normale nulle, donc lumière invalide et tache blanche. Celle du triangle la remplace.
+ if(!(dot(vN,vN)>1e-3)){N=normalize(cross(dFdx(vR),dFdy(vR)));if(dot(N,V)<0.)N=-N;}
+#endif
 #ifndef CUT
  if(dot(N,V)<0.)N=-N;
 #endif
