@@ -34,6 +34,8 @@ vec3 turn(vec3 p){return vec3(i0.w*p.x+i1.w*p.z,p.y,-i1.w*p.x+i0.w*p.z);}
 #ifdef ASSET
 uniform vec3 uLo,uSpan;uniform vec4 uUVBox;
 vec3 unpack3(vec3 p){return uLo+uSpan*p;}
+// Articulation : rotation autour de l'axe X du modèle, angle dans i3.w.
+vec3 hinge(vec3 p){float c=cos(i3.w),s=sin(i3.w);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
 #endif
 #ifdef HUMAN
 layout(location=7)in vec4 aJoint;layout(location=8)in vec4 aWeight;uniform highp sampler2D uBones;uniform vec2 uPart;
@@ -64,11 +66,11 @@ void main(){
 #ifdef HUMAN
  vec3 hp=aPosition,hn=aNormal;limb(hp,hn);
 #endif
- {vec3 l=unpack3(aPosition)*i1.xyz;vR=turn(l)+i0.xyz;
+ {vec3 l=hinge(unpack3(aPosition)*i1.xyz);vR=turn(l)+i0.xyz;
 #ifdef CUT
  vec3 q=vR+uDetailCam;vR.xz+=(sin(uTime*1.7+q.xz*.35+q.y)+.5*sin(uTime*4.1+q.zx*1.3))*.018*uWet.w*smoothstep(.2,2.5,l.y);
 #endif
- vN=turn(aNormal/i1.xyz);
+ vN=turn(hinge(aNormal/i1.xyz));
 #ifdef HUMAN
  vR=hp;vN=hn;
 #endif
@@ -99,7 +101,7 @@ void main(){
  gl_Position=uVP*vec4(vR,1.);}`;
  const depthV=head+attrs+`out vec3 vR;out vec2 vU;void main(){vU=vec2(0.);
 #ifdef ASSET
-vR=turn(unpack3(aPosition)*i1.xyz)+i0.xyz;
+vR=turn(hinge(unpack3(aPosition)*i1.xyz))+i0.xyz;
 #ifdef HUMAN
 vec3 hn=aNormal;vR=aPosition;limb(vR,hn);
 #endif

@@ -29,3 +29,7 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 - Le relief s'efface entre 5 et 18 m ; formes, zones de tir et équilibrage inchangés.
 - **Pignons et dos d'immeuble** : volets fermés et descentes d'eau sur les murs sans ouverture dessinée. La teinte des immeubles d'instance, tirée au hasard à chaque chargement auparavant, est désormais fixe par lieu.
 - **Mobilier de rue et d'atelier** : dix-huit créations (`build_craft.py`) remplacent les assemblages de cubes : panneau, étendoir, filets, amarrage, bittes, jarres, outils, couchettes, bagages, charrette, conduites, enrouleur, soudeuse, signal, abreuvoir, mémorial, bougies. Collisions inchangées ; les feux du signal et l'eau de l'abreuvoir restent les pièces lumineuses d'origine. L'inscription du mémorial est une fiction du jeu.
+
+## Machines
+
+`23m_machines.js` pose et articule dix-huit pièces de `build_craft.py` (`a_*`) : automate, drone, tourelle, marche-grue, Rempart à six roues, automate d'escorte, guichet ambulant, penseur de cale et flotteur. Marche, visée, roues et hélices sont animées ; l'optique vire au rouge avant un tir ; les épaves se couchent. Les pièces d'origine restent la référence des zones touchées et du V.A.T.S. : dégâts, portées et collisions inchangés. Dessins propres au jeu. Les machines de la bible gardent leur sculpture calculée.

@@ -53,6 +53,7 @@ jobs:
           node --test tests/expansion/creature_coats.cjs
           node --test tests/expansion/port_icons.cjs
           node --test tests/expansion/pack_beast.cjs
+          node --test tests/expansion/machines.cjs
           node --test tests/expansion/sieges.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py

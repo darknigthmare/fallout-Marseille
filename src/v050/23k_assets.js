@@ -10,6 +10,7 @@ function v080Parse(buffer){const v=new DataView(buffer);if(buffer.byteLength<8||
 function v080Tag(w,at,list,keep=false){const tag={list,keep,frame:-1,ok:false};for(let i=at;i<w.staticDraws.length;i++)w.staticDraws[i].v080??=tag;return tag;}
 /* Fenêtre plaquée sur un mur que la caméra voit de dos : le bâtiment la cache. */
 const v080Behind=(p,cam)=>(p.asset==='fenetre'||p.asset==='volet')&&(p.pos[0]-cam[0])*Math.sin(p.rotY||0)+(p.pos[2]-cam[2])*Math.cos(p.rotY||0)<0;
+const v080Hinge=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return[p[0],c*p[1]-s*p[2],s*p[1]+c*p[2]];};
 const v080At=(x,y,z,rot,ox,oy,oz,asset,s=1,turn=0,tint)=>{const p=detailPoint(x,z,rot,ox,oz);return{asset,pos:[p[0],y+oy,p[1]],rotY:rot+turn,scale:typeof s==='number'?[s,s,s]:s,tint};};
 function v080Dress(fn,place){return function(w,...a){const at=w.staticDraws.length,r=fn(w,...a);if(w.staticDraws.length>at){const list=place(w,at,...a);if(list){v080Tag(w,at,list.list||list,!!list.keep);for(const i of list.spare||[])delete w.staticDraws[at+i].v080;}}return r;};}
 
@@ -90,10 +91,10 @@ class V080Assets{
  /* Vrai si la pièce doit céder la place à son modèle dans cette image. */
  take(tag,cam,visible,ambient){const F=this.pipe.frame;if(tag.frame!==F||tag.cam!==cam){tag.frame=F;tag.cam=cam;const near=tag.list.some(p=>Math.hypot(p.pos[0]-cam[0],p.pos[2]-cam[2])<260);tag.ok=near&&tag.list.map(p=>this.want(p.asset)).every(Boolean);
    if(tag.ok)for(const p of tag.list)if(!v080Behind(p,cam))this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
- add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=a.center.map((v,i)=>v*s[i]),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
+ add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=v080Hinge(a.center.map((v,i)=>v*s[i]),p.pitch||0),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
  /* depth : passe d'ombre. cut : feuillages et tissus ajourés, à part. */
  draw(items,program,test,px,cut,minPixels=1.5){const gl=this.gl,groups=new Map();let calls=0,tris=0,n=0;for(const it of items){if(it.a.cut!==cut||!test(it.mid,it.radius))continue;const size=it.radius*2*px/Math.max(.1,vLen(it.mid)-it.radius);if(size<minPixels)continue;const m=it.a.lods[size>(cut?230:120)?0:it.a.lods.length-1];let g=groups.get(m);if(!g)groups.set(m,g={a:it.a,list:[]});g.list.push(it);}
-  for(const[m,g]of groups){const d=new Float32Array(g.list.length*16);let o=0;for(const it of g.list){const s=it.p.scale,t=it.p.tint||[1,1,1];d.set([it.rel[0],it.rel[1],it.rel[2],it.c,s[0],s[1],s[2],it.n,t[0],t[1],t[2],it.p.emissive||0,it.visible,it.ambient,1,0],o);o+=16;}
+  for(const[m,g]of groups){const d=new Float32Array(g.list.length*16);let o=0;for(const it of g.list){const s=it.p.scale,t=it.p.tint||[1,1,1];d.set([it.rel[0],it.rel[1],it.rel[2],it.c,s[0],s[1],s[2],it.n,t[0],t[1],t[2],it.p.emissive||0,it.visible,it.ambient,1,it.p.pitch||0],o);o+=16;}
    this.use(program,g.a,m);gl.bindVertexArray(m.v);gl.bindBuffer(gl.ARRAY_BUFFER,this.pipe.inst);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STREAM_DRAW);for(let i=0;i<4;i++)gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,64,i*16);gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.type,0,g.list.length);calls++;tris+=m.count/3*g.list.length;n+=g.list.length;}
   gl.bindVertexArray(null);this.stats.drawn=n;return{calls,tris,n};}
  use(program,a,m){const u=program.u;for(const k in a.tex)u[k]?.(a.tex[k]);u.uLo?.(m.lo);u.uSpan?.(m.span);u.uUVBox?.(m.uv);}

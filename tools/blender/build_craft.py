@@ -26,7 +26,7 @@ STYLE = {
     'acier': ('metal_plate_02', (.30, .30, .29), 1, .5, 1.2, .42), 'fonte': ('metal_plate_02', (.075, .075, .078), 1, .6, 1.2, .55), 'chrome': ('metal_plate_02', (.62, .61, .58), 1, .2, 2., .18), 'laiton': ('metal_plate_02', (.52, .34, .11), 1, .5, 1.2, .30),
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
     'toile': ('hessian_230', (.42, .34, .20), 0, 0, .5, .95), 'bache': ('caban', (.13, .16, .11), 0, 0, .5, .9), 'bache_r': ('caban', (.36, .075, .045), 0, 0, .5, .9), 'bache_b': ('caban', (.06, .13, .24), 0, 0, .5, .9), 'beton': ('dirty_concrete', None, 0, .4, 2., .9),
-    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
+    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
     'tole': ('corrugated_iron', None, .5, .2, 1.6, .6), 'verre': (None, (.02, .035, .035), 0, 0, 1, .06), 'ecran': (None, (.015, .06, .045), 0, 0, 1, .12), 'lampe': (None, (.85, .62, .28), 0, 0, 1, .3), 'lampe_v': (None, (.22, .75, .55), 0, 0, 1, .3), 'blanc': ('rusty_painted_metal', (.60, .58, .52), 0, .7, 1.6, .5), 'os': ('tiger_rock', (.55, .48, .36), 0, .2, .8, .7),
 }
 
@@ -1028,7 +1028,381 @@ def soudeuse():
     cyl((-1.12, .40, -.19), .025, .22, 'corail', (0, math.pi / 2, .3), n=10)
 
 
-CRAFT = {'panneau': (panneau, 5000, 1024), 'bitte': (bitte, 1400, 512), 'amarrage': (amarrage, 9000, 1024), 'peche': (peche, 14000, 1024), 'etendoir': (etendoir, 9000, 1024), 'jarres': (jarres, 11000, 1024), 'outils': (outils, 9000, 1024), 'signal': (signal, 6500, 1024),
+def etire(o, k):
+    C.only([o])
+    o.scale = k
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return o
+
+
+FACE, FLANC = (math.pi / 2, 0, 0), (0, math.pi / 2, 0)
+
+
+def a_corps():
+    """Automate : torse en chaudière émaillée. Origine au sol, teinte appliquée en jeu."""
+    etire(tourne([(.15, .72), (.235, .75), (.295, .84), (.325, 1.0), (.335, 1.14), (.30, 1.27), (.20, 1.345), (.10, 1.36)], (0, 0, 0), 'blanc', 32), (1, .80, 1))
+    for z, r in ((.86, .305), (1.23, .318)):
+        etire(ring((0, 0, 0), r, .013, 'laiton', n=36), (1, .80, 1)).location.z = z
+    box((0, .245, 1.05), (.36, .06, .30), 'fonte', bevel=.03, seg=3)
+    for k in range(6):
+        box((0, .282, .945 + k * .032), (.27, .022, .012), 'laiton', (.35, 0, 0), bevel=.003)
+    cyl((.10, .285, 1.165), .042, .03, 'laiton', FACE, n=18)
+    cyl((.10, .302, 1.165), .034, .006, 'papier', FACE, n=18, bevel=0)
+    box((.106, .307, 1.175), (.006, .004, .034), 'corail', (0, .6, 0), bevel=0)
+    for i, m in enumerate(('corail', 'safran', 'email')):
+        cyl((-.05 - i * .045, .285, 1.165), .014, .025, m, FACE, n=10, bevel=.003)
+    for k in range(10):
+        a = k / 10 * 2 * math.pi
+        ball((.27 * math.cos(a), .216 * math.sin(a), 1.295), (.022, .022, .016), 'laiton', n=8)
+    tourne([(.145, .60), (.17, .64), (.17, .70), (.13, .74)], (0, 0, 0), 'fonte', 20)
+    cyl((0, 0, .655), .075, .44, 'fonte', FLANC, n=16)
+    for k in range(4):
+        ring((0, 0, 1.355 + k * .018), .095 - k * .004, .012, 'gomme', n=20)
+    cyl((0, 0, 1.28), .055, .72, 'fonte', FLANC, n=16)
+    box((0, -.27, 1.06), (.36, .16, .40), 'blanc', bevel=.05, seg=3)
+    for s_ in (-1, 1):
+        cyl((s_ * .10, -.37, 1.08), .062, .40, 'fonte', n=16, bevel=.02)
+        ring((s_ * .10, -.37, 1.18), .064, .008, 'laiton', n=16)
+        tube([(s_ * .10, -.37, 1.28), (s_ * .13, -.30, 1.36), (s_ * .18, -.16, 1.30)], .017, 'gomme')
+        tube([(s_ * .14, .20, .80), (s_ * .20, .24, .72), (s_ * .16, .10, .66)], .014, 'gomme')
+
+
+def a_tete():
+    """Tête en lanterne, visière horizontale. Origine au cou."""
+    cyl((0, 0, .03), .085, .07, 'fonte', n=18)
+    loft([(-.235, .15, .05, .06), (-.215, .15, .13, .105), (-.10, .155, .175, .135), (0, .155, .185, .142), (.10, .155, .175, .135), (.215, .15, .13, .105), (.235, .15, .05, .06)], 'blanc', n=28, power=2.8)
+    box((0, .155, .165), (.37, .08, .088), 'fonte', bevel=.03, seg=3)
+    box((0, .180, .165), (.32, .04, .058), 'verre', bevel=.015)
+    box((0, .175, .235), (.40, .12, .022), 'blanc', (-.25, 0, 0), bevel=.008)
+    for k in range(5):
+        box((-.10 + k * .05, .172, .075), (.022, .03, .045), 'fonte', bevel=.004)
+    for s_ in (-1, 1):
+        cyl((s_ * .245, 0, .155), .072, .045, 'fonte', FLANC, n=20)
+        cyl((s_ * .272, 0, .155), .036, .02, 'laiton', FLANC, n=14)
+    box((0, -.02, .30), (.05, .24, .035), 'laiton', bevel=.012)
+    tube([(-.19, -.05, .24), (-.19, -.07, .56), (-.19, -.09, .84)], .008, 'chrome', n=6)
+    cyl((-.19, -.05, .27), .022, .06, 'fonte', n=10)
+    ball((-.19, -.09, .86), (.045, .045, .045), 'corail', n=12)
+
+
+def a_optique():
+    box((0, .203, .165), (.28, .012, .036), 'lentille', bevel=.005)
+
+
+def a_oeil():
+    ball((0, 0, 0), (.20, .09, .20), 'lentille', n=20)
+
+
+def a_bras():
+    """Bras supérieur, pivot à l'épaule, coude à -0,33."""
+    cyl((0, 0, 0), .095, .15, 'fonte', FLANC, n=20)
+    o = tourne([(.150, -.07), (.158, -.03), (.150, .05), (.115, .115), (.05, .145), (.01, .15)], (0, 0, 0), 'blanc', 24)
+    ring((0, 0, -.065), .150, .011, 'laiton', n=26)
+    cyl((0, 0, -.17), .056, .24, 'fonte', n=16)
+    box((0, .012, -.17), (.13, .10, .13), 'blanc', bevel=.03, seg=3)
+    tube([(.05, -.07, -.06), (.055, -.085, -.18), (.05, -.05, -.31)], .014, 'gomme')
+    cyl((-.04, -.065, -.17), .014, .22, 'chrome', n=10, bevel=0)
+    cyl((0, 0, -.33), .062, .13, 'fonte', FLANC, n=18)
+    for s_ in (-1, 1):
+        cyl((s_ * .068, 0, -.33), .036, .015, 'laiton', FLANC, n=12)
+
+
+def a_avant():
+    """Avant-bras et pince, pivot au coude."""
+    tourne([(.045, -.01), (.075, -.05), (.090, -.12), (.082, -.20), (.062, -.25), (.02, -.255)], (0, 0, 0), 'blanc', 22)
+    ring((0, 0, -.235), .066, .012, 'laiton', n=20)
+    cyl((0, 0, -.27), .046, .05, 'fonte', n=16)
+    box((0, .078, -.13), (.055, .03, .12), 'fonte', bevel=.01)
+    tube([(.04, -.07, -.02), (.06, -.09, -.12), (.04, -.05, -.26)], .012, 'gomme')
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + math.pi / 2
+        x, y = math.cos(a), math.sin(a)
+        tube([(x * .035, y * .035, -.28), (x * .075, y * .075, -.33), (x * .062, y * .062, -.38), (x * .028, y * .028, -.415)], .018, 'acier', taper=[1, 1.1, .9, .5])
+        ball((x * .075, y * .075, -.33), (.045, .045, .045), 'fonte', n=10)
+
+
+def a_cuisse():
+    """Cuisse, pivot à la hanche, genou à -0,28."""
+    cyl((0, 0, 0), .085, .15, 'fonte', FLANC, n=20)
+    cyl((0, 0, -.14), .052, .22, 'fonte', n=14)
+    loft([(-.075, -.12, .05, .06), (-.065, -.125, .085, .10), (0, -.125, .10, .115), (.065, -.125, .085, .10), (.075, -.12, .05, .06)], 'blanc', n=20, power=3)
+    cyl((0, 0, -.28), .060, .13, 'fonte', FLANC, n=16)
+    for s_ in (-1, 1):
+        cyl((s_ * .07, 0, -.28), .038, .015, 'laiton', FLANC, n=12)
+        cyl((s_ * .045, -.08, -.14), .012, .22, 'chrome', n=8, bevel=0)
+
+
+def a_tibia():
+    """Jambe et pied, pivot au genou, sol à -0,38."""
+    ball((0, .055, -.005), (.13, .09, .12), 'blanc', n=16)
+    tourne([(.050, -.02), (.080, -.07), (.092, -.15), (.080, -.23), (.055, -.28), (.02, -.285)], (0, -.005, 0), 'blanc', 20)
+    ring((0, -.005, -.255), .070, .010, 'laiton', n=20)
+    cyl((0, 0, -.29), .050, .14, 'fonte', FLANC, n=14)
+    box((0, .05, -.325), (.21, .36, .055), 'blanc', bevel=.025, seg=3)
+    box((0, .05, -.362), (.225, .38, .034), 'gomme', bevel=.008)
+    for s_ in (-1, 1):
+        tube([(s_ * .05, -.05, -.06), (s_ * .055, -.095, -.18), (s_ * .045, -.09, -.31)], .012, 'chrome', n=6)
+        box((s_ * .055, .20, -.33), (.07, .06, .05), 'fonte', bevel=.015)
+
+
+def a_drone():
+    """Drone : lanterne de phare portée par deux hélices carénées. Origine au centre."""
+    tourne([(.05, -.36), (.16, -.33), (.29, -.20), (.36, -.03), (.36, .07), (.30, .22), (.18, .33), (.05, .37)], (0, 0, 0), 'blanc', 32)
+    for z in (-.05, .09):
+        ring((0, 0, z), .362, .012, 'laiton', n=36)
+    for k in range(8):
+        a = k * math.pi / 4 + .39
+        box((.335 * math.cos(a), .335 * math.sin(a), .16), (.03, .10, .10), 'fonte', (0, -.35, a), bevel=.008)
+    cyl((0, .34, .03), .17, .14, 'fonte', FACE, n=26)
+    cyl((0, .415, .03), .125, .02, 'verre', FACE, n=24)
+    ring((0, .41, .03), .145, .016, 'laiton', FACE, n=26)
+    box((0, .43, .20), (.34, .16, .018), 'blanc', (-.3, 0, 0), bevel=.006)
+    for s_ in (-1, 1):
+        tube([(s_ * .30, 0, -.02), (s_ * .45, 0, -.02), (s_ * .60, 0, -.07)], .042, 'fonte', n=12)
+        x = s_ * .79
+        for z in (-.13, -.03):
+            ring((x, 0, z), .205, .018, 'blanc', n=30)
+        cyl((x, 0, -.08), .042, .14, 'fonte', n=14)
+        for k in range(4):
+            a = k * math.pi / 2 + .4
+            box((x + .115 * math.cos(a), .115 * math.sin(a), -.13), (.17, .012, .028), 'fonte', (0, 0, a), bevel=.003)
+            box((x + .205 * math.cos(a), .205 * math.sin(a), -.08), (.02, .04, .11), 'blanc', (0, 0, a), bevel=.004)
+        tube([(s_ * .14, .12, -.31), (s_ * .19, .15, -.46), (s_ * .24, .30, -.50)], .012, 'acier', n=6)
+        box((s_ * .25, .32, -.50), (.03, .08, .05), 'acier', bevel=.008)
+    tube([(0, -.06, .35), (0, -.09, .62), (0, -.13, .86)], .009, 'chrome', n=6)
+    ball((0, -.13, .88), (.055, .055, .055), 'corail', n=12)
+    box((0, -.33, .02), (.30, .12, .24), 'fonte', bevel=.03)
+
+
+def a_helice():
+    cyl((0, 0, 0), .035, .05, 'fonte', n=12)
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        box((.105 * math.cos(a), .105 * math.sin(a), 0), (.16, .045, .008), 'acier', (.45, 0, a), bevel=.002)
+
+
+def a_tourelle():
+    """Tourelle de quai : fût, collerette, tête double canon. Origine au sol."""
+    cyl((0, 0, .06), .52, .12, 'beton', n=28)
+    for k in range(8):
+        a = k * math.pi / 4
+        cyl((.42 * math.cos(a), .42 * math.sin(a), .14), .03, .05, 'rouille', n=6, bevel=0)
+    tourne([(.36, .12), (.30, .22), (.26, .45), (.25, 1.05), (.30, 1.18), (.34, 1.24), (.34, 1.30), (.10, 1.31)], (0, 0, 0), 'blanc', 28)
+    for z in (.50, 1.0):
+        ring((0, 0, z), .258, .014, 'laiton', n=28)
+    box((0, .255, .74), (.26, .04, .34), 'fonte', bevel=.02)
+    tube([(.24, -.10, .2), (.32, -.14, .6), (.26, -.10, 1.2)], .03, 'gomme')
+    loft([(-.34, 1.62, .20, .16), (-.30, 1.62, .34, .25), (0, 1.63, .40, .30), (.30, 1.62, .34, .25), (.34, 1.62, .20, .16)], 'blanc', n=28, power=3.2)
+    box((0, .37, 1.70), (.30, .10, .16), 'fonte', bevel=.03)
+    box((0, .40, 1.82), (.36, .18, .02), 'blanc', (-.2, 0, 0), bevel=.006)
+    for s_ in (-1, 1):
+        cyl((s_ * .42, 0, 1.60), .15, .16, 'fonte', FLANC, n=22)
+        cyl((s_ * .46, .28, 1.60), .075, .62, 'fonte', FACE, n=18)
+        cyl((s_ * .46, .76, 1.60), .036, .56, 'acier', FACE, n=14)
+        cyl((s_ * .46, 1.03, 1.60), .052, .12, 'fonte', FACE, n=14)
+        for k in range(5):
+            ring((s_ * .46, .34 + k * .06, 1.60), .078, .010, 'acier', FACE, n=18)
+        cyl((s_ * .46, -.14, 1.50), .13, .18, 'olive', FLANC, n=20)
+    cyl((0, -.05, 1.96), .05, .10, 'fonte', n=14)
+    tube([(-.16, -.2, 1.88), (-.17, -.24, 2.3)], .008, 'chrome', n=6)
+
+
+def a_grue():
+    """Marche-grue : cabine de portique, flèche treillis, crochet. Origine au sol."""
+    box((0, -.05, 1.62), (1.30, 1.72, .62), 'safran', bevel=.07, seg=3)
+    box((0, -.05, 1.28), (1.02, 1.5, .14), 'fonte', bevel=.02)
+    box((0, .46, 2.06), (.96, .78, .46), 'safran', bevel=.08, seg=3)
+    box((0, .84, 2.08), (.78, .05, .28), 'verre', bevel=.02)
+    for x in (-.41, 0, .41):
+        box((x, .86, 2.08), (.03, .04, .32), 'fonte', bevel=.006)
+    for s_ in (-1, 1):
+        box((s_ * .485, .46, 2.10), (.03, .46, .24), 'verre', bevel=.01)
+        for k in range(6):
+            box((s_ * .655, -.62 + k * .11, 1.66), (.02, .05, .34), 'fonte', bevel=.004)
+        box((s_ * .52, .84, 1.60), (.16, .05, .12), 'fonte', bevel=.02)
+        box((s_ * .60, .83, 1.42), (.10, .03, .10), 'nuit', (0, .78, 0), bevel=0)
+    for k in range(7):
+        box((-.54 + k * .18, .825, 1.37), (.09, .02, .10), 'nuit' if k % 2 else 'creme', (0, .5, 0), bevel=0)
+    cyl((0, -.35, 2.04), .30, .22, 'fonte', n=28)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            tube([(sx * .13, -.35 + sy * .13, 2.1), (sx * .12, -.35 + sy * .12, 3.24)], .026, 'safran')
+            tube([(sx * .12, -.5, 3.24 + sy * .10), (sx * .05, 1.66, 3.24 + sy * .04)], .024, 'safran')
+        for k in range(6):
+            z = 2.14 + k * .185
+            tube([(sx * .13, -.48, z), (sx * .13, -.22, z + .185)], .013, 'safran', n=6)
+            tube([(-.13, -.35 + sx * .13, z), (.13, -.35 + sx * .13, z + .185)], .013, 'safran', n=6)
+        for k in range(9):
+            y = -.42 + k * .23
+            h = .10 - k * .007
+            tube([(sx * (.12 - k * .008), y, 3.24 - h), (sx * (.112 - k * .008), y + .23, 3.24 + h)], .012, 'safran', n=6)
+    box((0, -.72, 3.12), (.42, .34, .34), 'beton', bevel=.03)
+    tube([(0, -.72, 3.30), (0, -.35, 3.66), (0, .6, 3.42), (0, 1.62, 3.28)], .012, 'acier', n=6)
+    tube([(0, -.35, 3.24), (0, -.35, 3.66)], .03, 'safran')
+    cyl((0, 1.60, 3.20), .09, .10, 'fonte', FLANC, n=18)
+    for x in (-.03, .03):
+        cyl((x, 1.60, 2.50), .010, 1.30, 'acier', n=6, bevel=0)
+    box((0, 1.60, 1.82), (.20, .16, .22), 'safran', bevel=.03)
+    tube([(0, 1.60, 1.72), (0, 1.60, 1.60), (0, 1.70, 1.50), (0, 1.62, 1.40), (0, 1.52, 1.48)], .034, 'fonte', n=10, taper=[1, 1.1, 1.2, 1, .5])
+
+
+def a_patte():
+    """Patte du marche-grue vers +X, pivot à la hanche, sol à -1,30."""
+    cyl((0, 0, 0), .17, .34, 'fonte', FACE, n=22)
+    for y in (-.13, .13):
+        box((.24, y, .03), (.52, .05, .20), 'safran', bevel=.02)
+    cyl((.24, 0, -.04), .035, .44, 'chrome', FLANC, n=12, bevel=0)
+    cyl((.47, 0, 0), .13, .34, 'fonte', FACE, n=20)
+    loft([(-1.12, .47, .085, .085), (-1.0, .47, .10, .10), (-.5, .47, .13, .13), (-.12, .47, .12, .12), (0, .47, .09, .09)], 'safran', n=16, power=4).rotation_euler = (0, 0, 0)
+    o = bpy.context.object
+    o.rotation_euler = (0, -math.pi / 2, 0)
+    o.location = (.94, 0, 0)
+    for y in (-.15, .15):
+        cyl((.47, y, -.50), .026, .62, 'chrome', n=10, bevel=0)
+    cyl((.47, 0, -1.12), .075, .30, 'fonte', FACE, n=16)
+    tourne([(.32, -1.30), (.33, -1.25), (.26, -1.19), (.12, -1.12), (.05, -1.10)], (.47, 0, 0), 'fonte', 22)
+    for k in range(6):
+        a = k * math.pi / 3
+        box((.47 + .30 * math.cos(a), .30 * math.sin(a), -1.26), (.12, .09, .08), 'acier', (0, 0, a), bevel=.015)
+
+
+def a_rempart():
+    """Machine lourde : carapace blindée basse sur six roues, deux tubes. Origine au sol."""
+    loft([(-.86, .98, .34, .16), (-.78, 1.0, .52, .30), (-.40, 1.06, .60, .42), (.28, 1.02, .60, .38), (.72, .92, .52, .28), (.90, .84, .38, .14)], 'blanc', n=32, power=4.5, axis='y')
+    box((0, 0, .66), (1.10, 1.56, .22), 'fonte', bevel=.03)
+    for s_ in (-1, 1):
+        box((s_ * .84, 0, .98), (.46, 1.74, .05), 'blanc', (0, s_ * .16, 0), bevel=.015)
+        box((s_ * 1.04, 0, .87), (.035, 1.66, .20), 'blanc', bevel=.012)
+        for y in (-.56, 0, .56):
+            cyl((s_ * .72, y, .42), .055, .40, 'fonte', FLANC, n=12)
+            tube([(s_ * .56, y, .72), (s_ * .74, y, .44)], .045, 'acier')
+        box((s_ * .36, .84, .98), (.13, .07, .10), 'fonte', bevel=.02)
+        cyl((s_ * .48, .22, 1.62), .125, .46, 'fonte', FACE, n=22)
+        cyl((s_ * .48, .64, 1.62), .070, .56, 'acier', FACE, n=18)
+        cyl((s_ * .48, .92, 1.62), .095, .12, 'fonte', FACE, n=18)
+        box((s_ * .48, -.16, 1.62), (.28, .40, .30), 'blanc', bevel=.05, seg=3)
+        for k in range(4):
+            box((s_ * .48, -.29 + k * .07, 1.775), (.20, .03, .015), 'fonte', bevel=.003)
+    tourne([(.42, 1.36), (.44, 1.42), (.40, 1.60), (.30, 1.74), (.14, 1.80), (.02, 1.81)], (0, -.04, 0), 'blanc', 30)
+    ring((0, -.04, 1.40), .44, .02, 'laiton', n=34)
+    cyl((0, .34, 1.56), .15, .14, 'fonte', FACE, n=22)
+    ring((0, .41, 1.56), .125, .014, 'laiton', FACE, n=22)
+    for k in range(7):
+        box((-.24 + k * .08, .80, .74), (.045, .05, .14), 'fonte', bevel=.008)
+    for k in range(6):
+        box((-.25 + k * .10, -.70, 1.34), (.05, .24, .03), 'fonte', (.3, 0, 0), bevel=.005)
+    tube([(.26, -.40, 1.66), (.30, -.44, 2.15)], .009, 'chrome', n=6)
+    text('IX', (0, .885, .86), .16, 'corail', rot=(math.pi / 2 - .1, 0, math.pi), depth=.004)
+
+
+def a_roue():
+    """Roue à crampons, essieu X, rayon 0,42."""
+    ring((0, 0, 0), .31, .11, 'gomme', FLANC, n=36)
+    for k in range(18):
+        a = k / 18 * 2 * math.pi
+        for s_ in (-1, 1):
+            box((s_ * .055, .405 * math.cos(a + s_ * .08), .405 * math.sin(a + s_ * .08)), (.11, .07, .035), 'gomme', (a + math.pi / 2, 0, 0), bevel=.006)
+    cyl((0, 0, 0), .215, .15, 'blanc', FLANC, n=26)
+    for s_ in (-1, 1):
+        cyl((s_ * .08, 0, 0), .075, .05, 'fonte', FLANC, n=16)
+        for k in range(6):
+            a = k * math.pi / 3
+            cyl((s_ * .08, .14 * math.cos(a), .14 * math.sin(a)), .016, .03, 'laiton', FLANC, n=6, bevel=0)
+
+
+def a_fin():
+    """Automate d'escorte : buste élancé à lames de céramique. Origine au sol."""
+    etire(tourne([(.11, 1.30), (.15, 1.36), (.20, 1.52), (.26, 1.74), (.275, 1.90), (.22, 2.04), (.10, 2.10)], (0, 0, 0), 'blanc', 28), (1, .74, 1))
+    tourne([(.13, .98), (.19, 1.04), (.18, 1.14), (.12, 1.20)], (0, 0, 0), 'blanc', 22)
+    cyl((0, 0, 1.07), .075, .50, 'fonte', FLANC, n=16)
+    for k in range(5):
+        ring((0, 0, 1.17 + k * .034), .105 + .006 * (k % 2), .018, 'gomme', n=20)
+    for k in range(4):
+        box((0, .165 + k * .012, 1.54 + k * .115), (.26 + k * .06, .03, .095), 'creme', (-.22, 0, 0), bevel=.012)
+    cyl((0, .235, 1.80), .05, .03, 'laiton', FACE, n=18)
+    cyl((0, 0, 1.98), .055, .90, 'fonte', FLANC, n=14)
+    for s_ in (-1, 1):
+        for k in range(3):
+            box((s_ * (.09 + k * .07), -.22 - k * .02, 1.76 - k * .05), (.035, .06, .44 - k * .08), 'fonte', (0, s_ * .12, 0), bevel=.01)
+    cyl((0, 0, 2.12), .06, .10, 'gomme', n=16)
+    loft([(-.17, 2.30, .05, .05), (-.12, 2.31, .10, .12), (.02, 2.33, .125, .16), (.14, 2.31, .10, .13), (.22, 2.28, .05, .06)], 'blanc', n=24, power=2.6, axis='y')
+    box((0, .175, 2.31), (.05, .06, .20), 'fonte', bevel=.015)
+    for s_ in (-1, 1):
+        box((s_ * .118, -.03, 2.36), (.018, .24, .20), 'creme', (0, s_ * .15, 0), bevel=.006)
+    box((0, -.06, 2.50), (.022, .26, .12), 'laiton', (.25, 0, 0), bevel=.006)
+
+
+def a_borne():
+    """Guichet ambulant : distributeur émaillé sur patin à galets. Origine au sol."""
+    box((0, 0, .34), (.92, .74, .20), 'fonte', bevel=.05, seg=3)
+    for x in (-.36, .36):
+        for y in (-.26, .26):
+            box((x, y, .21), (.07, .10, .16), 'acier', bevel=.01)
+            cyl((x, y, .11), .11, .07, 'gomme', FLANC, n=20)
+            cyl((x, y, .11), .055, .085, 'laiton', FLANC, n=14)
+    tourne([(.24, .42), (.20, .48), (.20, .64), (.26, .72)], (0, 0, 0), 'gomme', 22)
+    box((0, 0, 1.54), (1.02, .66, 1.70), 'blanc', bevel=.16, seg=5)
+    box((0, 0, 2.46), (.86, .56, .12), 'fonte', bevel=.05, seg=3)
+    box((0, .335, 1.94), (.66, .05, .40), 'fonte', bevel=.03, seg=3)
+    box((0, .355, 1.94), (.56, .03, .30), 'verre', bevel=.015)
+    box((0, .44, 2.24), (.86, .30, .025), 'corail', (-.32, 0, 0), bevel=.008)
+    for k in range(9):
+        box((-.38 + k * .095, .58, 2.165), (.09, .015, .07), 'corail' if k % 2 else 'creme', bevel=.003)
+    box((.20, .345, 1.52), (.24, .03, .26), 'fonte', bevel=.012)
+    for i in range(3):
+        for j in range(4):
+            box((.13 + i * .07, .366, 1.43 + j * .06), (.048, .02, .04), 'creme', bevel=.006)
+    box((-.20, .345, 1.58), (.28, .04, .07), 'laiton', bevel=.012)
+    box((-.20, .366, 1.58), (.20, .012, .016), 'nuit', bevel=0)
+    box((-.20, .40, 1.50), (.15, .10, .006), 'papier', (.5, 0, 0), bevel=0)
+    box((-.20, .345, 1.36), (.26, .05, .12), 'fonte', bevel=.02)
+    text('GUICHET', (0, .338, 1.14), .15, 'corail', depth=.006)
+    for k in range(5):
+        box((0, .335, .86 + k * .035), (.60, .02, .014), 'fonte', bevel=.003)
+    for s_ in (-1, 1):
+        cyl((s_ * .55, 0, 2.02), .13, .10, 'fonte', FLANC, n=20)
+    cyl((0, -.05, 2.56), .10, .10, 'laiton', n=20)
+
+
+def a_cloche():
+    """Penseur de cale : casque de scaphandre sur chenilles. Origine au sol."""
+    for s_ in (-1, 1):
+        x = s_ * .40
+        loft([(-.62, .20, .08, .10), (-.52, .22, .10, .20), (0, .22, .10, .22), (.52, .22, .10, .20), (.62, .20, .08, .10)], 'fonte', n=18, power=3, axis='y').location.x = x
+        for k in range(26):
+            u = k / 26 * 2 * math.pi
+            c, q = math.cos(u), math.sin(u)
+            box((x, .56 * math.copysign(abs(c) ** .5, c), .225 + .215 * math.copysign(abs(q) ** .6, q)), (.26, .075, .03), 'gomme', (math.atan2(-c, q * .5) if abs(c) > .75 else 0, 0, 0), bevel=.006)
+        for k in range(4):
+            cyl((x + s_ * .115, -.36 + k * .24, .20), .085, .03, 'acier', FLANC, n=16)
+    box((0, 0, .42), (.62, .86, .24), 'blanc', bevel=.05, seg=3)
+    tourne([(.34, .52), (.38, .58), (.37, .90), (.42, 1.04), (.45, 1.14), (.40, 1.22), (.30, 1.26)], (0, 0, 0), 'blanc', 30)
+    for z in (.64, .86):
+        ring((0, 0, z), .378, .014, 'laiton', n=34)
+    cyl((0, 0, 1.02), .06, 1.0, 'fonte', FLANC, n=14)
+    ring((0, 0, 1.27), .31, .035, 'laiton', n=34)
+    for k in range(12):
+        a = k * math.pi / 6
+        cyl((.355 * math.cos(a), .355 * math.sin(a), 1.265), .020, .05, 'laiton', n=6, bevel=0)
+    tourne([(.29, 1.28), (.36, 1.40), (.385, 1.58), (.35, 1.76), (.24, 1.89), (.10, 1.95), (.02, 1.96)], (0, 0, 0), 'laiton', 32)
+    for a, r in ((0, .15), (1.35, .11), (-1.35, .11)):
+        x, y = math.sin(a), math.cos(a)
+        cyl((x * .36, y * .36, 1.60), r, .10, 'laiton', (math.pi / 2, 0, -a), n=24)
+        cyl((x * .40, y * .40, 1.60), r * .78, .04, 'verre', (math.pi / 2, 0, -a), n=22)
+        for k in range(8):
+            t = k * math.pi / 4
+            q = r * .9 * math.cos(t)
+            ball((x * .412 + y * q, y * .412 - x * q, 1.60 + r * .9 * math.sin(t)), (.022, .022, .022), 'fonte', n=8)
+    for s_ in (-1, 1):
+        tube([(s_ * .16, -.30, 1.74), (s_ * .30, -.52, 1.50), (s_ * .24, -.42, .92)], .035, 'gomme', n=10)
+    cyl((0, -.42, .86), .13, .44, 'fonte', n=18, bevel=.03)
+    cyl((0, 0, 1.99), .045, .08, 'fonte', n=12)
+
+
+CRAFT = {'a_corps': (a_corps, 6500, 1024), 'a_tete': (a_tete, 3600, 512), 'a_optique': (a_optique, 300, 64), 'a_oeil': (a_oeil, 400, 64), 'a_bras': (a_bras, 2200, 512), 'a_avant': (a_avant, 2200, 512),
+         'a_cuisse': (a_cuisse, 1800, 512), 'a_tibia': (a_tibia, 2200, 512), 'a_drone': (a_drone, 7000, 1024), 'a_helice': (a_helice, 420, 128), 'a_tourelle': (a_tourelle, 6500, 1024), 'a_grue': (a_grue, 9000, 1024),
+         'a_patte': (a_patte, 2600, 512), 'a_rempart': (a_rempart, 8000, 1024), 'a_roue': (a_roue, 2200, 512), 'a_fin': (a_fin, 5000, 1024), 'a_borne': (a_borne, 5500, 1024), 'a_cloche': (a_cloche, 9000, 1024),
+         'panneau': (panneau, 5000, 1024), 'bitte': (bitte, 1400, 512), 'amarrage': (amarrage, 9000, 1024), 'peche': (peche, 14000, 1024), 'etendoir': (etendoir, 9000, 1024), 'jarres': (jarres, 11000, 1024), 'outils': (outils, 9000, 1024), 'signal': (signal, 6500, 1024),
          'conduites': (conduites, 9000, 1024), 'conduites_abri': (conduites_abri, 9000, 1024), 'couchettes': (couchettes, 9000, 1024), 'bagages': (bagages, 9500, 1024), 'enrouleur': (enrouleur, 11000, 1024), 'charrette': (charrette, 9000, 1024), 'abreuvoir': (abreuvoir, 3500, 1024), 'memorial': (memorial, 6500, 1024), 'bougies': (bougies, 1200, 256), 'soudeuse': (soudeuse, 3000, 512),
          'volet': (volet, 2200, 512), 'descente': (descente, 600, 256), 'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
          'sardinette': (sardinette, 12000, 1024), 'benne': (benne, 5000, 1024), 'etal': (etal, 12000, 1024), 'palette': (palette, 2200, 512), 'sacs': (sacs, 6000, 512), 'casiers': (casiers, 5000, 1024), 'poteau': (poteau, 6000, 1024), 'kiosque': (kiosque, 5000, 1024), 'barque': (barque, 10000, 1024)}
@@ -1098,7 +1472,7 @@ def build(name, out):
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.003)
     bpy.ops.object.mode_set(mode='OBJECT')
     A, N, O = bake(o, size)
-    low = C.decimate(C.copy(o), max(300, C.tris(o) * .2))
+    low = C.decimate(C.copy(o), max(min(300, C.tris(o) * .6), C.tris(o) * .2))
     lods = []
     for q in (o, low):
         p, n, uv, t, _, _ = C.arrays(q)
