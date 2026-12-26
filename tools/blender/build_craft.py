@@ -562,7 +562,33 @@ def genoise():
     box((0, .20, .16), (2.0, .42, .04), 'beton', bevel=.006)
 
 
-CRAFT = {'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
+def volet():
+    """Fenêtre aux persiennes fermées, pour les murs sans ouverture dessinée."""
+    for s_ in (-1, 1):
+        box((s_ * .63, .05, 0), (.13, .14, 1.30), 'beton', bevel=.012)
+        for e in (-1, 1):
+            box((s_ * .285 + e * .245, .06, 0), (.06, .05, 1.20), 'sarcelle', bevel=.008)
+        for z in (-.57, 0, .57):
+            box((s_ * .285, .06, z), (.54, .045, .07), 'sarcelle', bevel=.008)
+        for k in range(18):
+            z = -.51 + k * .06
+            if abs(z) > .045:
+                box((s_ * .285, .06, z), (.44, .010, .058), 'sarcelle', (.55, 0, 0), bevel=0)
+        box((s_ * .52, .095, .40), (.10, .02, .03), 'fonte', bevel=.004)
+        box((s_ * .52, .095, -.40), (.10, .02, .03), 'fonte', bevel=.004)
+    cyl((0, .10, -.05), .014, .34, 'fonte', n=8, bevel=0)
+    box((0, .06, .68), (1.42, .16, .12), 'beton', bevel=.014)
+    box((0, .10, -.68), (1.50, .24, .09), 'beton', bevel=.018)
+
+
+def descente():
+    """Descente d'eau pluviale : tronçon d'un mètre, collier compris."""
+    cyl((0, .09, .5), .05, 1.0, 'fonte', n=32, bevel=0)
+    cyl((0, .09, .06), .062, .10, 'fonte', n=32, bevel=.004)
+    box((0, .05, .55), (.15, .10, .035), 'fonte', bevel=.004)
+
+
+CRAFT = {'volet': (volet, 2200, 512), 'descente': (descente, 600, 256), 'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
          'sardinette': (sardinette, 12000, 1024), 'benne': (benne, 5000, 1024), 'etal': (etal, 12000, 1024), 'palette': (palette, 2200, 512), 'sacs': (sacs, 6000, 512), 'casiers': (casiers, 5000, 1024), 'poteau': (poteau, 6000, 1024), 'kiosque': (kiosque, 5000, 1024), 'barque': (barque, 10000, 1024)}
 
 

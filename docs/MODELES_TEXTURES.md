@@ -27,3 +27,4 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 - **Créatures** (`v084Coat` dans `23e_models.js`, shader `24_next_gen_shaders.js`) : quatre matières calculées dans le volume du corps, donc sans couture ni image : pelage, écailles, chitine, plumage. Avant, les bêtes portaient la peau et le tissu des humains. Plantes, méduses, agrégats et machines gardent leur matière.
 - **Ailes d'insectes** : voile d'épaisseur constante, nervures et irisation calculées. **Écorcheur calcaire** : pectoraux, plastron en lames, plaques d'épaule et de cuisse, ergots ; grandes écailles.
 - Le relief s'efface entre 5 et 18 m ; formes, zones de tir et équilibrage inchangés.
+- **Pignons et dos d'immeuble** : volets fermés et descentes d'eau sur les murs sans ouverture dessinée. La teinte des immeubles d'instance, tirée au hasard à chaque chargement auparavant, est désormais fixe par lieu.

@@ -1951,6 +1951,8 @@ function floorZoneHeight(f,x,z){if(f.type==='flat')return f.height||0;let t=f.ax
 function groundHeightAt(x,z,currentGround=0){if(!world?.floorZones?.length)return 0;const hits=world.floorZones.filter(f=>x>=f.minX&&x<=f.maxX&&z>=f.minZ&&z<=f.maxZ).map(f=>({f,h:floorZoneHeight(f,x,z)}));if(!hits.length)return 0;hits.sort((a,b)=>{const pa=b.f.priority-a.f.priority;if(pa)return pa;return Math.abs(a.h-currentGround)-Math.abs(b.h-currentGround)});return hits[0].h}
 function playerEyeHeight(){return state.player?.crouched?1.18:1.65}
 function addInteract(w,id,pos,label,onInteract,opts={}){const it={id,pos:[...pos],label,onInteract,radius:opts.radius||3.2,condition:opts.condition||null,marker:!!opts.marker,kind:opts.kind||'object',priority:opts.priority||0};w.interactables.push(it);return it}
+/* Teinte d'immeuble fixe par lieu : la rue garde ses couleurs d'une visite à l'autre. */
+function wallHue(w,list){w.hueAt=(w.hueAt||0)+1;return list[detailHash(w.id+':mur:'+w.hueAt)%list.length]}
 function addBuilding(w,x,z,width,depth,height,body=COLORS.limestone,roof=COLORS.roof,opts={}){
   const baseY=opts.baseY||0,y=baseY+height/2;addBox(w,[x,y,z],[width,height,depth],body,opts.rotY||0);
   if(opts.roof!==false)addPart(w,'roof',[x,baseY+height+.01,z],[width,opts.roofHeight||2.3,depth],roof,opts.rotY||0);
@@ -2249,7 +2251,7 @@ function buildMarseille(){
   addBox(w,[0,.02,-61],[170,.22,17],COLORS.concrete);addBox(w,[-84,.05,-75],[12,.25,62],COLORS.concrete);addBox(w,[84,.05,-75],[12,.25,62],COLORS.concrete);
   addBox(w,[0,.03,30],[22,.08,140],COLORS.road);addBox(w,[0,.06,56],[105,.09,22],[.42,.41,.35]);
   // façades du port
-  for(let i=0;i<7;i++){const x=-70+i*23;addBuilding(w,x,-42,18,14,5.5+(i%3)*1.1,pick([COLORS.limestone,COLORS.ochre2,COLORS.plaster]),pick([COLORS.roof,[.46,.18,.12]]),{rows:2,front:'south',lit:true,id:`mars-quay-${i}`})}
+  for(let i=0;i<7;i++){const x=-70+i*23;addBuilding(w,x,-42,18,14,5.5+(i%3)*1.1,wallHue(w,[COLORS.limestone,COLORS.ochre2,COLORS.plaster]),wallHue(w,[COLORS.roof,[.46,.18,.12]]),{rows:2,front:'south',lit:true,id:`mars-quay-${i}`})}
   addBuilding(w,-47,43,28,22,8,COLORS.plaster,COLORS.roof,{rows:3,front:'south',lit:true,id:'clinic'});
   addBuilding(w,48,41,30,22,8,[.61,.55,.43],[.40,.16,.10],{rows:3,front:'south',lit:true,id:'archive'});
   addBuilding(w,-62,82,23,18,6,COLORS.ochre,COLORS.roof,{rows:2,front:'north',id:'noailles'});
@@ -2402,7 +2404,7 @@ function buildCassis(){
   addBox(w,[0,-.3,20],[240,.55,190],[.55,.50,.40]);addBox(w,[0,-.12,-86],[240,.28,68],COLORS.sea,0,{emissive:.06});addBox(w,[0,.03,28],[17,.07,150],COLORS.road);
   // port
   addBox(w,[0,.02,-57],[132,.2,18],COLORS.concrete);addBox(w,[-61,.03,-77],[11,.22,58],COLORS.concrete);addBox(w,[61,.03,-77],[11,.22,58],COLORS.concrete);
-  for(let i=0;i<6;i++){const x=-58+i*23;addBuilding(w,x,-36,18,14,5+(i%2),pick([COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:2,front:'south',lit:true,id:`cassis-quay-${i}`})}
+  for(let i=0;i<6;i++){const x=-58+i*23;addBuilding(w,x,-36,18,14,5+(i%2),wallHue(w,[COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:2,front:'south',lit:true,id:`cassis-quay-${i}`})}
   addBuilding(w,-52,50,30,22,7,COLORS.limestone2,COLORS.roof,{rows:2,front:'south',id:'belvedere-low'});addBuilding(w,55,63,28,21,7,COLORS.plaster,COLORS.roof,{rows:2,front:'south',id:'belvedere-high'});
   // gate
   addBox(w,[0,3,63],[25,6,2],COLORS.limestone);addBox(w,[0,2,62],[7,4,.8],resolved?[.28,.36,.27]:COLORS.darkMetal);addBox(w,[-15,4,63],[7,8,7],COLORS.limestone);addBox(w,[15,4,63],[7,8,7],COLORS.limestone);
@@ -2536,7 +2538,7 @@ function buildPanier(){
   addBox(w,[0,.02,14],[12,.08,205],COLORS.road);addBox(w,[-42,.02,0],[58,.08,10],COLORS.road);addBox(w,[43,.02,-32],[58,.08,10],COLORS.road);
   // îlots serrés et passages latéraux
   const blocks=[[-45,66,30,20,8],[-45,32,30,20,10],[-45,-22,31,22,9],[-45,-66,31,21,11],[45,66,31,20,9],[45,26,31,22,11],[45,-68,31,21,10]];
-  blocks.forEach((b,i)=>addBuilding(w,b[0],b[1],b[2],b[3],b[4],pick([COLORS.limestone,COLORS.ochre2,COLORS.plaster]),pick([COLORS.roof,[.43,.17,.11]]),{rows:Math.max(2,Math.floor(b[4]/2.6)),front:'south',lit:true,id:`panier-block-${i}`}));
+  blocks.forEach((b,i)=>addBuilding(w,b[0],b[1],b[2],b[3],b[4],wallHue(w,[COLORS.limestone,COLORS.ochre2,COLORS.plaster]),wallHue(w,[COLORS.roof,[.43,.17,.11]]),{rows:Math.max(2,Math.floor(b[4]/2.6)),front:'south',lit:true,id:`panier-block-${i}`}));
   addBuilding(w,45,-20,31,24,8,[.59,.54,.42],[.40,.16,.10],{rows:3,front:'south',lit:true,id:'noailles-clinic'});
   addStall(w,-18,18,[.55,.17,.11]);addStall(w,-6,18,[.16,.34,.38]);addStall(w,6,18,[.50,.41,.13]);addStall(w,18,18,[.28,.45,.25]);
   for(const [x,z] of [[-6,72],[6,72],[-6,42],[6,42],[-6,-5],[6,-5],[-6,-54],[6,-54]])addLamp(w,x,z,true);
@@ -2580,7 +2582,7 @@ function buildCiotatPort(){
   const w=createWorld('ciotatport','La Ciotat · Vieux-Port et Éden','LITTORAL CIOTADEN',{skyTop:[57,111,142],skyBottom:[196,178,139],fog:[.49,.59,.59],sunDir:[.58,.82,.22],wind:1.45,daylight:1});
   w.bounds=[-120,120,-118,120];w.spawn=[0,1.65,96];w.spawnYaw=0;addMountainRing(w,165,14,48,[.43,.43,.35]);addBox(w,[0,-.3,20],[240,.55,190],[.52,.47,.38]);addBox(w,[0,-.14,-88],[240,.3,68],COLORS.sea,0,{emissive:.06});
   addBox(w,[0,.02,-55],[160,.2,19],COLORS.concrete);addBox(w,[-72,.02,-82],[12,.2,60],COLORS.concrete);addBox(w,[72,.02,-82],[12,.2,60],COLORS.concrete);addBox(w,[0,.03,35],[18,.08,125],COLORS.road);
-  for(let i=0;i<7;i++){const x=-66+i*22;addBuilding(w,x,-31,17,13,5+(i%2),pick([COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:2,front:'south',lit:true,id:`port-house-${i}`})}
+  for(let i=0;i<7;i++){const x=-66+i*22;addBuilding(w,x,-31,17,13,5+(i%2),wallHue(w,[COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:2,front:'south',lit:true,id:`port-house-${i}`})}
   addBuilding(w,-54,54,33,22,8,COLORS.limestone2,COLORS.roof,{rows:2,front:'south',lit:true,id:'eden-theatre'});addBox(w,[-54,5.1,65.1],[20,1.3,.15],COLORS.red,0,{emissive:.18});
   addBuilding(w,53,55,36,25,8,[.39,.41,.38],COLORS.rust,{rows:2,front:'south',lit:true,id:'port-warehouse'});
   for(const [x,z] of [[-48,-47],[-20,-47],[18,-47],[48,-47]])addLamp(w,x,z,true);for(const [x,z,c] of [[-28,6,[.52,.19,.12]],[0,6,[.22,.42,.43]],[28,6,[.55,.43,.16]]])addStall(w,x,z,c);
@@ -2598,7 +2600,7 @@ function buildCiotatPort(){
 function buildSyndicat(){
   const w=createWorld('syndicat','La Ciotat · Maison des Travailleurs','QUARTIER OUVRIER',{skyTop:[72,116,142],skyBottom:[190,171,135],fog:[.51,.57,.54],sunDir:[.44,.82,.31],wind:1.2,daylight:.95});
   w.bounds=[-105,105,-110,110];w.spawn=[0,1.65,89];w.spawnYaw=0;addBox(w,[0,-.3,0],[215,.55,220],[.45,.42,.35]);addBox(w,[0,.02,20],[16,.08,145],COLORS.road);
-  for(let i=0;i<5;i++){const x=-72+i*36;addBuilding(w,x,24,28,22,8,pick([COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:3,front:'south',lit:true,id:`worker-block-${i}`})}
+  for(let i=0;i<5;i++){const x=-72+i*36;addBuilding(w,x,24,28,22,8,wallHue(w,[COLORS.limestone,COLORS.plaster,COLORS.ochre2]),COLORS.roof,{rows:3,front:'south',lit:true,id:`worker-block-${i}`})}
   addBuilding(w,0,-55,52,34,10,[.43,.42,.36],COLORS.rust,{rows:2,front:'south',lit:true,id:'union-house'});addBox(w,[0,4.4,-37.9],[25,1.2,.16],COLORS.red,0,{emissive:.15});
   addBox(w,[-35,.8,-10],[22,1.6,5],COLORS.concrete);addPart(w,'cylinder',[-35,3,-10],[.8,4.4,.8],COLORS.darkMetal);addBox(w,[-35,5.2,-10],[7,.5,1],COLORS.rust);
   addHumanNPC(w,'emile','Émile Roussel','DÉLÉGUÉ DES ANCIENS OUVRIERS',[7,0,-31],COLORS.ochre,{initials:'ER',dialogue:'emile',skin:[.40,.34,.29],yaw:Math.PI});
@@ -2682,7 +2684,7 @@ function buildCanebiere(){
   addBox(w,[0,.02,0],[24,.08,246],COLORS.road);addBox(w,[0,.025,28],[235,.08,14],COLORS.road);addBox(w,[0,.025,-64],[210,.08,12],COLORS.road);
   // Façades haussmanniennes provençales et arcades de Belsunce.
   const rows=[96,66,36,4,-28,-58,-92];
-  rows.forEach((z,i)=>{addUrbanFacade(w,-43,z,28,20,9+(i%3)*1.2,pick([COLORS.limestone,COLORS.plaster,COLORS.ochre2]),{front:'south',lit:true,id:`can-left-${i}`,awning:i===3?[.52,.17,.13]:null});addUrbanFacade(w,43,z,28,20,8.5+((i+1)%3)*1.2,pick([COLORS.limestone2,COLORS.plaster,COLORS.ochre]),{front:'south',lit:true,id:`can-right-${i}`,awning:i===4?[.18,.37,.36]:null})});
+  rows.forEach((z,i)=>{addUrbanFacade(w,-43,z,28,20,9+(i%3)*1.2,wallHue(w,[COLORS.limestone,COLORS.plaster,COLORS.ochre2]),{front:'south',lit:true,id:`can-left-${i}`,awning:i===3?[.52,.17,.13]:null});addUrbanFacade(w,43,z,28,20,8.5+((i+1)%3)*1.2,wallHue(w,[COLORS.limestone2,COLORS.plaster,COLORS.ochre]),{front:'south',lit:true,id:`can-right-${i}`,awning:i===4?[.18,.37,.36]:null})});
   for(const z of[104,74,44,14,-16,-46,-76,-106]){addLamp(w,-9,z,true);addLamp(w,9,z,true)}
   // Terrasses réellement praticables.
   addTerrace(w,70,-8,36,76,2.4,[.49,.47,.40],{id:'belsunce-arcades'});addStairRun(w,46,-8,12,28,2.4,'x',false,{id:'belsunce-stairs',steps:8});
@@ -5194,13 +5196,13 @@ function v016SiteDialogue(id){
 
 function v016BuildUrbanSite(w,id,d,p,rng){
   v016GroundPatch(w,p[0],p[2],30,26,cMix(COLORS.concrete,COLORS.road,.35));
-  for(let i=0;i<8;i++){const a=i/8*TAU,rr=10+(i%2)*3,x=p[0]+Math.cos(a)*rr,z=p[2]+Math.sin(a)*rr,bw=4+rng()*3,bd=3+rng()*2,bh=4+rng()*6;addUrbanFacade(w,x,z,bw,bd,bh,pick([COLORS.plaster,COLORS.limestone,COLORS.ochre2]),{rotY:a+Math.PI/2,front:'south',lit:i%3!==0,awning:i%2?COLORS.red:COLORS.green,id:`v016-${id}-b${i}`})}
+  for(let i=0;i<8;i++){const a=i/8*TAU,rr=10+(i%2)*3,x=p[0]+Math.cos(a)*rr,z=p[2]+Math.sin(a)*rr,bw=4+rng()*3,bd=3+rng()*2,bh=4+rng()*6;addUrbanFacade(w,x,z,bw,bd,bh,wallHue(w,[COLORS.plaster,COLORS.limestone,COLORS.ochre2]),{rotY:a+Math.PI/2,front:'south',lit:i%3!==0,awning:i%2?COLORS.red:COLORS.green,id:`v016-${id}-b${i}`})}
   v015SegmentBox(w,[p[0]-14,0,p[2]],[p[0]+14,0,p[2]],3.2,COLORS.road,.05);v015SegmentBox(w,[p[0],0,p[2]-12],[p[0],0,p[2]+12],2.6,COLORS.road,.055);
   addStall(w,p[0]-3,p[2]-2,COLORS.red);addStall(w,p[0]+3,p[2]-2,COLORS.green);for(const x of[-8,8])addLamp(w,p[0]+x,p[2]);
 }
 function v016BuildVillageSite(w,id,d,p,rng){
   v016GroundPatch(w,p[0],p[2],28,24,cMix(COLORS.dirt,COLORS.concrete,.38));addTerrace(w,p[0],p[2]-8,22,10,1.4,COLORS.limestone,{id:`${id}-terrace1`});addTerrace(w,p[0]+5,p[2]-16,16,8,3.2,COLORS.limestone2,{id:`${id}-terrace2`});addStairRun(w,p[0]-5,p[2]-12,3,8,1.8,'z',false,{baseHeight:1.4,id:`${id}-stairs`,color:COLORS.concrete});
-  for(let i=0;i<9;i++){const row=i<5?0:1,xx=p[0]-11+(i%5)*5.5,zz=p[2]+(row?7:-4),base=row?0:1.4;addBuilding(w,xx,zz,4.4,3.8,3.4+rng()*2,pick([COLORS.plaster,COLORS.limestone,COLORS.ochre2]),COLORS.roof,{baseY:base,front:row?'north':'south',lit:true,id:`v016-${id}-house${i}`})}
+  for(let i=0;i<9;i++){const row=i<5?0:1,xx=p[0]-11+(i%5)*5.5,zz=p[2]+(row?7:-4),base=row?0:1.4;addBuilding(w,xx,zz,4.4,3.8,3.4+rng()*2,wallHue(w,[COLORS.plaster,COLORS.limestone,COLORS.ochre2]),COLORS.roof,{baseY:base,front:row?'north':'south',lit:true,id:`v016-${id}-house${i}`})}
   addPart(w,'cylinder',[p[0]+5,5.1,p[2]-16],[1.25,3.8,1.25],COLORS.limestone);addPart(w,'cone',[p[0]+5,8.0,p[2]-16],[1.7,2.6,1.7],COLORS.roof);addStall(w,p[0]-3,p[2]+1,COLORS.red);addStall(w,p[0]+2,p[2]+1,COLORS.green);for(let i=0;i<6;i++)addTree(w,p[0]-12+i*4.5,p[2]+12,.42,i%2?'olive':'pine')
 }
 function v016BuildHillVillageSite(w,id,d,p,rng){v016BuildVillageSite(w,id,d,p,rng);for(let i=0;i<3;i++){const x=p[0]-10+i*10,z=p[2]-22;addPart(w,'cylinder',[x,4.8,z],[1.7,4.3,1.7],COLORS.limestone);for(let b=0;b<4;b++)addBox(w,[x+Math.cos(b*Math.PI/2)*2.1,6.1,z+Math.sin(b*Math.PI/2)*2.1],[.2,3.4,1.4],COLORS.white,b*Math.PI/2)}addPart(w,'sphere',[p[0]+13,3.6,p[2]-18],[10,4.5,7],COLORS.limestone,.2)}
@@ -5226,7 +5228,7 @@ function v016BuildAgriculturalSite(w,id,d,p,rng){
 }
 function v016BuildCoastSite(w,id,d,p,rng,village=false){
   v016GroundPatch(w,p[0],p[2],34,28,cMix(COLORS.limestone,COLORS.dirt,.26));addBox(w,[p[0]-10,-.16,p[2]-9],[16,.1,11],COLORS.sea,0,{emissive:.05});v015SegmentBox(w,[p[0]-3,0,p[2]-4],[p[0]-3,0,p[2]-13],2.4,COLORS.concrete,.12);for(let i=0;i<5;i++)addBoatProp(w,p[0]-10+i*3,0,p[2]-10+(i%2)*2,i*.4,.45+rng()*.18);
-  const n=village?8:4;for(let i=0;i<n;i++){const a=(i/(n-1||1)-.5)*1.7,x=p[0]+8+Math.cos(a)*7,z=p[2]+Math.sin(a)*9;addBuilding(w,x,z,4.2,3.4,3.2,pick([COLORS.plaster,COLORS.limestone,COLORS.ochre2]),COLORS.roof,{front:'south',lit:true,id:`${id}-cabanon${i}`})}
+  const n=village?8:4;for(let i=0;i<n;i++){const a=(i/(n-1||1)-.5)*1.7,x=p[0]+8+Math.cos(a)*7,z=p[2]+Math.sin(a)*9;addBuilding(w,x,z,4.2,3.4,3.2,wallHue(w,[COLORS.plaster,COLORS.limestone,COLORS.ochre2]),COLORS.roof,{front:'south',lit:true,id:`${id}-cabanon${i}`})}
   for(let i=0;i<8;i++)addRock(w,p[0]+12+rng()*8,p[2]-12+rng()*24,1+rng()*2,COLORS.limestone);addStairRun(w,p[0]+13,p[2]+5,2.5,10,4.5,'z',true,{id:`${id}-cliff-stairs`,color:COLORS.limestone});addTerrace(w,p[0]+13,p[2],8,7,4.5,COLORS.limestone,{id:`${id}-cliff`});
 }
 function v016BuildSurfaceSite(w,id,d){
@@ -21620,6 +21622,8 @@ function v080Parse(buffer){const v=new DataView(buffer);if(buffer.byteLength<8||
  return{head,blob:k=>{const[o,l]=head.blobs[k];if(at+o+l>buffer.byteLength)throw Error('Modèle tronqué');return new Uint8Array(buffer,at+o,l);}};}
 /* Remplace les pièces ajoutées depuis « at ». keep : elles restent, le modèle s'ajoute. */
 function v080Tag(w,at,list,keep=false){const tag={list,keep,frame:-1,ok:false};for(let i=at;i<w.staticDraws.length;i++)w.staticDraws[i].v080??=tag;return tag;}
+/* Fenêtre plaquée sur un mur que la caméra voit de dos : le bâtiment la cache. */
+const v080Behind=(p,cam)=>(p.asset==='fenetre'||p.asset==='volet')&&(p.pos[0]-cam[0])*Math.sin(p.rotY||0)+(p.pos[2]-cam[2])*Math.cos(p.rotY||0)<0;
 const v080At=(x,y,z,rot,ox,oy,oz,asset,s=1,turn=0,tint)=>{const p=detailPoint(x,z,rot,ox,oz);return{asset,pos:[p[0],y+oy,p[1]],rotY:rot+turn,scale:typeof s==='number'?[s,s,s]:s,tint};};
 function v080Dress(fn,place){return function(w,...a){const at=w.staticDraws.length,r=fn(w,...a);if(w.staticDraws.length>at){const list=place(w,at,...a);if(list)v080Tag(w,at,list.list||list,!!list.keep);}return r;};}
 
@@ -21651,6 +21655,10 @@ addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({
  const wall=(p,name,oy=0,s=1)=>({asset:name,pos:[p[0],p[1]+oy,z+Math.sign(p[2]-z)*depth/2],rotY:p[2]>z?Math.PI:0,scale:typeof s==='number'?[s,s,s]:s});
  for(const d of panes)if(!(door&&Math.abs(d.pos[0]-x)<1.7&&d.pos[1]<y+2.7&&Math.sign(d.pos[2]-z)===Math.sign(w.staticDraws[end-1].pos[2]-z)))list.push(wall(d.pos,'fenetre'));
  if(opts.roof!==false&&!opts.rotY&&height>2.8){const n=Math.max(1,Math.round(width/2)),k=width/n/2;for(const s of[-1,1])for(let i=0;i<n;i++)list.push({asset:'genoise',pos:[x+(i-(n-1)/2)*width/n,y+height-.40,z+s*depth/2],rotY:s>0?Math.PI:0,scale:[k,1,1]});}
+ // Pignons et façades aveugles : persiennes fermées aux mêmes étages, descentes d'eau aux angles.
+ if(opts.roof!==false&&!opts.rotY&&height>2.8&&width>5&&depth>5){const rows=opts.rows||1,front=opts.front||'south',along=(len,fn)=>{const n=Math.max(1,Math.min(6,Math.floor(len/4.6)));for(let i=0;i<n;i++)for(let r=0;r<rows;r++){const h=y+1.62+r*2.2;if(h+.9<y+height-.4)fn((i-(n-1)/2)*len/(n+.35),h);}};
+  for(const s of[-1,1]){along(depth,(o,h)=>list.push({asset:'volet',pos:[x+s*width/2,h,z+o],rotY:-s*Math.PI/2,scale:[1,1,1]}));if(front!=='both'&&s!==(front==='north'?-1:1))along(width,(o,h)=>list.push({asset:'volet',pos:[x+o,h,z+s*depth/2],rotY:s>0?Math.PI:0,scale:[1,1,1]}));
+   list.push({asset:'descente',pos:[x+s*(width/2-.22),y,z+depth/2],rotY:Math.PI,scale:[1,height-.42,1]});}}
  if(list.length)w.staticDraws[at].v080??={list,keep:true,frame:-1,ok:false};
  if(door&&height>2.5)v080Tag(w,end-1,[wall([x,y,w.staticDraws[end-1].pos[2]],'porte')]);return r;};}
 addDumpsterProp=v080Dress(addDumpsterProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'benne',s)]);
@@ -21685,7 +21693,7 @@ class V080Assets{
  begin(){this.items=[];}
  /* Vrai si la pièce doit céder la place à son modèle dans cette image. */
  take(tag,cam,visible,ambient){const F=this.pipe.frame;if(tag.frame!==F||tag.cam!==cam){tag.frame=F;tag.cam=cam;const near=tag.list.some(p=>Math.hypot(p.pos[0]-cam[0],p.pos[2]-cam[2])<260);tag.ok=near&&tag.list.map(p=>this.want(p.asset)).every(Boolean);
-   if(tag.ok)for(const p of tag.list)this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
+   if(tag.ok)for(const p of tag.list)if(!v080Behind(p,cam))this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
  add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=a.center.map((v,i)=>v*s[i]),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
  /* depth : passe d'ombre. cut : feuillages et tissus ajourés, à part. */
  draw(items,program,test,px,cut,minPixels=1.5){const gl=this.gl,groups=new Map();let calls=0,tris=0,n=0;for(const it of items){if(it.a.cut!==cut||!test(it.mid,it.radius))continue;const size=it.radius*2*px/Math.max(.1,vLen(it.mid)-it.radius);if(size<minPixels)continue;const m=it.a.lods[size>(cut?230:120)?0:it.a.lods.length-1];let g=groups.get(m);if(!g)groups.set(m,g={a:it.a,list:[]});g.list.push(it);}

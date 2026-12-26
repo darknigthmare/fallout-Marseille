@@ -8,6 +8,8 @@ function v080Parse(buffer){const v=new DataView(buffer);if(buffer.byteLength<8||
  return{head,blob:k=>{const[o,l]=head.blobs[k];if(at+o+l>buffer.byteLength)throw Error('Modèle tronqué');return new Uint8Array(buffer,at+o,l);}};}
 /* Remplace les pièces ajoutées depuis « at ». keep : elles restent, le modèle s'ajoute. */
 function v080Tag(w,at,list,keep=false){const tag={list,keep,frame:-1,ok:false};for(let i=at;i<w.staticDraws.length;i++)w.staticDraws[i].v080??=tag;return tag;}
+/* Fenêtre plaquée sur un mur que la caméra voit de dos : le bâtiment la cache. */
+const v080Behind=(p,cam)=>(p.asset==='fenetre'||p.asset==='volet')&&(p.pos[0]-cam[0])*Math.sin(p.rotY||0)+(p.pos[2]-cam[2])*Math.cos(p.rotY||0)<0;
 const v080At=(x,y,z,rot,ox,oy,oz,asset,s=1,turn=0,tint)=>{const p=detailPoint(x,z,rot,ox,oz);return{asset,pos:[p[0],y+oy,p[1]],rotY:rot+turn,scale:typeof s==='number'?[s,s,s]:s,tint};};
 function v080Dress(fn,place){return function(w,...a){const at=w.staticDraws.length,r=fn(w,...a);if(w.staticDraws.length>at){const list=place(w,at,...a);if(list)v080Tag(w,at,list.list||list,!!list.keep);}return r;};}
 
@@ -39,6 +41,10 @@ addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({
  const wall=(p,name,oy=0,s=1)=>({asset:name,pos:[p[0],p[1]+oy,z+Math.sign(p[2]-z)*depth/2],rotY:p[2]>z?Math.PI:0,scale:typeof s==='number'?[s,s,s]:s});
  for(const d of panes)if(!(door&&Math.abs(d.pos[0]-x)<1.7&&d.pos[1]<y+2.7&&Math.sign(d.pos[2]-z)===Math.sign(w.staticDraws[end-1].pos[2]-z)))list.push(wall(d.pos,'fenetre'));
  if(opts.roof!==false&&!opts.rotY&&height>2.8){const n=Math.max(1,Math.round(width/2)),k=width/n/2;for(const s of[-1,1])for(let i=0;i<n;i++)list.push({asset:'genoise',pos:[x+(i-(n-1)/2)*width/n,y+height-.40,z+s*depth/2],rotY:s>0?Math.PI:0,scale:[k,1,1]});}
+ // Pignons et façades aveugles : persiennes fermées aux mêmes étages, descentes d'eau aux angles.
+ if(opts.roof!==false&&!opts.rotY&&height>2.8&&width>5&&depth>5){const rows=opts.rows||1,front=opts.front||'south',along=(len,fn)=>{const n=Math.max(1,Math.min(6,Math.floor(len/4.6)));for(let i=0;i<n;i++)for(let r=0;r<rows;r++){const h=y+1.62+r*2.2;if(h+.9<y+height-.4)fn((i-(n-1)/2)*len/(n+.35),h);}};
+  for(const s of[-1,1]){along(depth,(o,h)=>list.push({asset:'volet',pos:[x+s*width/2,h,z+o],rotY:-s*Math.PI/2,scale:[1,1,1]}));if(front!=='both'&&s!==(front==='north'?-1:1))along(width,(o,h)=>list.push({asset:'volet',pos:[x+o,h,z+s*depth/2],rotY:s>0?Math.PI:0,scale:[1,1,1]}));
+   list.push({asset:'descente',pos:[x+s*(width/2-.22),y,z+depth/2],rotY:Math.PI,scale:[1,height-.42,1]});}}
  if(list.length)w.staticDraws[at].v080??={list,keep:true,frame:-1,ok:false};
  if(door&&height>2.5)v080Tag(w,end-1,[wall([x,y,w.staticDraws[end-1].pos[2]],'porte')]);return r;};}
 addDumpsterProp=v080Dress(addDumpsterProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'benne',s)]);
@@ -73,7 +79,7 @@ class V080Assets{
  begin(){this.items=[];}
  /* Vrai si la pièce doit céder la place à son modèle dans cette image. */
  take(tag,cam,visible,ambient){const F=this.pipe.frame;if(tag.frame!==F||tag.cam!==cam){tag.frame=F;tag.cam=cam;const near=tag.list.some(p=>Math.hypot(p.pos[0]-cam[0],p.pos[2]-cam[2])<260);tag.ok=near&&tag.list.map(p=>this.want(p.asset)).every(Boolean);
-   if(tag.ok)for(const p of tag.list)this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
+   if(tag.ok)for(const p of tag.list)if(!v080Behind(p,cam))this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
  add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=a.center.map((v,i)=>v*s[i]),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
  /* depth : passe d'ombre. cut : feuillages et tissus ajourés, à part. */
  draw(items,program,test,px,cut,minPixels=1.5){const gl=this.gl,groups=new Map();let calls=0,tris=0,n=0;for(const it of items){if(it.a.cut!==cut||!test(it.mid,it.radius))continue;const size=it.radius*2*px/Math.max(.1,vLen(it.mid)-it.radius);if(size<minPixels)continue;const m=it.a.lods[size>(cut?230:120)?0:it.a.lods.length-1];let g=groups.get(m);if(!g)groups.set(m,g={a:it.a,list:[]});g.list.push(it);}
