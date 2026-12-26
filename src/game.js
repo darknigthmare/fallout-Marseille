@@ -20825,6 +20825,13 @@ addCampProp=v080Dress(addCampProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080
 addBurntTreeProp=v080Dress(addBurntTreeProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,.6*s,-.1,.5*s,'trunk',.7*s,.7)]}));
 addBuoyProp=v080Dress(addBuoyProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,-.35,0,'buoy',.8*s)]);
 addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,-.6*s,1.5*s,-.1*s,'radio',s),v080At(x,y,z,rot,.62*s,1.5*s,-.1*s,'tv',s)]}));
+/* Menuiseries posées sur les ouvertures déjà dessinées : vitrage, murs et collisions d'origine restent. */
+{const build=addBuilding;addBuilding=function(w,x,z,width,depth,height,body,roof,opts={}){const at=w.staticDraws.length,r=build(w,x,z,width,depth,height,body,roof,opts),y=opts.baseY||0,end=w.staticDraws.length,door=opts.door!==false,panes=w.staticDraws.slice(at+(opts.roof===false?1:2),end-(door?1:0)),list=[];
+ const wall=(p,name,oy=0,s=1)=>({asset:name,pos:[p[0],p[1]+oy,z+Math.sign(p[2]-z)*depth/2],rotY:p[2]>z?Math.PI:0,scale:typeof s==='number'?[s,s,s]:s});
+ for(const d of panes)if(!(door&&Math.abs(d.pos[0]-x)<1.7&&d.pos[1]<y+2.7&&Math.sign(d.pos[2]-z)===Math.sign(w.staticDraws[end-1].pos[2]-z)))list.push(wall(d.pos,'fenetre'));
+ if(opts.roof!==false&&!opts.rotY&&height>2.8){const n=Math.max(1,Math.round(width/2)),k=width/n/2;for(const s of[-1,1])for(let i=0;i<n;i++)list.push({asset:'genoise',pos:[x+(i-(n-1)/2)*width/n,y+height-.40,z+s*depth/2],rotY:s>0?Math.PI:0,scale:[k,1,1]});}
+ if(list.length)w.staticDraws[at].v080??={list,keep:true,frame:-1,ok:false};
+ if(door&&height>2.5)v080Tag(w,end-1,[wall([x,y,w.staticDraws[end-1].pos[2]],'porte')]);return r;};}
 addDumpsterProp=v080Dress(addDumpsterProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'benne',s)]);
 addPalletProp=v080Dress(addPalletProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'palette',s)]);
 addStall=v080Dress(addStall,(w,at,x,z)=>[v080At(x,0,z,0,0,0,0,'etal',1)]);

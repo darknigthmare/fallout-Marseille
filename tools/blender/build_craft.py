@@ -515,7 +515,54 @@ def barque():
         ball((1.2 + rng.uniform(-.25, .3), rng.uniform(-.3, .3), 1.0 + rng.uniform(0, .12)), (.36, .36, .18), 'toile' if k % 2 else 'bache', n=12)
 
 
-CRAFT = {'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
+def fenetre():
+    """Encadrement, appui et persiennes ; le vitrage reste la pièce d'origine, éclairée ou non."""
+    for s_ in (-1, 1):
+        box((s_ * .63, .05, 0), (.13, .14, 1.08), 'beton', bevel=.012)
+        box((s_ * .545, .045, 0), (.05, .07, .92), 'planche', bevel=.008)
+        for z in (-.50, 0, .50):
+            box((s_ * .98, .075, z), (.54, .045, .07), 'sarcelle', bevel=.008)
+        for e in (-1, 1):
+            box((s_ * .98 + e * .245, .075, 0), (.06, .05, 1.07), 'sarcelle', bevel=.008)
+        for k in range(16):
+            z = -.445 + k * .059
+            if abs(z) > .04:
+                box((s_ * .98, .075, z), (.44, .010, .058), 'sarcelle', (.55, 0, 0), bevel=0)
+        for z in (-.36, .36):
+            box((s_ * .70, .10, z), (.12, .02, .03), 'fonte', bevel=.004)
+    box((0, .06, .555), (1.42, .16, .12), 'beton', bevel=.014)
+    box((0, .10, -.55), (1.50, .24, .09), 'beton', bevel=.018)
+    box((0, .045, 0), (.045, .06, .92), 'planche', bevel=.006)
+    for z in (-.44, .15, .44):
+        box((0, .045, z), (1.10, .05, .04), 'planche', bevel=.006)
+
+
+def porte():
+    """Porte de rue à panneaux, imposte vitrée et seuil."""
+    for s_ in (-1, 1):
+        box((s_ * .70, .06, 1.12), (.16, .20, 2.30), 'beton', bevel=.015)
+        box((s_ * .305, .03, .93), (.59, .07, 1.80), 'planche', bevel=.010)
+        for z, h in ((.42, .52), (1.18, .80)):
+            box((s_ * .305, .07, z), (.40, .03, h), 'planche', bevel=.014)
+        ball((s_ * .07, .10, .98), (.05, .05, .05), 'laiton', n=12)
+    box((0, .07, 2.33), (1.72, .24, .16), 'beton', bevel=.018)
+    box((0, .035, 1.88), (1.24, .08, .06), 'planche', bevel=.008)
+    box((0, .02, 2.07), (1.20, .03, .34), 'verre', bevel=0)
+    for k in range(5):
+        cyl((-.48 + k * .24, .05, 2.07), .011, .34, 'fonte', n=8, bevel=0)
+    box((0, .16, .04), (1.62, .42, .08), 'beton', bevel=.015)
+
+
+def genoise():
+    """Deux rangs de tuiles canal sous l'égout du toit, module de deux mètres."""
+    box((0, .10, .02), (2.0, .20, .05), 'beton', bevel=.006)
+    for row in range(2):
+        for k in range(10):
+            cyl((-.9 + k * .2, .13 + row * .11, -.06 + row * .13), .088, .26 + row * .06, 'rouille', (math.pi / 2, 0, 0), n=12, bevel=0)
+    box((0, .20, .16), (2.0, .42, .04), 'beton', bevel=.006)
+
+
+CRAFT = {'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
          'sardinette': (sardinette, 12000, 1024), 'benne': (benne, 5000, 1024), 'etal': (etal, 12000, 1024), 'palette': (palette, 2200, 512), 'sacs': (sacs, 6000, 512), 'casiers': (casiers, 5000, 1024), 'poteau': (poteau, 6000, 1024), 'kiosque': (kiosque, 5000, 1024), 'barque': (barque, 10000, 1024)}
 
 
