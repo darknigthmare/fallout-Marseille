@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 import fetch_cc0
 import pack
@@ -27,11 +28,18 @@ def main():
         d = root / name
         alb, nor = load(d / 'diff.jpg', n) ** 2.2, load(d / 'nor.jpg', n) * 2 - 1
         z = np.maximum(nor[..., 2:3], .25)
+        plaster = name == 'worn_plaster_wall'  # ses grandes plaques se lisent comme un camouflage répété
+        if plaster:
+            nor[..., :2] *= .30
         slope = np.clip(.5 - nor[..., :2] / z / 3, 0, 1)
         h = load(d / 'disp.jpg', n)[..., :1]
         lo, hi = np.percentile(h, [1, 99])
         h = np.clip((h - lo) / max(hi - lo, 1e-3), 0, 1)
         mean = alb.reshape(-1, 3).mean(0)
+        if plaster:
+            h = .5 + (h - .5) * .3
+            low = np.dstack([gaussian_filter(alb[..., c], n / 90, mode='wrap') for c in range(3)])
+            alb = alb * (mean / np.maximum(low, 1e-3)) ** .92
         ratio = np.clip(alb / mean / 4, 0, 1) ** (1 / 2.2)
         ao = load(d / 'ao.jpg', n // 2)[..., :1] if (d / 'ao.jpg').exists() else np.ones((n // 2, n // 2, 1), np.float32)
         ro = load(d / 'rough.jpg', n // 2)[..., :1]

@@ -34,6 +34,15 @@ addCampProp=v080Dress(addCampProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080
 addBurntTreeProp=v080Dress(addBurntTreeProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,.6*s,-.1,.5*s,'trunk',.7*s,.7)]}));
 addBuoyProp=v080Dress(addBuoyProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,-.35,0,'buoy',.8*s)]);
 addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,-.6*s,1.5*s,-.1*s,'radio',s),v080At(x,y,z,rot,.62*s,1.5*s,-.1*s,'tv',s)]}));
+addDumpsterProp=v080Dress(addDumpsterProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'benne',s)]);
+addPalletProp=v080Dress(addPalletProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'palette',s)]);
+addStall=v080Dress(addStall,(w,at,x,z)=>[v080At(x,0,z,0,0,0,0,'etal',1)]);
+addSandbagsProp=v080Dress(addSandbagsProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,.15*s,'sacs',[s,1.5*s,s])]);
+addLockerBankProp=v080Dress(addLockerBankProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'casiers',s,Math.PI)]);
+addUtilityPoleProp=v080Dress(addUtilityPoleProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'poteau',s)]);
+addKioskProp=v080Dress(addKioskProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'kiosque',[1.1*s,.85*s,.8*s],Math.PI)]);
+addVineRowProp=v080Dress(addVineRowProp,(w,at,x,y,z,rot=0,s=1)=>({keep:false,list:[-2.2,-1.1,0,1.1,2.2].map((k,i)=>v080At(x,y,z,rot,k*s,0,0,'tree_olive',.30*s,i*2.1))}));
+addBoatProp=v080Dress(addBoatProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'barque',s)]);
 
 class V080Assets{
  constructor(pipe){this.pipe=pipe;this.gl=pipe.gl;this.map=new Map();this.busy=0;this.queue=[];this.items=[];this.stats={loaded:0,failed:0,drawn:0};
