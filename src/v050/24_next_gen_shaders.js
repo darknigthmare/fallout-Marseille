@@ -257,11 +257,11 @@ void main(){
   if(kind<.5){base*=.80+.36*g.b;
    // Buste : boutonnière et boutons, au pixel.
    if(kind>.1&&vON.z<-.3&&vD.y<1.37){float w=fwidth(vD.x)+1e-5,x=abs(vD.x),b=length(vec2(vD.x,(fract(vD.y/.075)-.5)*.075));base*=1.-.45*(1.-smoothstep(.0012,.0012+w*1.5,abs(x-.016)))*close;base=mix(base,vec3(.42,.38,.28),(1.-smoothstep(.0062,.0062+w,b))*close);}N=normalize(N+(h.xyz-.5)*.5*close);}
-  else if(kind<1.5||kind>6.5){soft=1.;base*=vec3(.90,.86,.84)+vec3(.22,.26,.28)*g.b;base*=mix(1.,.86+.28*h.a,close);N=normalize(N+(h.xyz-.5)*.22*close);shine=.35;}
+  else if(kind<1.5||kind>6.5&&kind<7.5){soft=1.;base*=vec3(.90,.86,.84)+vec3(.22,.26,.28)*g.b;base*=mix(1.,.86+.28*h.a,close);N=normalize(N+(h.xyz-.5)*.22*close);shine=.35;}
   else if(kind<2.5){base*=.62+.70*g.b;N=normalize(N+(h.xyz-.5)*.35*close);shine=.45;}
   else if(kind<3.5){float chip=smoothstep(.55,.70,g.a);base*=.75+.45*g.b;base=mix(base,vec3(.30,.28,.25),chip*.55);shine=.6;metal=chip*.6;}
   else if(kind<4.5){float strand=texture(uDetail,vec2(vD.x*9.+vD.z*7.,vD.y*1.6)).a;base*=.55+.95*strand;N=normalize(N+vec3(strand-.5,0.,strand-.5)*.9*close);shine=.5;}
-  if(kind>6.5&&vON.z<.1){ // sourcils, paupières, lèvres, joues
+  if(kind>6.5&&kind<7.5&&vON.z<.1){ // sourcils, paupières, lèvres, joues
    vec3 q=vD;float x=abs(q.x),w=fwidth(q.y)+1e-5,brow=abs(q.y-(1.6135+.10*(x-.018)-.9*(x-.032)*(x-.032)*8.)),bw=.0052*(1.-smoothstep(.030,.052,x))+.0012;
    float hairs=texture(uDetail,vec2(q.x*26.+q.y*9.*sign(q.x),q.y*7.)).a;base=mix(base,min(base*.22,vec3(.09)),(1.-smoothstep(bw-w,bw+w+.0012,brow))*smoothstep(.013,.017,x)*(1.-smoothstep(.050,.054,x))*(.55+.6*hairs));
    float lid=length(vec2((x-.032)*.62,q.y-1.588));base*=1.-.42*(1.-smoothstep(.0085,.0155,lid));
@@ -269,6 +269,25 @@ void main(){
    base*=mix(vec3(1.),vec3(1.07,.93,.91),(1.-smoothstep(.008,.026,length(vec2(x-.042,q.y-1.545))))*.8);}
   if(kind>4.5&&kind<5.5)shine=.7;
   if(kind>5.5&&kind<6.5){float w=fwidth(vD.y),q=abs(fract(vD.y/.044)-.5)*.044;base=mix(base,vec3(.62,.61,.54),smoothstep(-w,w,q-.0125)*(1.-smoothstep(.1,.35,w/.022)))*(.80+.36*g.b);N=normalize(N+(h.xyz-.5)*.5*close);}}
+#endif
+#ifdef SKIN
+ if(kind>7.5){float close=1.-smoothstep(5.,18.,dist),e=0.;vec3 T=normalize(vON);T*=T;float side=T.y>T.x?vD.x:vD.y;
+  if(kind<8.5){ // pelage : mèches couchées vers l'arrière, racine sombre, pointe claire
+   vec2 lie=vec2(0.,(vD.y+vD.x*.6)*.5);
+   #define LOCK(f,l) (texture(uDetail,vec2(vD.y*f,vD.z*l)+lie).a*T.x+texture(uDetail,vec2(vD.x*f,vD.z*l)+lie).a*T.y+texture(uDetail,vec2(vD.x*f,vD.y*l)).a*T.z)
+   float a=LOCK(7.,1.1),b=LOCK(19.,2.6),patch_=texture(uDetail,vD.zy*.9+vD.xx*.3).b;e=(a*.6+b*.4)*.011;
+   base*=mix(1.,(.42+1.05*a)*(.66+.62*b),.35+.65*close)*(.80+.40*patch_);shine=.12;soft=.4;}
+  else if(kind<10.5){ // écailles et chitine : cellules dans le volume, donc sans couture
+   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
+   vec3 o=step(.5,f)*2.-1.;for(int i=0;i<8;i++){vec3 c=vec3(i&1,(i>>1)&1,(i>>2)&1)*o,r=fract(sin(vec3(dot(id+c,vec3(127.1,311.7,74.7)),dot(id+c,vec3(269.5,183.3,246.1)),dot(id+c,vec3(113.5,271.9,124.6))))*43758.5453),v=c+.25+.5*r-f;float l=dot(v,v);if(l<d1_){d2_=d1_;d1_=l;tone=r.x;}else d2_=min(d2_,l);}
+   float rim=sqrt(d2_)-sqrt(d1_),w=min(length(fwidth(q)),1.),far=1.-smoothstep(.35,1.,w);
+   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*.0016*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
+   else{float seg=abs(fract(vD.z/.105+.08*sin(vD.x*9.))-.5)*2.,g=smoothstep(.0,.16+fwidth(vD.z)*12.,1.-seg),pit=texture(uDetail,vec2(side,vD.z)*9.).a;e=(g*.004+pit*.0004)*far;
+    base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;}}
+  else{ // plumage : rangs imbriqués, rachis et liseré clair
+   vec2 q=vec2(side,vD.z)/vec2(.040,.052);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 f=vec2(fract(q.x)-.5,fract(q.y));float edge=f.y-(1.-1.6*f.x*f.x),w=fwidth(q.y)+1e-4,far=1.-smoothstep(.3,.9,w),tip=smoothstep(-.20,-.02,edge)*(1.-smoothstep(0.,w,edge)),shade=smoothstep(0.,w+.02,edge),barb=texture(uDetail,vec2(f.x*2.+f.y*1.4*sign(f.x),f.y*.5)+row*.37).a,tone=fract(sin(dot(vec2(floor(q.x),row),vec2(12.99,78.23)))*43758.5);
+   e=sin(f.y*3.1416)*.0016*far;base*=mix(1.,(.70+.45*barb)*(.86+.28*tone)*(1.-.22*shade)*(1.+.22*tip)*(1.-.16*(1.-smoothstep(.02,.08+w,abs(f.x)))),far);shine=.55;}
+  if(close>0.){vec3 dx=dFdx(vR),dy=dFdy(vR),r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);N=normalize(abs(det)*N-sign(det)*(dFdx(e)*r1+dFdy(e)*r2)*close);}}
 #endif
 #if defined(GROUND)||defined(ROAD)
  {vec4 z,m;zoneAt(vR.xz,z,m);vec2 q=vD.xz;float close=1.-smoothstep(25.,90.,dist);

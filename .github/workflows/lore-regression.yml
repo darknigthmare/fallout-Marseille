@@ -50,6 +50,7 @@ jobs:
           node --test tests/expansion/fps_view.cjs
           node --test tests/expansion/materials_finishes.cjs
           node --test tests/expansion/textured_models.cjs
+          node --test tests/expansion/creature_coats.cjs
           node --test tests/expansion/port_icons.cjs
           node --test tests/expansion/sieges.cjs
           python tests/expansion/next_gen_browser.py

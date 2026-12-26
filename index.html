@@ -20765,6 +20765,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=v063SculptSpecies;
    feuillages et rochers. Rien ici n'est lu par le combat, l'IA ou les sauvegardes. */
 const V061_NEAR=60,V061_LIMIT=44,V061_SLOTS=192,V061_ROWS=48;
 const V061_MATTER={skin:1,belly:1,lip:1,sore:1,nose:1,leather:2,sole:2,pack:2,armor:3,helmet:3,claw:2,hair:4,eye:5,striped:6,face:7,neck:1,petal:1,gum:1,leaf:1,leaf2:1,wing:1,vein:1,comb:1,leg:1,mask:1,bloom:1,crust:2,bark:2,wood:2,boot:2,bone:2,shell:2,stone:2,steel:3,paint:3,trim:3,brass:3,copper:3,hazard:3,livery:.01,white:.01,hivis:.01,band:.01,glass:3,plate:3,bottle:3,tabard:.01};
+/* Tégument des bêtes : 8 pelage, 9 écailles, 10 chitine, 11 plumage. Sans lui, elles portaient la peau et le tissu humains. */
+const V084_COAT={boar:8,dog:8,hound:8,yao:8,stag:8,rat:8,quad:8,rodent:8,gecko:9,tarente:9,titan:9,eel:9,fish:9,scorpion:10,crab:10,ant:10,roach:10,bug:10,mantis:10,hermit:10,mirelurk:10,urchin:10,mussel:10,bird:11},V084_BODY=new Set(['skin','belly','dark','neck']);
+function v084Coat(t){const L=t.look||{};return L.sub?3:L.sonar||L.snail||L.bare?1:L.worm?8:V084_COAT[t.plan||t.kind]||0;}
 /* L'étiquette relie les pièces d'une image à leur acteur. count : une pièce retirée
    ailleurs (geste de main, etc.) fait renoncer à la sculpture pour cette image. */
 function v061Tag(draws,at,tag){tag.count=draws.length-at;for(let i=at;i<draws.length;i++){draws[i].v061=tag;draws[i].v061Color=draws[i].color;}}
@@ -20841,7 +20844,7 @@ class V061Models{
    const rig=r.rig,mark=new Set(items.filter(i=>i.d.color!==i.d.v061Color).map(i=>i.d.v025Part)),glow=mark.size?items.find(i=>mark.has(i.d.v025Part)).d.color:null,visible=Math.max(...items.map(i=>i.visible)),ambient=items.reduce((n,i)=>n+i.ambient,0)/items.length,at=t.pos.map((v,i)=>v-cam[i]);let bones;
    if(rig.auto){const pieces=items.map(i=>i.d);bones=S.autoPose(rig,pieces,cam);for(const i of rig.loose)prims.push(items[i]);}else{const base=S.root(at,t.yaw,t.scale);bones=S.pose(rig,t.kind,t.pose).map(m=>S.mul(base,m));
     for(const e of rig.extras){const s=e.scale.map(v=>v*t.scale),rel=S.apply(bones[e.bone],e.pos),hot=e.warn&&t.pose.strike>0,color=hot?[1,.30,.15]:typeof e.color==='string'?t.palette[e.color]:e.color;(e.leaf?leaves:prims).push({d:{mesh:e.mesh,color,rotY:t.yaw+(e.yaw||0),emissive:hot?.95:e.emissive||0,...(e.leaf?{v061Kind:'leaf'}:{})},s,rel,radius:Math.hypot(...s)*.5,visible,ambient,alpha:1});}}
-   let o=row*V061_SLOTS*16,first=0;const parts=[];for(let m=0;m<rig.meshes.length;m++){for(const p of rig.meshes[m].shapes){const b=bones[p.bone];let c,k;if(rig.auto){c=items[p.tint].d.color;k=1;}else{c=typeof p.tint==='string'?t.palette[p.tint]||COLORS.white:p.tint;k=p.m??(V061_MATTER[p.tint]||0);if(glow&&mark.has(rig.zones[p.bone]))c=cMix(c,glow,.7);}this.data.set(b,o);this.data[o+12]=c[0];this.data[o+13]=c[1];this.data[o+14]=c[2];this.data[o+15]=k+(p.bone===1&&k===0&&p.m===undefined?.25:0);o+=16;}parts.push({m:r.gpu[m],at:[first,row]});first+=rig.meshes[m].shapes.length;}
+   const coat=v084Coat(t);let o=row*V061_SLOTS*16,first=0;const parts=[];for(let m=0;m<rig.meshes.length;m++){for(const p of rig.meshes[m].shapes){const b=bones[p.bone];let c,k;if(rig.auto){c=items[p.tint].d.color;k=1;}else{c=typeof p.tint==='string'?t.palette[p.tint]||COLORS.white:p.tint;k=p.m??(coat&&V084_BODY.has(p.tint)?coat:V061_MATTER[p.tint]||0);if(glow&&mark.has(rig.zones[p.bone]))c=cMix(c,glow,.7);}this.data.set(b,o);this.data[o+12]=c[0];this.data[o+13]=c[1];this.data[o+14]=c[2];this.data[o+15]=k+(p.bone===1&&k===0&&p.m===undefined?.25:0);o+=16;}parts.push({m:r.gpu[m],at:[first,row]});first+=rig.meshes[m].shapes.length;}
    actors.push({parts,rel:[at[0],at[1]+.9*t.scale,at[2]],radius:(rig.auto||t.plan||t.kind==='titan'?2.8:t.kind==='stag'?2.2:1.7)*t.scale,visible,ambient,q,glow:!!glow});row++;}
   this.work(queue);if(row){const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.bones);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,V061_SLOTS*4,row,gl.RGBA,gl.FLOAT,this.data.subarray(0,row*V061_SLOTS*16));}
   this.stats.drawn=row;this.stats.queued=queue.length;return actors;}
@@ -21964,11 +21967,11 @@ void main(){
   if(kind<.5){base*=.80+.36*g.b;
    // Buste : boutonnière et boutons, au pixel.
    if(kind>.1&&vON.z<-.3&&vD.y<1.37){float w=fwidth(vD.x)+1e-5,x=abs(vD.x),b=length(vec2(vD.x,(fract(vD.y/.075)-.5)*.075));base*=1.-.45*(1.-smoothstep(.0012,.0012+w*1.5,abs(x-.016)))*close;base=mix(base,vec3(.42,.38,.28),(1.-smoothstep(.0062,.0062+w,b))*close);}N=normalize(N+(h.xyz-.5)*.5*close);}
-  else if(kind<1.5||kind>6.5){soft=1.;base*=vec3(.90,.86,.84)+vec3(.22,.26,.28)*g.b;base*=mix(1.,.86+.28*h.a,close);N=normalize(N+(h.xyz-.5)*.22*close);shine=.35;}
+  else if(kind<1.5||kind>6.5&&kind<7.5){soft=1.;base*=vec3(.90,.86,.84)+vec3(.22,.26,.28)*g.b;base*=mix(1.,.86+.28*h.a,close);N=normalize(N+(h.xyz-.5)*.22*close);shine=.35;}
   else if(kind<2.5){base*=.62+.70*g.b;N=normalize(N+(h.xyz-.5)*.35*close);shine=.45;}
   else if(kind<3.5){float chip=smoothstep(.55,.70,g.a);base*=.75+.45*g.b;base=mix(base,vec3(.30,.28,.25),chip*.55);shine=.6;metal=chip*.6;}
   else if(kind<4.5){float strand=texture(uDetail,vec2(vD.x*9.+vD.z*7.,vD.y*1.6)).a;base*=.55+.95*strand;N=normalize(N+vec3(strand-.5,0.,strand-.5)*.9*close);shine=.5;}
-  if(kind>6.5&&vON.z<.1){ // sourcils, paupières, lèvres, joues
+  if(kind>6.5&&kind<7.5&&vON.z<.1){ // sourcils, paupières, lèvres, joues
    vec3 q=vD;float x=abs(q.x),w=fwidth(q.y)+1e-5,brow=abs(q.y-(1.6135+.10*(x-.018)-.9*(x-.032)*(x-.032)*8.)),bw=.0052*(1.-smoothstep(.030,.052,x))+.0012;
    float hairs=texture(uDetail,vec2(q.x*26.+q.y*9.*sign(q.x),q.y*7.)).a;base=mix(base,min(base*.22,vec3(.09)),(1.-smoothstep(bw-w,bw+w+.0012,brow))*smoothstep(.013,.017,x)*(1.-smoothstep(.050,.054,x))*(.55+.6*hairs));
    float lid=length(vec2((x-.032)*.62,q.y-1.588));base*=1.-.42*(1.-smoothstep(.0085,.0155,lid));
@@ -21976,6 +21979,25 @@ void main(){
    base*=mix(vec3(1.),vec3(1.07,.93,.91),(1.-smoothstep(.008,.026,length(vec2(x-.042,q.y-1.545))))*.8);}
   if(kind>4.5&&kind<5.5)shine=.7;
   if(kind>5.5&&kind<6.5){float w=fwidth(vD.y),q=abs(fract(vD.y/.044)-.5)*.044;base=mix(base,vec3(.62,.61,.54),smoothstep(-w,w,q-.0125)*(1.-smoothstep(.1,.35,w/.022)))*(.80+.36*g.b);N=normalize(N+(h.xyz-.5)*.5*close);}}
+#endif
+#ifdef SKIN
+ if(kind>7.5){float close=1.-smoothstep(5.,18.,dist),e=0.;vec3 T=normalize(vON);T*=T;float side=T.y>T.x?vD.x:vD.y;
+  if(kind<8.5){ // pelage : mèches couchées vers l'arrière, racine sombre, pointe claire
+   vec2 lie=vec2(0.,(vD.y+vD.x*.6)*.5);
+   #define LOCK(f,l) (texture(uDetail,vec2(vD.y*f,vD.z*l)+lie).a*T.x+texture(uDetail,vec2(vD.x*f,vD.z*l)+lie).a*T.y+texture(uDetail,vec2(vD.x*f,vD.y*l)).a*T.z)
+   float a=LOCK(7.,1.1),b=LOCK(19.,2.6),patch_=texture(uDetail,vD.zy*.9+vD.xx*.3).b;e=(a*.6+b*.4)*.011;
+   base*=mix(1.,(.42+1.05*a)*(.66+.62*b),.35+.65*close)*(.80+.40*patch_);shine=.12;soft=.4;}
+  else if(kind<10.5){ // écailles et chitine : cellules dans le volume, donc sans couture
+   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
+   vec3 o=step(.5,f)*2.-1.;for(int i=0;i<8;i++){vec3 c=vec3(i&1,(i>>1)&1,(i>>2)&1)*o,r=fract(sin(vec3(dot(id+c,vec3(127.1,311.7,74.7)),dot(id+c,vec3(269.5,183.3,246.1)),dot(id+c,vec3(113.5,271.9,124.6))))*43758.5453),v=c+.25+.5*r-f;float l=dot(v,v);if(l<d1_){d2_=d1_;d1_=l;tone=r.x;}else d2_=min(d2_,l);}
+   float rim=sqrt(d2_)-sqrt(d1_),w=min(length(fwidth(q)),1.),far=1.-smoothstep(.35,1.,w);
+   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*.0016*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
+   else{float seg=abs(fract(vD.z/.105+.08*sin(vD.x*9.))-.5)*2.,g=smoothstep(.0,.16+fwidth(vD.z)*12.,1.-seg),pit=texture(uDetail,vec2(side,vD.z)*9.).a;e=(g*.004+pit*.0004)*far;
+    base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;}}
+  else{ // plumage : rangs imbriqués, rachis et liseré clair
+   vec2 q=vec2(side,vD.z)/vec2(.040,.052);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 f=vec2(fract(q.x)-.5,fract(q.y));float edge=f.y-(1.-1.6*f.x*f.x),w=fwidth(q.y)+1e-4,far=1.-smoothstep(.3,.9,w),tip=smoothstep(-.20,-.02,edge)*(1.-smoothstep(0.,w,edge)),shade=smoothstep(0.,w+.02,edge),barb=texture(uDetail,vec2(f.x*2.+f.y*1.4*sign(f.x),f.y*.5)+row*.37).a,tone=fract(sin(dot(vec2(floor(q.x),row),vec2(12.99,78.23)))*43758.5);
+   e=sin(f.y*3.1416)*.0016*far;base*=mix(1.,(.70+.45*barb)*(.86+.28*tone)*(1.-.22*shade)*(1.+.22*tip)*(1.-.16*(1.-smoothstep(.02,.08+w,abs(f.x)))),far);shine=.55;}
+  if(close>0.){vec3 dx=dFdx(vR),dy=dFdy(vR),r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);N=normalize(abs(det)*N-sign(det)*(dFdx(e)*r1+dFdy(e)*r2)*close);}}
 #endif
 #if defined(GROUND)||defined(ROAD)
  {vec4 z,m;zoneAt(vR.xz,z,m);vec2 q=vD.xz;float close=1.-smoothstep(25.,90.,dist);
