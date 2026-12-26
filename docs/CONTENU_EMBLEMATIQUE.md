@@ -93,3 +93,24 @@ Les huit [dossiers de continuité](LORE_CONTINUITE.md) et leurs liaisons restent
 Le [bilan du 2 novembre](../verification/expansion/city_continuation_20261102/CITY_INTEGRATION.json) rattache **3 318 contrôles descriptifs réussis, 13 méthodes et 100 événements de capture native**, sans échec, au HTML `4581c0c29ce5c74da3aba7430227fba844aed1eb40f1b1fc4d7965c7a6600d78`. Les modèles avec fixtures, comparaisons de sources, parcours assistés et entrées émulées gardent leurs périmètres ; leur somme ne représente pas autant de parties humaines. Les six contrôles supplémentaires de livraison du service worker restent hors de ces totaux.
 
 Le [bilan intégré du 1er novembre](../verification/expansion/continuation_20261101_integrated/CONTINUATION_INTEGRATION.json) conserve ses **3 312 contrôles et 76 captures** sur `c0f13de3…` à titre historique. Le [bilan avant intégration](../verification/expansion/continuation_20261101/CONTINUATION_INTEGRATION.json) conserve ses 3 310 contrôles sur `98a78a1c…`. Les bilans [immersion](../verification/expansion/immersion/IMMERSION_INTEGRATION.json), [Wasteland](../verification/expansion/wasteland/WASTELAND_INTEGRATION.json) et [précision](../verification/expansion/precision/PRECISION_INTEGRATION.json) gardent leurs propres programmes. Les modèles, parcours assistés, comparaisons de sources et entrées émulées sont distingués ; ils ne certifient ni toute Marseille en 1:1, ni du matériel physique. La distribution Drive n’est pas annoncée comme actualisée.
+
+## Emblèmes propres à Mistral
+
+Sept objets inventés pour ce jeu, avec leurs noms, formes et airs originaux. Ils sont posés dans les scènes d’instance, sur des cases atteignables, jamais sur la carte géographique.
+
+| Emblème | Lieux | Usage |
+|---|---|---|
+| Cigalophone, boîte à musique en forme de cigale | Panier, cinéma, La Ciotat | une capsule, trois airs composés pour le jeu |
+| Cabanon de quai, bathyscaphe servant de refuge | Marseille, port de La Ciotat, Aubagne | attendre une heure ; un coffre à vider |
+| Mistralette, micro-voiture à trois roues | Canebière, Cassis, Gémenos | pièces à démonter une fois ; elle ne se conduit pas |
+| Station Cigale | Huveaune, gare d’Aubagne | deux cellules par jour ; Cigalade à 18 capsules |
+| Le Gabian, planeur de secours | Garlaban | pièces à prélever une fois ; il ne vole pas |
+| Le Grand Portique, grue de quai devenue gardien | cale sèche | phare à réalimenter, état conservé ; il ne marche pas |
+| La Sardinette, mascotte de conserverie | cinq statues | une récompense unique quand les cinq sont saluées |
+
+La Cigalade rend 8 PV et 15 PA. L’état est enregistré dans `v081Icons` et ajouté par migration aux parties existantes.
+
+## Bêtes du joueur
+
+- **Roux** existait déjà comme compagnon ; seul son corps change : collerette, harnais, sacoches, foulard et queue touffue. Dégâts et ordres inchangés.
+- **Cabasse** (`33_pack_beast.js`), bardote de bât originale, attend à Gémenos. Contre 2 vivres et 1 tissu, elle suit et ajoute 30 kg de charge ; renvoyée, elle rentre et le bonus s'arrête. Elle n'attaque pas, n'est pas une cible et n'occupe pas la place d'un compagnon. Elle n'entre ni dans l'abri, ni dans les intérieurs, ni en véhicule.

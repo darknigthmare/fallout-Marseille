@@ -77,15 +77,15 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);int c=q.x/N,s=uPass.x,i=uPass.y==0?q.
 void main(){ivec2 q=ivec2(gl_FragCoord.xy),u=ivec2(q.x+uC*N,q.y);vec4 a=texelFetch(uA,u,0),b=texelFetch(uB,u,0);const float C=1.15;float x=1.+C*b.z,z=1.+C*b.w,J=x*z-C*C*a.w*a.w;d=vec4(a.y*C,a.x,a.z*C,1.);vec2 g=clamp(b.xy/max(vec2(x,z),vec2(.35)),vec2(-3.),vec2(3.));s=vec4(g,dot(g,g),max(smoothstep(.80,.30,J),texelFetch(uOld,ivec3(q,uC),0).w*uFade));}`;
  return{mask,maskV,maskF,waves,seaV,seaK,seaF,seaO,
  vertex:(head,attrs)=>head+attrs+mask+waves+`out vec3 vR,vG;out vec2 vS;out float vO;
-void main(){vec3 p;if(uGrid>.5){p=vec3(aPosition.x,-uMaskAt.w,aPosition.z);float q=length(p.xz)*.07;vS=p.xz;vO=openness(maskUV(p));for(int i=0;i<3;i++){float l=log2(max(q*128./SL[i]*1.4,1.));p+=textureLod(uSeaD,vec3((vS+uSea[i])/SL[i],float(i)),l).xyz*vO*(1.-smoothstep(4.,6.,l));}vG=vec3(0.,1.,0.);}
+void main(){vec3 p;if(uGrid>.5&&uGrid<1.5){p=vec3(aPosition.x,-uMaskAt.w,aPosition.z);float q=length(p.xz)*.07;vS=p.xz;vO=openness(maskUV(p));for(int i=0;i<3;i++){float l=log2(max(q*128./SL[i]*1.4,1.));p+=textureLod(uSeaD,vec3((vS+uSea[i])/SL[i],float(i)),l).xyz*vO*(1.-smoothstep(4.,6.,l));}vG=vec3(0.,1.,0.);}
  else{p=turn(aPosition*i1.xyz)+i0.xyz;vG=aNormal;vO=.12;vS=p.xz;}
  vR=p;gl_Position=uVP*vec4(p,1.);}`,
  fragment:(head,common,shadow)=>head+common+shadow+mask+waves+`in vec3 vR,vG;in vec2 vS;in float vO;layout(location=0)out vec4 o;
-uniform sampler2D uDetail,uBack,uBackZ;uniform vec3 uDetailCam,uF,uR,uU,uTint;uniform vec2 uTan,uNF,uEdge;uniform float uRain,uWind;uniform mat4 uVP;
+uniform sampler2D uDetail,uBack,uBackZ;uniform vec3 uDetailCam,uF,uR,uU,uTint;uniform vec2 uTan,uNF,uEdge;uniform float uRain,uWind,uFlat,uFlatY;uniform vec4 uPool;uniform sampler2D uFlatC,uFlatZ;uniform mat4 uVP;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec2 rip(vec2 p){return texture(uDetail,p).xy-.5;}
 void main(){
- vec2 mu=maskUV(vR);vec4 m0=textureLod(uMask,mu,0.);if(uGrid>.5&&m0.b<.5)discard;
+ vec2 mu=maskUV(vR);vec4 m0=textureLod(uMask,mu,0.);bool pool=uGrid>1.5;if(uGrid>.5&&!pool&&m0.b<.5)discard;
  float dist=length(vR),px=dist*uTan.y*.0028/max(abs(vR.y)/dist,.05);vec3 V=-vR/max(dist,1e-4);
  vec2 g=vec2(0.);float crest=0.,lost=0.,white=0.;
  for(int i=0;i<3;i++){vec3 at=vec3((vS+uSea[i])/SL[i],float(i));float k=i==2?mix(.38,1.,vO):vO;vec4 s=texture(uSeaS,at);g+=s.xy*k;lost+=max(s.z-dot(s.xy,s.xy),0.)*k*k;white+=s.w*(i==0?1.:i==1?.8:.3)*vO;crest+=textureLod(uSeaD,at,1.).y*vO;}
@@ -94,7 +94,7 @@ void main(){
  if(uRain>.01&&dist<40.)for(int j=0;j<2;j++){vec2 c=w*(2.+float(j)*1.7)+float(j)*.37,f=fract(c)-.5;float h=fract(sin(dot(floor(c),vec2(12.99,78.23)))*43758.5),q=fract(t*1.2+h),l=length(f);g+=f/max(l,.02)*sin((l-q*.5)*40.)*smoothstep(.1,0.,abs(l-q*.5))*(1.-q)*uRain*.45*(1.-dist/40.);}
  vec3 N=normalize(vec3(-g.x,1.,-g.y));float nv=max(dot(N,V),.02),rough=clamp(.045+sqrt(lost)*.7+.16*amp*(1.-near),.045,.4);
  // Rivage : moyennes du masque ; ni profondeur mesurée ni fond inventé.
- float s2=textureLod(uMask,mu,2.3).r,s4=textureLod(uMask,mu,4.6).r,s7=textureLod(uMask,mu,7.).b,shallow=1.-smoothstep(.55,1.,s4);
+ float s2=textureLod(uMask,mu,2.3).r,s4=textureLod(uMask,mu,4.6).r,s7=textureLod(uMask,mu,7.).b;if(pool){s2=s4=1.;s7=.15;}float shallow=1.-smoothstep(.55,1.,s4);
  float lit=max(uL.y,0.),shade=uSunC.g>1e-5?sunShadow(vR,vec3(0.,1.,0.),ign(gl_FragCoord.xy))*cloudShadow(vR):0.;
  vec3 light=uAmbS*.95+uSunC*lit*shade,deep=mix(vec3(.010,.060,.062),vec3(.004,.034,.062),s7),body=mix(deep,vec3(.030,.135,.125),shallow*.75)*uTint;
  body=mix(body,vec3(.045,.060,.048),uRain*.25);
@@ -102,12 +102,14 @@ void main(){
  float back=pow(max(dot(-V,normalize(uL+vec3(0.,-.25,0.)))*.5+.5,0.),4.);col+=vec3(.012,.085,.075)*uSunC*shade*back*clamp((crest-.12)*.9,0.,.5)*.5;
  // Objets immergés proches : absorption par l'épaisseur d'eau traversée.
  vec2 uv=gl_FragCoord.xy/vec2(textureSize(uBackZ,0));float z=dot(vR,uF);vec2 ruv=clamp(uv+g*.05/(1.+z*.06),vec2(.001),vec2(.999));float bz=lin(textureLod(uBackZ,ruv,0.).r);if(bz<z){ruv=uv;bz=lin(textureLod(uBackZ,uv,0.).r);}
- float thick=(bz-z)*dist/max(z,.05);vec3 through=exp(-max(thick,0.)*vec3(1.5,.62,.55));if(textureLod(uBackZ,ruv,0.).r<1.)col=mix(col,textureLod(uBack,ruv,0.).rgb*vec3(.75,.95,.92),through*step(0.,thick));
+ float thick=(bz-z)*dist/max(z,.05);if(pool)thick+=1.1;vec3 through=exp(-max(thick,0.)*vec3(1.5,.62,.55));if(textureLod(uBackZ,ruv,0.).r<1.){vec3 under=textureLod(uBack,ruv,0.).rgb*vec3(.75,.95,.92),bp=vR*(bz/max(z,.05))+uDetailCam;float k=smoothstep(.02,.35,thick)*exp(-max(thick,0.)*.35)*min(uSunC.g*lit*.35,1.)*shade*(1.-smoothstep(30.,60.,dist));if(k>.01){vec2 c=bp.xz*.55+uL.xz*bp.y;under*=1.+k*(vec3(caustic(c,t),caustic(c+.012,t),caustic(c+.024,t))-.8);}col=mix(col,under,through*step(0.,thick));}
  // Réflexion : tracé dans l'image, ciel et nuages en repli.
  vec3 R=reflect(-V,N);R.y=max(R.y,.012);{float q=ign(gl_FragCoord.yx+17.)*6.2832,r=rough*rough*.9*ign(gl_FragCoord.xy+31.);R+=vec3(cos(q)*r*.5,abs(sin(q))*r,0.);}R=normalize(R);vec3 env=sky(R);
  if(uCover>.02){float cy=1750./max(R.y,.08);vec3 cp=vec3(uCloudCam.x,0.,uCloudCam.z)+R*cy;float cd=smoothstep(.0,.3,cloudDensity(vec3(cp.x,1750.,cp.z),.3,false))*smoothstep(.03,.22,R.y);env=mix(env,uAmbS*.27+uSunTop*.045*(1.-uAir.y),cd*.75);}
- float jit=ign(gl_FragCoord.xy),hit=0.;vec3 ref=vec3(0.);float len=clamp(z*2.6+40.,60.,460.),prev=0.;
- for(int i=1;i<=SSR_STEPS;i++){float q=(float(i)-1.+jit)/float(SSR_STEPS),ray=len*q*q+.15;vec3 p=vR+R*ray;vec4 c=uVP*vec4(p,1.);vec2 u=c.xy/c.w*.5+.5;if(c.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))break;
+ float jit=ign(gl_FragCoord.xy),hit=0.;
+ // Réflexion plane : scène redessinée en miroir, vagues par décalage de lecture.
+ bool planar=uFlat>.5&&abs(vR.y-uFlatY)<1.2;if(planar){vec2 u=clamp(uv+vec2(dot(g,uR.xz),abs(dot(g,uF.xz))*.8+abs(dot(g,uR.xz))*.3)*.16/(1.+z*.010),vec2(.002),vec2(.998));if(textureLod(uFlatZ,u,0.).r<1.){vec3 q=textureLod(uFlatC,u,0.).rgb;float e=rough*22./float(textureSize(uFlatC,0).y);q=(q*2.+textureLod(uFlatC,u+vec2(0.,e),0.).rgb+textureLod(uFlatC,u-vec2(0.,e),0.).rgb)*.25;env=mix(env,min(q,vec3(60.)),1.-smoothstep(uEdge.x*.7,uEdge.y,z));}}vec3 ref=vec3(0.);float len=clamp(z*2.6+40.,60.,460.),prev=0.;
+ if(!planar)for(int i=1;i<=SSR_STEPS;i++){float q=(float(i)-1.+jit)/float(SSR_STEPS),ray=len*q*q+.15;vec3 p=vR+R*ray;vec4 c=uVP*vec4(p,1.);vec2 u=c.xy/c.w*.5+.5;if(c.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))break;
   float d=textureLod(uBackZ,u,0.).r,gap=c.w-lin(d);if(d<1.&&gap>0.&&gap<max(1.2,(ray-prev)*2.+ray*.05)){float a=prev,b=ray;for(int k=0;k<5;k++){float h=(a+b)*.5;vec4 e=uVP*vec4(vR+R*h,1.);vec2 y=e.xy/e.w*.5+.5;if(e.w>lin(textureLod(uBackZ,y,0.).r))b=h;else a=h;}
    vec4 e=uVP*vec4(vR+R*b,1.);u=e.xy/e.w*.5+.5;vec2 q2=smoothstep(vec2(0.),vec2(.07),u)*smoothstep(vec2(0.),vec2(.07),1.-u);ref=min(textureLod(uBack,u,0.).rgb,vec3(60.));hit=q2.x*q2.y;break;}prev=ray;}
  env=mix(env,ref,hit);
@@ -116,7 +118,7 @@ void main(){
  col+=uSunC*min(D*fh*.25/max(nv,.12),14.)*max(dot(N,uL),0.)*shade;
  // Écume : bord animé, puis moutons quand le vent les justifie.
  vec4 n1=texture(uDetail,w/5.+vec2(t*.022,-t*.017)),n2=texture(uDetail,w.yx/1.7+g*.25-vec2(t*.03));float lace=smoothstep(.40,.72,n1.a*.55+n2.a*.55);
- float edge=(1.-smoothstep(.62,.97,s2+.10*sin(t*.9+n1.b*9.)))*(.10+.90*smoothstep(.1,.8,vO))*uOpen,cap=clamp(white*1.25,0.,1.)*smoothstep(4.5,10.,uWind);
+ float edge=(1.-smoothstep(.62,.97,s2+.10*sin(t*.9+n1.b*9.)))*(.10+.90*smoothstep(.1,.8,vO))*uOpen;if(pool){vec2 e=uPool.zw-abs(vR.xz-uPool.xy);edge=(1.-smoothstep(.15,1.1,min(e.x,e.y)+.25*sin(t*.9+n1.b*9.)))*.7;}float cap=clamp(white*1.25,0.,1.)*smoothstep(4.5,10.,uWind);
  // Rouleaux : lignes parallèles au rivage, qui avancent vers lui.
  float roll=pow(max(sin(s4*30.+t*.85+n1.b*2.6),0.),10.)*smoothstep(.52,.64,s4)*(1.-smoothstep(.80,.98,s4))*smoothstep(.30,.85,vO)*uOpen;
  float torn=smoothstep(.62-.55*cap,.90-.38*cap,n1.a*.55+n2.a*.60);

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Smoke navigateur : entrer dans chaque siège, écouter, trancher, revenir, recharger.
+
+Page de production, actions scriptées : ni partie humaine, ni mesure GPU.
+"""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from qa_support import chromium_path
+from playwright.sync_api import sync_playwright
+
+SEATS = {'siege_virages': ('canebiere', 'nord sud petite', 'Sceller', 'fontaine'), 'siege_musee': ('panier', 'reserve atelier visiteur', 'Garder la Réserve', 'copies'),
+         'siege_friche': ('longchamp', 'image caisse figurant', 'Projeter le vrai', 'debat'), 'siege_enseignes': ('huveaune', 'stock zero securite', 'Un socle', 'bancs')}
+
+
+def main():
+    checks, errors, html = [], [], (ROOT / 'index.html').read_text()
+
+    def check(name, ok, detail=None):
+        checks.append(bool(ok))
+        print(('OK ' if ok else 'FAIL ') + name + ('' if ok else ' ' + str(detail)[:600]), flush=True)
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=chromium_path(), headless=True,
+                                     args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+        page = browser.new_context(viewport={'width': 480, 'height': 270}, service_workers='block').new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html')
+                   if 'mistral.test/index.html' in r.request.url else r.fulfill(status=404, body=''))
+        page.goto('http://mistral.test/index.html?skipboot')
+        page.wait_for_function('()=>window.__MISTRAL_DEBUG?.v082Info', timeout=60000)
+        page.evaluate("()=>{const d=__MISTRAL_DEBUG;d.startStory();d.v047Control({auto:false});d.setRenderPaused(true);}")
+        debug = lambda name, *a: page.evaluate('([n,a])=>__MISTRAL_DEBUG[n](...a)', [name, list(a)])
+        info = lambda: debug('v082Info')
+        click = lambda text: page.evaluate("t=>{const b=[...document.querySelectorAll('#dialogueChoices button')].find(b=>b.textContent.includes(t));b?.click();return !!b;}", text)
+        for seat, (zone, people, choice, built) in SEATS.items():
+            debug('v018LoadInstance', zone)
+            debug('v082Use', 'v082:door:' + seat)
+            check(f'{seat} : entrée par la porte, quatre personnes présentes', info()['zone'] == seat and len(info()['npcs']) == 4, info())
+            debug('v082Talk', f'v082:{seat}:chef')
+            click(choice)
+            check(f'{seat} : décision refusée avant d’avoir écouté', info()['ledger']['seats'][seat]['choice'] is None)
+            for person in people.split():
+                debug('v082Talk', f'v082:{seat}:{person}')
+                click('Je le dirai')
+            debug('v082Talk', f'v082:{seat}:chef')
+            check(f'{seat} : conséquence construite dans la salle', click(choice) and info()['built'] == built, info())
+            click('Regarder')
+            debug('v082Use', 'v082:out')
+            pos = debug('getState')['player']['pos']
+            check(f'{seat} : sortie dans le lieu de départ', info()['zone'] == zone and all(isinstance(v, (int, float)) for v in pos), [info()['zone'], pos])
+        before = info()['ledger']
+        debug('v082Use', 'v082:door:siege_enseignes')
+        debug('b30SaveReload')
+        check('sauvegarde faite dans un siège relue à l’identique', info()['ledger'] == before and debug('getState')['player']['zone'] == 'siege_enseignes', debug('getState')['player']['zone'])
+        page.reload()
+        page.wait_for_function('()=>window.__MISTRAL_DEBUG?.v082Info', timeout=60000)
+        check('aucune erreur de page', not errors, errors)
+        browser.close()
+    print(f'{sum(checks)}/{len(checks)}')
+    return 0 if all(checks) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

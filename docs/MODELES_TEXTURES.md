@@ -1,0 +1,31 @@
+# Modèles texturés
+
+Les objets, arbres, matières et personnages affichés par le rendu WebGL2 viennent de `data/models/*.mm`. Le code qui les lit est dans `src/v050/23k_assets.js` et `23l_humans.js`.
+
+- Deux niveaux de détail par modèle, trois textures : couleur, relief, et occlusion/rugosité/métal.
+- Les collisions, positions, dégâts et sauvegardes ne changent pas : seul le dessin est remplacé.
+- Fichier absent, tronqué, ou page ouverte en `file://` : les pièces d’origine restent dessinées.
+
+## Sources
+
+| Contenu | Source | Licence |
+|---|---|---|
+| Objets, plantes, matières scannées | Poly Haven ; adresses et empreintes MD5 dans `data/models/SOURCES_POLYHAVEN.json` | CC0 |
+| Corps et vêtements | MakeHuman / MPFB, paquets CC0 | CC0 |
+| Gestes | Quaternius, Universal Animation Library (Standard) | CC0 |
+| Créations propres au jeu | `tools/blender/build_craft.py`, matières Poly Haven | dépôt |
+
+Les vêtements portant un logo et les armures inspirées de films ont été écartés.
+
+## Refaire les fichiers
+
+`tools/blender/fetch_cc0.py` télécharge et vérifie les sources Poly Haven, puis `build_materials.py`, `build_props.py`, `build_trees.py`, `build_humans.py`, `build_anim.py` et `build_craft.py` écrivent les `.mm` avec Blender (`bpy`). Le jeu n’a besoin d’aucun de ces outils.
+
+## Façades et tégument des créatures
+
+- **Façades** (`23k_assets.js`, `build_craft.py`) : persiennes, portes et génoises posées sur les ouvertures déjà dessinées des lieux d'instance. Le bâti relevé de la carte n'est pas modifié.
+- **Créatures** (`v084Coat` dans `23e_models.js`, shader `24_next_gen_shaders.js`) : quatre matières calculées dans le volume du corps, donc sans couture ni image : pelage, écailles, chitine, plumage. Avant, les bêtes portaient la peau et le tissu des humains. Plantes, méduses, agrégats et machines gardent leur matière.
+- **Ailes d'insectes** : voile d'épaisseur constante, nervures et irisation calculées. **Écorcheur calcaire** : pectoraux, plastron en lames, plaques d'épaule et de cuisse, ergots ; grandes écailles.
+- Le relief s'efface entre 5 et 18 m ; formes, zones de tir et équilibrage inchangés.
+- **Pignons et dos d'immeuble** : volets fermés et descentes d'eau sur les murs sans ouverture dessinée. La teinte des immeubles d'instance, tirée au hasard à chaque chargement auparavant, est désormais fixe par lieu.
+- **Mobilier de rue et d'atelier** : dix-huit créations (`build_craft.py`) remplacent les assemblages de cubes : panneau, étendoir, filets, amarrage, bittes, jarres, outils, couchettes, bagages, charrette, conduites, enrouleur, soudeuse, signal, abreuvoir, mémorial, bougies. Collisions inchangées ; les feux du signal et l'eau de l'abreuvoir restent les pièces lumineuses d'origine. L'inscription du mémorial est une fiction du jeu.

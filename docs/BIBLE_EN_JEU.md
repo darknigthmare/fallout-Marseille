@@ -51,7 +51,7 @@ Captures du jeu : `verification/bible/`.
 
 ## Ce qui manque encore
 
-- Les sièges des dix délégations (Vélodrome, MuCEM, Friche, Plan-de-Campagne…) n’ont pas de lieu propre : on rencontre leurs envoyés ailleurs. Leurs campagnes complètes restent à écrire.
+- Quatre sièges de délégations se visitent (Virages, Musée-citadelle, Friche Libre, Enseignes) : trois voix à écouter, une décision, une conséquence construite dans la salle. Leur architecture est inventée et ne reproduit aucun bâtiment réel. Les six autres délégations n’ont pas encore de siège, et les campagnes complètes restent à écrire.
 - La succession du Lys se joue en un dossier. Les opérations maritimes, la flotte et les trains ne sont pas simulés.
 - L’écologie n’existe que dans les lieux instanciés et aux nids de la grande carte : pas de migrations ni de chaîne alimentaire.
 - Pas de doublage, pas d’animation de métier ou de repas.
