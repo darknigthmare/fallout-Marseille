@@ -52,12 +52,14 @@ jobs:
           node --test tests/expansion/textured_models.cjs
           node --test tests/expansion/creature_coats.cjs
           node --test tests/expansion/port_icons.cjs
+          node --test tests/expansion/pack_beast.cjs
           node --test tests/expansion/sieges.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py
           python tests/expansion/materials_finishes_browser.py
           python tests/expansion/textured_models_browser.py
           python tests/expansion/port_icons_browser.py
+          python tests/expansion/pack_beast_browser.py
           python tests/expansion/sieges_browser.py
 
       - name: Rapports et captures y compris en cas d echec

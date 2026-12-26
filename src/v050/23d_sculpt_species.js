@@ -64,9 +64,11 @@ function v063SculptSpecies(S){
   return k.end(.0115);};
 
  /* ---------- Mammifères : squelette des bêtes, têtes multiples et attributs ---------- */
- const mammal=L=>L.dog?{y:.66,L:.33,R:.175,B:.135,head:[.86,-.52],hr:.112,sn:[.16,.052],nr:.105,x:.11,lr:.047,tail:.34,ears:1,fur:.004}
+ const mammal=L=>L.pack?{y:1.08,L:.56,R:.35,B:.35,head:[1.40,-1.04],hr:.165,sn:[.25,.088],nr:.21,x:.22,lr:.080,tail:.46,hoof:1,fur:.006}
+  :L.roux?{y:.60,L:.33,R:.178,B:.135,head:[.83,-.52],hr:.110,sn:[.14,.047],nr:.118,x:.105,lr:.046,tail:.40,ears:1,fur:.007}
+  :L.dog?{y:.66,L:.33,R:.175,B:.135,head:[.86,-.52],hr:.112,sn:[.16,.052],nr:.105,x:.11,lr:.047,tail:.34,ears:1,fur:.004}
   :L.tall?{y:.97,L:.42,R:.23,B:.20,head:[1.45,-.62],hr:.115,sn:[.18,.060],nr:.10,x:.13,lr:.048,tail:.14,ears:1,antlers:1,fur:.004}
-  :L.horns?{y:.70,L:.40,R:.23,B:.23,head:[.98,-.58],hr:.115,sn:[.17,.058],nr:.115,x:.14,lr:.044,tail:.12,ears:1,fur:.008}
+  :L.horns?{y:.70,L:.40,R:.23,B:.23,head:[.98,-.58],hoof:1,hr:.115,sn:[.17,.058],nr:.115,x:.14,lr:.044,tail:.12,ears:1,fur:.008}
   :L.claws?{y:.33,L:.38,R:.22,B:.21,head:[.36,-.56],hr:.14,sn:[.15,.050],nr:.19,x:.18,lr:.060,tail:.16,thin:1,fur:.004}
   :L.slim?{y:.32,L:.45,R:.135,B:.135,head:[.43,-.66],hr:.095,sn:[.10,.040],nr:.095,x:.10,lr:.036,tail:.50,ears:1,fur:.005}
   :{y:.35,L:.36,R:.20,B:.215,head:[.43,-.55],hr:.130,sn:[.17,.050],nr:.145,x:.15,lr:.042,tail:.62,ears:1,teeth:1,thin:1,fur:.007};
@@ -76,9 +78,21 @@ function v063SculptSpecies(S){
   if(L.star)for(let i=0;i<14;i++){const a=i/14*TAU,c=[0,hy-r*.24,z1-q.sn[1]*.85];F.push(cap(1,'petal',c,[cos(a)*.085,c[1]+sin(a)*.085,c[2]-.05],.016,.009,.008));}
   if(L.claws)for(const s of[-1,1]){const j=S.joints(q).findIndex(j=>j.s===s&&j.e<0),f=S.joints(q)[j].foot,b=4+j*2;A.push(ell(b,'petal',[f[0]+s*.03,.07,f[2]-.05],[.10,.045,.10],.02));for(let i=0;i<4;i++)A.push(cap(b,'claw',[f[0]+s*.03+(i-1.5)*.042,.07,f[2]-.11],[f[0]+s*.05+(i-1.5)*.052,.02,f[2]-.27],.020,.005,.006));}
   if(L.vest){for(const[t,a,b,g]of[['hivis',-.30,.12,.020],['band',-.13,-.07,.027]])A.push(cut(ell(0,t,[0,q.y,-q.L*.5],[q.R+g,q.R+g+.01,q.L+.09],.002,{fold:t==='band'?0:.003}),[[0,0,1,b],[0,0,-1,-a]]));}
+  /* Sangle : tranche mince d'une enveloppe posée autour du tronc. */
+  const girth=(tint,z,w,g)=>A.push(cut(ell(0,tint,[0,q.y-.012,z],[q.B+g,q.B+g+.012,1.6],.002),[[0,0,1,z+w],[0,0,-1,w-z]]));
+  if(L.roux){for(let i=0;i<9;i++){const a=(i-4)*.42;A.push(cap(0,'belly',[sin(a)*.10,q.y+.10-cos(a)*.05,-.40],[sin(a)*.145,q.y+.02-cos(a)*.115,-.31],.052,.018,.035,{fold:.010}));}
+   for(let i=0;i<5;i++)A.push(cap(2,i>3?'belly':'skin',[0,q.y+.03-i*.028,.42+i*.075],[0,q.y+.005-i*.028,.50+i*.075],.050+sin(i*.75)*.022,.040,.03,{fold:.010}));
+   girth('leather',-.17,.022,.050);girth('leather',.06,.018,.036);A.push(box(0,'leather',[0,q.y+.166,-.05],[.05,.022,.26],.008));both(s=>{A.push(box(0,'pack',[s*.170,q.y+.02,-.05],[.062,.125,.17],.020),box(0,'leather',[s*.183,q.y+.058,-.05],[.050,.052,.176],.016),box(0,'brass',[s*.210,q.y+.030,-.05],[.010,.022,.026],.004));});
+   const n=[0,.745,-.43];F.push(cap(1,'livery',[-.075,n[1],n[2]],[.075,n[1],n[2]],.076,.076,.012),cap(1,'livery',[0,.71,-.485],[0,.60,-.500],.052,.010,.012),cap(1,'mask',[0,hy+.055,hz-.09],[0,hy-.030,z1+.03],.026,.030,.02));}
+  if(L.pack){for(let i=0;i<9;i++)A.push(cap(0,'dark',[0,1.40+(i<4?i*.022:.07-(i-4)*.012),-.86+i*.075],[(i%2?1:-1)*.075,1.30,-.83+i*.075],.050,.016,.03,{fold:.012}));for(let i=0;i<13;i++)both(s=>{const z=-.55+i*.092;A.push(cap(0,i%3?'skin':'dark',[s*.27,.98,z],[s*(.285+.02*(i%2)),.70-.05*(i%3),z+.02],.055,.012,.03,{fold:.010}));});
+   both(s=>{F.push(cap(1,'skin',[s*.10,hy+.10,hz+.05],[s*.25,hy+.33,hz+.10],.045,.050,.02),cap(1,'skin',[s*.25,hy+.33,hz+.10],[s*.30,hy+.48,hz+.07],.050,.010,.02),hole(cap(1,'belly',[s*.15,hy+.18,hz+.02],[s*.27,hy+.40,hz+.045],.018,.012,.01)),cap(1,'claw',[s*.055,hy+.13,hz-.04],[s*.075,hy+.23,hz-.07],.030,.010,.012));
+    F.push(cap(1,'leather',[s*.150,hy+.06,hz-.02],[s*.085,hy-.10,hz-.27],.014,.014,.003));
+    A.push(box(0,'wood',[s*.50,1.13,.08],[.27,.42,.62],.012));for(const y of[.98,1.13,1.28])A.push(box(0,'bark',[s*.642,y,.08],[.022,.095,.60],.006));for(const z of[-.20,.36])A.push(box(0,'steel',[s*.648,1.13,z],[.026,.43,.035],.004));A.push(box(0,'leather',[s*.50,1.355,.08],[.29,.045,.10],.012),cap(0,'bone',[s*.36,1.36,-.16],[s*.36,1.36,.32],.018,.018,.004));});
+   A.push(cut(ell(0,'livery',[0,1.08,.08],[.385,.390,1.4],.004,{fold:.004}),[[0,0,1,.50],[0,0,-1,.34],[0,-1,0,-1.02]]),cap(0,'pack',[-.42,1.50,.06],[.42,1.50,.06],.095,.095,.010,{fold:.006}));for(const x of[-.28,.28])A.push(cap(0,'leather',[x-.018,1.50,.06],[x+.018,1.50,.06],.103,.103,.002));girth('leather',-.26,.024,.062);girth('leather',.44,.024,.050);
+   F.push(cap(1,'nose',[0,hy+.12,hz-.10],[0,hy-.02,hz-.17],.045,.018,.03,{fold:.010}));X(0,'sphere',[0,.78,-.86],[.10,.12,.10],'brass');X(0,'cylinder',[.56,1.46,-.12],[.09,.16,.09],'brass');X(0,'sphere',[.56,1.47,-.12],[.075,.10,.075],[1,.78,.38],.5);}
   const N=L.heads||1;if(N>1){const f=F.slice(),x=rig.extras.slice();F.length=0;rig.extras.length=0;for(let n=0;n<N;n++){const u=n-(N-1)/2,d=[u*(q.antlers?.34:.27),N>2&&n===1?.10:u*.03,N>2&&n===1?-.05:0];f.forEach(s=>F.push(shift(s,d)));x.forEach(e=>rig.extras.push({...e,pos:e.pos.map((v,i)=>v+d[i])}));A.push(cap(0,'skin',[d[0]*.35,q.y+q.R*.3,-q.L*.8],[d[0],hy+d[1],hz+r*.4],q.nr*.95,q.nr*.75,.06,{fold:q.fur}));}}
   if(L.crown){const c=[0,hy+r*(N>2?1.6:1.05)+(N>2?0:.02),hz+(N>2?-.05:.02)];if(N===2)c[0]=-.135;F.push(cut(disc(1,'brass',c,r*.86,.05,1),[]),hole(disc(1,'brass',[c[0],c[1]+.02,c[2]],r*.70,.08,1)));for(let i=0;i<7;i++){const a=i/7*TAU;F.push(cap(1,'brass',[c[0]+sin(a)*r*.78,c[1]+.02,c[2]+cos(a)*r*.78],[c[0]+sin(a)*r*.92,c[1]+.12,c[2]+cos(a)*r*.92],.020,.007,.004));}X(1,'sphere',[c[0],c[1],c[2]-r*.86],[.045,.045,.03],[.75,.12,.10],.3);}
-  rig.zones=rig.zones.map(z=>z==='body'?'body':z);rig.pose=o=>S.beastPose(rig,o);rig.meshes[0].cell=.0145;rig.meshes[1].cell=.0095;return rig;};
+  rig.zones=rig.zones.map(z=>z==='body'?'body':z);rig.pose=o=>S.beastPose(rig,o);rig.meshes[0].cell=L.pack?.0205:.0145;rig.meshes[1].cell=L.pack?.0125:.0095;return rig;};
 
  /* ---------- Mante ---------- */
  P.mantis=()=>{const k=kit(),{A}=k,root=body(k),tx=k.B('body',root,o=>rx([0,.72,.02],sin((o.t||0)*1.3)*.03-(o.strike||0)*.16)),head=k.B('head',tx,o=>mul(ry([0,1.34,-.27],sin((o.t||0)*.7)*.35),rx([0,1.34,-.27],-.05)));

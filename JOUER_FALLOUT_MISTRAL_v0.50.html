@@ -6662,7 +6662,7 @@ const v021EnemyVisualBase=enemyParts;
 function v021EnemyFamily(e){const text=(e.type||'').toLowerCase();if(/crane|grue/.test(text))return 'crane';if(/raider|smuggler|markedman/.test(text))return 'raider';if(/feral|ghoul|cinderbearer/.test(text))return 'ghoul';if(/eyebot|archivedrone|notarialdrone|concorde|signalghost/.test(text))return 'drone';if(/protectron|robot|ceramicsentinel|vaultbailiff|welder/.test(text)&&!/brain|sentry/.test(text))return 'robot';if(/tarente|gecko/.test(text))return 'tarente';if(/scorpion/.test(text))return 'scorpion';if(/crab|mirelurk$/.test(text))return 'crab';if(/sanglier|boar/.test(text))return 'boar';if(/hound|nightstalker|ledgerhound/.test(text))return 'dog';return 'legacy';}
 enemyParts=function(draws,e,t){const at=draws.length;v021EnemyPieces(draws,e,t);if(typeof v061TagBeast==='function')v061TagBeast(draws,at,e,t);};
 function v021EnemyPieces(draws,e,t){const family=v021EnemyFamily(e);V021.visualCounts[family]=(V021.visualCounts[family]||0)+1;if(family==='legacy')return v021EnemyVisualBase(draws,e,t);if(family==='raider'||family==='ghoul')return v021Humanoid(draws,{...e,moving:['chase','advance','retreat','search'].includes(e.state),color:family==='raider'?[.4,.31,.22]:[.33,.38,.28]},t,family==='raider'?'guard':'ghoul');if(family==='robot')return v021Robot(draws,e,t);if(family==='drone')return v021Drone(draws,e,t);if(family==='crane')return v021Crane(draws,e,t);if(['boar','dog'].includes(family))return v021Quadruped(draws,e,t,family);return v021Bug(draws,e,t,family);}
-dogParts=function(draws,pos,t){const a=V020.actors.get('roux')||{},at=draws.length,e={...a,pos,yaw:a.yaw||0,type:'dog'};v021Quadruped(draws,e,t,'dog');if(typeof v061TagBeast==='function')v061TagBeast(draws,at,e,t);};
+dogParts=function(draws,pos,t){const a=V020.actors.get('roux')||{},at=draws.length,e={...a,pos,yaw:a.yaw||0,type:'dog'};v021Quadruped(draws,e,t,'dog');if(typeof v084Pet==='function')v084Pet(draws,at,'roux',{pos,yaw:e.yaw,t,moving:!!a.moving});};
 /* Match common family hit volumes to the revised visible anatomy. */
 const v021HitBase=enemyHitParts;
 enemyHitParts=function(e){const f=v021EnemyFamily(e);if(['raider','ghoul','robot'].includes(f)){const sc=e.boss&&f==='robot'?1.2:1;return[{id:'head',label:'TÊTE',center:[e.pos[0],e.pos[1]+1.55*sc,e.pos[2]],radius:.27*sc,mult:1.65,cost:35},{id:'body',label:'TORSE',center:[e.pos[0],e.pos[1]+1.06*sc,e.pos[2]],radius:.41*sc,mult:1,cost:25},{id:'arms',label:'BRAS',center:[e.pos[0]+.35*sc,e.pos[1]+1.0*sc,e.pos[2]],radius:.23*sc,mult:.72,cost:22},{id:'legs',label:'JAMBES',center:[e.pos[0],e.pos[1]+.4*sc,e.pos[2]],radius:.34*sc,mult:.78,cost:22}];}return v021HitBase(e);};
@@ -20514,7 +20514,7 @@ const v061SculptFactory=()=>{
   if(q.warts)for(let i=0;i<22;i++){const a=i*2.4,z=-q.L*.95+(i/21)*q.L*2;A.push(ell(0,D,[sin(a)*q.B*.78,q.y+q.B*(.42+.42*abs(cos(a))),z],[.030,.026,.030],.02));}
   A.push(cap(0,S,[0,q.y+q.R*.20,-q.L*.95],[0,hy,hz+q.hr*.5],q.R*.72,q.nr,.08,{fold:f}));
   for(let i=0;i<4;i++){const l=q.tail/4,z=q.L+q.B*.35+i*l,r=(q.thick?q.B*.62:q.B*.20)*(1-i*.23),y=q.y+(q.thick?-.05-i*.055:q.thin?-.06-i*.05:.04-i*.03);A.push(cap(2,q.thin?U:S,[0,y,z-.04],[0,y-(q.thick?.055:.035),z+l],r,r*.72,q.thick?.07:.03,{fold:f}));}
-  joints(q).forEach((j,i)=>{const u=3+i*2,m=j.hip.map((v,n)=>v+(j.knee[n]-v)*.35);A.push(ell(u,S,m,[q.lr*1.55,q.lr*2.4,q.lr*2.0],.07,{fold:f}),cap(u,S,j.hip,j.knee,q.lr*1.35,q.lr*.80,.05),cap(u+1,S,j.knee,j.foot,q.lr*.80,q.lr*.58,.03),ell(u+1,D,[j.foot[0],.040,j.foot[2]-q.lr*.55],[q.lr*.90,.042,q.lr*1.25],.02));for(let c=-1;c<2;c++)A.push(cap(u+1,'claw',[j.foot[0]+c*q.lr*.5,.034,j.foot[2]-q.lr*1.45],[j.foot[0]+c*q.lr*.6,.012,j.foot[2]-q.lr*2.15],q.lr*.22,.004,.004));});
+  joints(q).forEach((j,i)=>{const u=3+i*2,m=j.hip.map((v,n)=>v+(j.knee[n]-v)*.35);A.push(ell(u,S,m,[q.lr*1.55,q.lr*2.4,q.lr*2.0],.07,{fold:f}),cap(u,S,j.hip,j.knee,q.lr*1.35,q.lr*.80,.05),cap(u+1,S,j.knee,j.foot,q.lr*.80,q.lr*.58,.03),ell(u+1,D,[j.foot[0],.040,j.foot[2]-q.lr*.55],[q.lr*.90,.042,q.lr*1.25],.02));if(q.hoof||q.antlers)A.push(cap(u+1,'nose',[j.foot[0],.075,j.foot[2]-q.lr*.35],[j.foot[0],.022,j.foot[2]-q.lr*.75],q.lr*.92,q.lr*1.15,.008));else for(let c=-1;c<2;c++)A.push(cap(u+1,'claw',[j.foot[0]+c*q.lr*.5,.034,j.foot[2]-q.lr*1.45],[j.foot[0]+c*q.lr*.6,.012,j.foot[2]-q.lr*2.15],q.lr*.22,.004,.004));});
   // Tête : crâne, museau, mâchoire, gueule, yeux
   const r=q.hr,z0=hz-r*.55,z1=hz-r*.6-q.sn[0];F.push(ell(1,S,[0,hy,hz],[r*.88,r*.90,r],.05,{fold:f*.6}),cap(1,S,[0,hy-r*.18,z0],[0,hy-r*.34,z1],r*.62,q.sn[1],.05,{fold:f*.5}),cap(1,U,[0,hy-r*.52,z0+r*.25],[0,hy-r*.62,z1+.03],r*.40,q.sn[1]*.72,.012),ell(1,'nose',[0,hy-r*.22,z1-q.sn[1]*.82],[q.sn[1]*.58,q.sn[1]*.42,q.sn[1]*.38],.012),hole(cap(1,'nose',[0,hy-r*.50,z1-q.sn[1]],[0,hy-r*.46,z0-r*.1],r*.045,r*.05,.01)),cap(1,S,[-r*.5,hy+r*.38,hz-r*.62],[r*.5,hy+r*.38,hz-r*.62],r*.17,r*.17,.03));
   for(const s of[-1,1]){const ex=s*r*(q.eyes?.72:.52),ey=hy+r*(q.eyes?.42:.18),ez=hz-r*(q.eyes?.62:.80),er=r*(q.eyes?.26:.125);F.push(hole(ell(1,S,[ex*1.05,ey,ez-er*.5],[er*1.35,er,er*1.2],.012)));extras.push({bone:1,mesh:'sphere',pos:[ex,ey,ez],scale:[er*2,er*2,er*2],color:'eye',emissive:.12},{bone:1,mesh:'sphere',pos:[ex+s*er*.42,ey,ez-er*.72],scale:[er*.7,er*1.1,er*.7],color:[.03,.03,.02],emissive:0});
@@ -20638,9 +20638,11 @@ function v063SculptSpecies(S){
   return k.end(.0115);};
 
  /* ---------- Mammifères : squelette des bêtes, têtes multiples et attributs ---------- */
- const mammal=L=>L.dog?{y:.66,L:.33,R:.175,B:.135,head:[.86,-.52],hr:.112,sn:[.16,.052],nr:.105,x:.11,lr:.047,tail:.34,ears:1,fur:.004}
+ const mammal=L=>L.pack?{y:1.08,L:.56,R:.35,B:.35,head:[1.40,-1.04],hr:.165,sn:[.25,.088],nr:.21,x:.22,lr:.080,tail:.46,hoof:1,fur:.006}
+  :L.roux?{y:.60,L:.33,R:.178,B:.135,head:[.83,-.52],hr:.110,sn:[.14,.047],nr:.118,x:.105,lr:.046,tail:.40,ears:1,fur:.007}
+  :L.dog?{y:.66,L:.33,R:.175,B:.135,head:[.86,-.52],hr:.112,sn:[.16,.052],nr:.105,x:.11,lr:.047,tail:.34,ears:1,fur:.004}
   :L.tall?{y:.97,L:.42,R:.23,B:.20,head:[1.45,-.62],hr:.115,sn:[.18,.060],nr:.10,x:.13,lr:.048,tail:.14,ears:1,antlers:1,fur:.004}
-  :L.horns?{y:.70,L:.40,R:.23,B:.23,head:[.98,-.58],hr:.115,sn:[.17,.058],nr:.115,x:.14,lr:.044,tail:.12,ears:1,fur:.008}
+  :L.horns?{y:.70,L:.40,R:.23,B:.23,head:[.98,-.58],hoof:1,hr:.115,sn:[.17,.058],nr:.115,x:.14,lr:.044,tail:.12,ears:1,fur:.008}
   :L.claws?{y:.33,L:.38,R:.22,B:.21,head:[.36,-.56],hr:.14,sn:[.15,.050],nr:.19,x:.18,lr:.060,tail:.16,thin:1,fur:.004}
   :L.slim?{y:.32,L:.45,R:.135,B:.135,head:[.43,-.66],hr:.095,sn:[.10,.040],nr:.095,x:.10,lr:.036,tail:.50,ears:1,fur:.005}
   :{y:.35,L:.36,R:.20,B:.215,head:[.43,-.55],hr:.130,sn:[.17,.050],nr:.145,x:.15,lr:.042,tail:.62,ears:1,teeth:1,thin:1,fur:.007};
@@ -20650,9 +20652,21 @@ function v063SculptSpecies(S){
   if(L.star)for(let i=0;i<14;i++){const a=i/14*TAU,c=[0,hy-r*.24,z1-q.sn[1]*.85];F.push(cap(1,'petal',c,[cos(a)*.085,c[1]+sin(a)*.085,c[2]-.05],.016,.009,.008));}
   if(L.claws)for(const s of[-1,1]){const j=S.joints(q).findIndex(j=>j.s===s&&j.e<0),f=S.joints(q)[j].foot,b=4+j*2;A.push(ell(b,'petal',[f[0]+s*.03,.07,f[2]-.05],[.10,.045,.10],.02));for(let i=0;i<4;i++)A.push(cap(b,'claw',[f[0]+s*.03+(i-1.5)*.042,.07,f[2]-.11],[f[0]+s*.05+(i-1.5)*.052,.02,f[2]-.27],.020,.005,.006));}
   if(L.vest){for(const[t,a,b,g]of[['hivis',-.30,.12,.020],['band',-.13,-.07,.027]])A.push(cut(ell(0,t,[0,q.y,-q.L*.5],[q.R+g,q.R+g+.01,q.L+.09],.002,{fold:t==='band'?0:.003}),[[0,0,1,b],[0,0,-1,-a]]));}
+  /* Sangle : tranche mince d'une enveloppe posée autour du tronc. */
+  const girth=(tint,z,w,g)=>A.push(cut(ell(0,tint,[0,q.y-.012,z],[q.B+g,q.B+g+.012,1.6],.002),[[0,0,1,z+w],[0,0,-1,w-z]]));
+  if(L.roux){for(let i=0;i<9;i++){const a=(i-4)*.42;A.push(cap(0,'belly',[sin(a)*.10,q.y+.10-cos(a)*.05,-.40],[sin(a)*.145,q.y+.02-cos(a)*.115,-.31],.052,.018,.035,{fold:.010}));}
+   for(let i=0;i<5;i++)A.push(cap(2,i>3?'belly':'skin',[0,q.y+.03-i*.028,.42+i*.075],[0,q.y+.005-i*.028,.50+i*.075],.050+sin(i*.75)*.022,.040,.03,{fold:.010}));
+   girth('leather',-.17,.022,.050);girth('leather',.06,.018,.036);A.push(box(0,'leather',[0,q.y+.166,-.05],[.05,.022,.26],.008));both(s=>{A.push(box(0,'pack',[s*.170,q.y+.02,-.05],[.062,.125,.17],.020),box(0,'leather',[s*.183,q.y+.058,-.05],[.050,.052,.176],.016),box(0,'brass',[s*.210,q.y+.030,-.05],[.010,.022,.026],.004));});
+   const n=[0,.745,-.43];F.push(cap(1,'livery',[-.075,n[1],n[2]],[.075,n[1],n[2]],.076,.076,.012),cap(1,'livery',[0,.71,-.485],[0,.60,-.500],.052,.010,.012),cap(1,'mask',[0,hy+.055,hz-.09],[0,hy-.030,z1+.03],.026,.030,.02));}
+  if(L.pack){for(let i=0;i<9;i++)A.push(cap(0,'dark',[0,1.40+(i<4?i*.022:.07-(i-4)*.012),-.86+i*.075],[(i%2?1:-1)*.075,1.30,-.83+i*.075],.050,.016,.03,{fold:.012}));for(let i=0;i<13;i++)both(s=>{const z=-.55+i*.092;A.push(cap(0,i%3?'skin':'dark',[s*.27,.98,z],[s*(.285+.02*(i%2)),.70-.05*(i%3),z+.02],.055,.012,.03,{fold:.010}));});
+   both(s=>{F.push(cap(1,'skin',[s*.10,hy+.10,hz+.05],[s*.25,hy+.33,hz+.10],.045,.050,.02),cap(1,'skin',[s*.25,hy+.33,hz+.10],[s*.30,hy+.48,hz+.07],.050,.010,.02),hole(cap(1,'belly',[s*.15,hy+.18,hz+.02],[s*.27,hy+.40,hz+.045],.018,.012,.01)),cap(1,'claw',[s*.055,hy+.13,hz-.04],[s*.075,hy+.23,hz-.07],.030,.010,.012));
+    F.push(cap(1,'leather',[s*.150,hy+.06,hz-.02],[s*.085,hy-.10,hz-.27],.014,.014,.003));
+    A.push(box(0,'wood',[s*.50,1.13,.08],[.27,.42,.62],.012));for(const y of[.98,1.13,1.28])A.push(box(0,'bark',[s*.642,y,.08],[.022,.095,.60],.006));for(const z of[-.20,.36])A.push(box(0,'steel',[s*.648,1.13,z],[.026,.43,.035],.004));A.push(box(0,'leather',[s*.50,1.355,.08],[.29,.045,.10],.012),cap(0,'bone',[s*.36,1.36,-.16],[s*.36,1.36,.32],.018,.018,.004));});
+   A.push(cut(ell(0,'livery',[0,1.08,.08],[.385,.390,1.4],.004,{fold:.004}),[[0,0,1,.50],[0,0,-1,.34],[0,-1,0,-1.02]]),cap(0,'pack',[-.42,1.50,.06],[.42,1.50,.06],.095,.095,.010,{fold:.006}));for(const x of[-.28,.28])A.push(cap(0,'leather',[x-.018,1.50,.06],[x+.018,1.50,.06],.103,.103,.002));girth('leather',-.26,.024,.062);girth('leather',.44,.024,.050);
+   F.push(cap(1,'nose',[0,hy+.12,hz-.10],[0,hy-.02,hz-.17],.045,.018,.03,{fold:.010}));X(0,'sphere',[0,.78,-.86],[.10,.12,.10],'brass');X(0,'cylinder',[.56,1.46,-.12],[.09,.16,.09],'brass');X(0,'sphere',[.56,1.47,-.12],[.075,.10,.075],[1,.78,.38],.5);}
   const N=L.heads||1;if(N>1){const f=F.slice(),x=rig.extras.slice();F.length=0;rig.extras.length=0;for(let n=0;n<N;n++){const u=n-(N-1)/2,d=[u*(q.antlers?.34:.27),N>2&&n===1?.10:u*.03,N>2&&n===1?-.05:0];f.forEach(s=>F.push(shift(s,d)));x.forEach(e=>rig.extras.push({...e,pos:e.pos.map((v,i)=>v+d[i])}));A.push(cap(0,'skin',[d[0]*.35,q.y+q.R*.3,-q.L*.8],[d[0],hy+d[1],hz+r*.4],q.nr*.95,q.nr*.75,.06,{fold:q.fur}));}}
   if(L.crown){const c=[0,hy+r*(N>2?1.6:1.05)+(N>2?0:.02),hz+(N>2?-.05:.02)];if(N===2)c[0]=-.135;F.push(cut(disc(1,'brass',c,r*.86,.05,1),[]),hole(disc(1,'brass',[c[0],c[1]+.02,c[2]],r*.70,.08,1)));for(let i=0;i<7;i++){const a=i/7*TAU;F.push(cap(1,'brass',[c[0]+sin(a)*r*.78,c[1]+.02,c[2]+cos(a)*r*.78],[c[0]+sin(a)*r*.92,c[1]+.12,c[2]+cos(a)*r*.92],.020,.007,.004));}X(1,'sphere',[c[0],c[1],c[2]-r*.86],[.045,.045,.03],[.75,.12,.10],.3);}
-  rig.zones=rig.zones.map(z=>z==='body'?'body':z);rig.pose=o=>S.beastPose(rig,o);rig.meshes[0].cell=.0145;rig.meshes[1].cell=.0095;return rig;};
+  rig.zones=rig.zones.map(z=>z==='body'?'body':z);rig.pose=o=>S.beastPose(rig,o);rig.meshes[0].cell=L.pack?.0205:.0145;rig.meshes[1].cell=L.pack?.0125:.0095;return rig;};
 
  /* ---------- Mante ---------- */
  P.mantis=()=>{const k=kit(),{A}=k,root=body(k),tx=k.B('body',root,o=>rx([0,.72,.02],sin((o.t||0)*1.3)*.03-(o.strike||0)*.16)),head=k.B('head',tx,o=>mul(ry([0,1.34,-.27],sin((o.t||0)*.7)*.35),rx([0,1.34,-.27],-.05)));
@@ -20793,6 +20807,11 @@ function v063TagSpecies(draws,at,e,t,id){const s=MistralBibleBestiary.SPECIES[id
  v061Tag(draws,at,{kind:alias||'espèce',plan:alias?null:s.plan,look:alias?null:L,species:id,pos:e.pos.slice(),yaw:e.yaw||0,scale:k*(alias==='titan'?.90:alias?.86:1),pose:{t:still?0:t+seed%13,phase:(still&&!moving?0:t*(moving?8:1))+seed%13,walk:moving&&!still?1:0,strike:e.v021Windup?Math.min(1,e.v021Windup.elapsed/e.v021Windup.duration):0,breathe:still?0:Math.sin(t*1.8+seed%7)*.006},
   palette:{skin:lift(c),dark:d,belly:s.plan==='bird'?cMix(c,[.78,.76,.72],.45):s.plan==='bug'?cMix(d,[.80,.66,.40],.38):cMix(c,[.74,.64,.48],.42),nose:cMix(c,[.05,.04,.04],.75),claw:[.62,.55,.40],bone:[.88,.83,.70],eye:[.80,.44,.12],mask:[.85,.80,.70],neck:cMix(c,[.20,.42,.36],.55),leg:[.72,.38,.28],comb:[.72,.10,.08],petal:s.plan==='plant'?L.bloom||c:cMix(c,[.86,.44,.40],.45),gum:[.36,.12,.11],leaf:c,leaf2:c.map(v=>v*.72),bloom:s.plan==='plant'?L.bloom||c:L.tymbal?[.62,.45,.20]:L.comb?[.16,.32,.28]:[.86,.60,.24],glow:L.glow||[.9,.6,.2],wing:L.wing||c,vein:cMix(c,[.40,.10,.12],.6),shell:s.plan==='hermit'?d:L.plates?[.80,.78,.70]:c,crust:cMix(c,[.40,.22,.10],.6),bark:L.bark||(s.plan==='hermit'?d.map(v=>v*.7):[.36,.29,.20]),wood:[.50,.36,.21],boot:[.12,.13,.13],leather:[.36,.22,.12],stone:[.50,.49,.46],steel:G,paint:s.plan==='robot'?c:s.plan==='hermit'?d:L.kepi?[.16,.20,.36]:d,trim:cMix(c,[.75,.73,.68],.30),brass:[.72,.55,.22],copper:[.66,.38,.20],hazard:[.80,.52,.10],livery:L.satchel?[.18,.28,.55]:L.shield?[.12,.16,.27]:L.case?[.20,.21,.26]:[.20,.16,.30],white:[.88,.87,.82],hivis:[.84,.72,.10],band:[.82,.84,.82],visor:L.visor||[.4,.9,.7],glass:[.42,.54,.62]}});
 }
+/* Bêtes du joueur : mêmes corps calculés que le bestiaire, palettes à elles. */
+const V084_PETS={
+ roux:{look:{dog:1,roux:1},scale:1,palette:{skin:[.50,.27,.12],belly:[.78,.66,.50],dark:[.22,.12,.07],nose:[.05,.04,.04],mask:[.82,.72,.58],claw:[.20,.17,.14],eye:[.62,.36,.10],leather:[.20,.12,.07],pack:[.30,.32,.22],brass:[.72,.55,.22],livery:[.12,.34,.40]}},
+ cabasse:{look:{pack:1},scale:1,palette:{skin:[.40,.33,.26],belly:[.66,.58,.46],dark:[.20,.16,.13],nose:[.08,.07,.07],claw:[.52,.47,.38],bone:[.62,.52,.34],eye:[.24,.14,.07],leather:[.26,.15,.08],pack:[.52,.44,.30],wood:[.46,.32,.18],bark:[.55,.38,.20],steel:[.26,.27,.27],brass:[.74,.56,.22],livery:[.58,.20,.13]}}};
+function v084Pet(draws,at,id,o){const p=V084_PETS[id];v061Tag(draws,at,{kind:'espèce',plan:'quad',look:p.look,species:'bête:'+id,pos:o.pos.slice(),yaw:o.yaw||0,scale:p.scale,palette:p.palette,pose:{t:o.t,phase:settings.reduceMotion&&!o.moving?0:o.t*(o.moving?8:1),walk:o.moving?1:0,strike:0,look:settings.reduceMotion||o.moving?0:Math.sin(o.t*.5)*.25,breathe:settings.reduceMotion?0:Math.sin(o.t*1.8)*.006}});}
 function v061TagBeast(draws,at,e,t){
  const own=typeof MistralBibleBestiary==='object'&&MistralBibleBestiary.speciesOf(e.type);if(own&&at<draws.length&&!draws[at].v061&&!e.b27Hidden)return v063TagSpecies(draws,at,e,t,own);
  if(own&&draws[at]?.v061){const s=MistralBibleBestiary.SPECIES[own],gear=s.look.prop==='vest'?'vest':s.plan==='heavy'?s.look.crown?'king':'plate':'',tag=draws[at].v061;if(gear&&!tag.gear){tag.gear=gear;Object.assign(tag.palette,{hivis:[.86,.78,.12],white:[.90,.90,.84],plate:gear==='king'?[.52,.16,.13]:[.36,.38,.36],pack:[.34,.28,.20],tabard:[.62,.14,.12],brass:[.72,.56,.24],bottle:[.24,.44,.18]});for(let n=gear==='vest'?2:gear==='king'?13:5,i=at+tag.count;n--&&i<draws.length;i++){draws[i].v061=tag;tag.count++;}}return;}
@@ -23727,6 +23746,45 @@ if(typeof window!=='undefined'&&typeof baseState==='function'){
   for(const s of M.IDS)if(M.SIEGES[s].door===id){const pos=K.place(w,'v082:'+s,null,8,3);if(!pos)continue;w.v082Door=true;const[x,y,z]=pos;addBox(w,[x,y+1.3,z],[2,2.6,.3],[.28,.21,.13]);addBox(w,[x,y+2.75,z],[2.5,.35,.6],M.SIEGES[s].host.color);addCollider(w,x,z,2.2,.5,{id:'v082:'+s,minY:y,maxY:y+2.9});addInteract(w,'v082:door:'+s,[x,y+1.2,z+.4],'Entrer · '+M.SIEGES[s].name,()=>{if(K.ready())go(s);},{radius:2.6,kind:'door',priority:.6});}return w;};
  const rows=v027QuestRows;v027QuestRows=function(){return rows(...arguments).concat(M.IDS.filter(id=>seat(id).heard.length&&seat(id).choice===null).map(id=>{const d=M.SIEGES[id],n=seat(id).heard.length;return{id:'v082:'+id,name:d.name.toUpperCase(),stage:'active',active:false,text:'Écouter la salle, puis donner un avis à '+d.host.name+'.',zone:id,steps:[...d.people.map(p=>['Écouter '+p.name,seat(id).heard.includes(p.id)]),['Trancher avec '+d.host.name,false]],source:'Délégation',badge:'',hint:d.name};}));};
  const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v082Info:()=>({ledger:JSON.parse(JSON.stringify(state.v082Sieges)),zone:world?.id,built:world?.v082Built||null,doors:(world?.interactables||[]).filter(i=>i.id.startsWith('v082:')).map(i=>i.id),npcs:(world?.npcs||[]).filter(n=>n.id.startsWith('v082:')).map(n=>n.id)}),v082Use:id=>world.interactables.find(i=>i.id===id)?.onInteract?.(),v082Talk:id=>talkToNPC(id)});};
+}
+
+/* Cabasse, bardote de bât. Bête originale de Mistral : elle suit, porte et n'attaque jamais.
+   Elle ne prend pas la place d'un compagnon. */
+const MistralCabasse=(()=>{
+ const HOME='gemenos',CARRY=30,TOLL={food:2,cloth:1};
+ const fresh=()=>({schema:1,owned:false,follow:false});
+ function migrate(raw){const s=fresh();if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&raw.owned===true){s.owned=true;s.follow=raw.follow===true;}return s;}
+ const carry=s=>s?.owned&&s.follow?CARRY:0;
+ return{HOME,CARRY,TOLL,fresh,migrate,carry};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralCabasse;
+
+if(typeof window!=='undefined'&&typeof baseState==='function'){
+ const M=MistralCabasse,K=MistralBibleKit,R={actor:null,world:null,owner:null};
+ const base=baseState;baseState=function(...a){const s=base(...a);s.v084Cabasse=M.fresh();return s;};
+ const migration=migrateState;migrateState=function(input={}){const s=migration(input);s.v084Cabasse=M.migrate(input.v084Cabasse);return s;};state=migrateState(state);if(world&&typeof v049Own==='function')v049Own(world);
+ const capacity=v026Capacity;v026Capacity=function(){return capacity(...arguments)+M.carry(state.v084Cabasse);};
+ const away=w=>!w||w.id==='vault'||w.isShelter||w.indoor||w.v020Interior||w.v050CityInterior||w.vehicleMode||V046?.lab;
+ const free=(x,z,y)=>!collidesAt(x,z,.6,y+1.65);
+ function beside(){const p=state.player.pos,y=p[1]-playerEyeHeight();for(const r of[3,4.5,6])for(let i=0;i<12;i++){const a=state.player.yaw+Math.PI+(i%2?1:-1)*Math.ceil(i/2)*.52,x=p[0]-Math.sin(a)*r,z=p[2]-Math.cos(a)*r,h=groundHeightAt(x,z,y);if(Math.abs(h-y)<1.2&&free(x,z,h))return[x,h,z];}return null;}
+ const wants=()=>{const s=state.v084Cabasse;return s.owned?s.follow||world.id===M.HOME:world.id===M.HOME;};
+ function actor(){if(R.world!==world||R.owner!==state){R.world=world;R.owner=state;R.actor=null;}
+  if(away(world)||!wants()){if(R.actor){R.actor.talk.gone=true;R.actor=null;}return null;}
+  if(R.actor)return R.actor;const s=state.v084Cabasse,pos=s.follow?beside():K.place(world,'v084:cabasse',null,12,3.2);if(!pos)return null;
+  const a={id:'v084-cabasse',pos,yaw:0,moving:false,talk:null};a.talk=addInteract(world,'v084:cabasse',[pos[0],pos[1]+1.2,pos[2]],'Cabasse',()=>{if(K.ready())talk();},{radius:2.8,kind:'object',priority:.3,condition:()=>!a.talk.gone});return R.actor=a;}
+ const leave=()=>({text:'S’éloigner.',onChoose:closeDialogue}),say=(text,list=[])=>openDialogue(speaker('Cabasse','Bardote de bât','CA'),text,[...list,leave()]);
+ const set=(follow,line)=>{K.atomic(()=>{Object.assign(state.v084Cabasse,{owned:true,follow});});closeDialogue();toast(line,'good');};
+ function talk(){const s=state.v084Cabasse;
+  if(!s.owned)return say('Une bardote à longs poils, deux caisses de tram sur les flancs. Sa longe est prise dans la ferraille. Sur la plaque : « CABASSE. Mord les percepteurs. »',[{text:'La nourrir et bander sa patte ('+K.cost(M.TOLL)+').',condition:()=>K.has(M.TOLL),lockText:K.cost(M.TOLL)+' requis.',onChoose:()=>{const ok=K.atomic(()=>{if(state.v084Cabasse.owned||!K.pays(M.TOLL))return false;Object.assign(state.v084Cabasse,{owned:true,follow:true});gainXP(40,'Cabasse');});closeDialogue();if(ok)toast('Cabasse vous suit : +'+M.CARRY+' kg transportables.','good');}}]);
+  if(s.follow)return say('Elle souffle, cale les caisses et attend. +'+M.CARRY+' kg tant qu’elle vous suit.',[{text:'« Rentre à la coopérative. »',onChoose:()=>{const kg=v026MassTotal();set(false,'Cabasse rentre à Gémenos.');if(state.v026?.carry&&kg>v026Capacity())toast('Vous êtes surchargé sans elle.','bad');}}]);
+  say('Elle vous reconnaît avant vous. Les caisses sont vides et la longe est neuve.',[{text:'« On repart. »',onChoose:()=>set(true,'Cabasse vous suit : +'+M.CARRY+' kg transportables.')}]);}
+ const update=updateCompanion;updateCompanion=function(dt){const r=update(...arguments);if(!(dt>0)||V018.qaFreeze||!world)return r;const a=actor();if(!a)return r;
+  if(state.v084Cabasse.follow){const p=state.player.pos,d=dist2(a.pos,p);if(d>30){const b=beside();if(b)a.pos=b;a.moving=false;}else if(d>(a.moving?3.4:5))v020Move(a,[p[0],groundHeightAt(p[0],p[2],p[1]-playerEyeHeight()),p[2]],d>9?5.4:3.3,dt);else a.moving=false;}else a.moving=false;
+  a.talk.pos[0]=a.pos[0];a.talk.pos[1]=a.pos[1]+1.2;a.talk.pos[2]=a.pos[2];return r;};
+ const collect=collectDraws;collectDraws=function(t){const draws=collect(...arguments),a=mode==='MENU'?null:actor();if(!a)return draws;const at=draws.length,[x,y,z]=a.pos,c=Math.cos(a.yaw),n=Math.sin(a.yaw),put=(q,s,color)=>part(draws,'cube',[x+c*q[0]+n*q[2],y+q[1],z+c*q[2]-n*q[0]],s,color,a.yaw);
+  put([0,1.08,0],[.66,.66,1.3],[.40,.33,.26]);put([0,1.4,-1.05],[.3,.34,.6],[.36,.29,.23]);for(const i of[-1,1]){put([i*.5,1.13,.08],[.27,.42,.62],[.46,.32,.18]);for(const k of[-1,1])put([i*.2,.4,k*.46],[.15,.8,.17],[.3,.24,.19]);}
+  v084Pet(draws,at,'cabasse',{pos:a.pos,yaw:a.yaw,t,moving:a.moving});return draws;};
+ const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v084Info:()=>{const a=world?actor():null;return{state:JSON.parse(JSON.stringify(state.v084Cabasse)),pos:a?a.pos.slice():null,moving:!!a?.moving,capacity:v026Capacity()};},v084Talk:talk,v084Step:(dt,n=1)=>{const f=V018.qaFreeze;V018.qaFreeze=false;while(n--)updateCompanion(dt);V018.qaFreeze=f;}});};
 }
 
 init();

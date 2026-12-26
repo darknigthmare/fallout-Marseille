@@ -109,3 +109,8 @@ Sept objets inventés pour ce jeu, avec leurs noms, formes et airs originaux. Il
 | La Sardinette, mascotte de conserverie | cinq statues | une récompense unique quand les cinq sont saluées |
 
 La Cigalade rend 8 PV et 15 PA. L’état est enregistré dans `v081Icons` et ajouté par migration aux parties existantes.
+
+## Bêtes du joueur
+
+- **Roux** existait déjà comme compagnon ; seul son corps change : collerette, harnais, sacoches, foulard et queue touffue. Dégâts et ordres inchangés.
+- **Cabasse** (`33_pack_beast.js`), bardote de bât originale, attend à Gémenos. Contre 2 vivres et 1 tissu, elle suit et ajoute 30 kg de charge ; renvoyée, elle rentre et le bonus s'arrête. Elle n'attaque pas, n'est pas une cible et n'occupe pas la place d'un compagnon. Elle n'entre ni dans l'abri, ni dans les intérieurs, ni en véhicule.
