@@ -17,6 +17,33 @@ ne changent pas.
 L'éclairage indirect **n'est pas Lumen**, qui appartient à Unreal Engine. Il ne voit
 que ce qui est à l'écran : une surface hors champ ne renvoie pas de lumière.
 
+## Matières et lumière
+
+Seize matières sont calculées une fois sur la carte graphique (`23i_materials.js`) : enduit, béton, pierre,
+brique, bois, peinture, rouille, panneau riveté, tuile, enrobé, terre, roche, tissu, dalle, verre et lisse.
+Aucune image n'est importée.
+
+| Technique | Mise en œuvre | Qualité |
+| --- | --- | --- |
+| Cartes de matière | Bruit procédural raccordable ; pente, hauteur, occlusion, teinte, rugosité, usure, cavité | Toutes |
+| Parallaxe | Relief suivi sur 6 pas, jusqu'à 16 m | Haute |
+| Reflets | GGX et Fresnel sur toutes les surfaces, occlusion spéculaire | Toutes |
+| Ombres du soleil | Pénombre qui s'élargit avec la distance à l'objet, 8 recherches et 16 prises | Haute ; bord fixe sinon |
+| Peau | Diffusion sous la surface approchée par la courbure, lumière traversante | Toutes |
+| Herbe et feuilles | Lumière transmise à contre-jour | Toutes |
+| Brume | Volume parcouru sur 16 pas : nappe basse, volutes, soleil et six lumières locales ; aussi en intérieur | Haute |
+| Reflet plan | Scène redessinée dans le miroir de l'eau à 60 % ; tracé dans l'image pour les plans d'eau à une autre hauteur | Haute |
+| Caustiques | Sur les fonds immergés, et renvoyées sur les quais et coques des bassins d'instance | Toutes |
+| Image | ACES (ajustement RRT + ODT), dehors comme dedans ; halo des surfaces lumineuses | Toutes |
+
+- La matière se déduit de la couleur, de la forme et de la taille de l'objet : **le monde n'est pas modifié**.
+  Une couleur ambiguë peut donc recevoir une matière discutable.
+- Sur Marseille relevée, l'enduit des façades est un habillage : l'IGN ne décrit pas leur matériau.
+- **Immeubles de décor** : le shader dessine des fenêtres sur les blocs nus des instances. Jamais sur le bâti relevé.
+- **Bassins des instances** : la mer des calanques et du Vieux-Port d'instance utilise la même eau que le territoire.
+  Leur profondeur visuelle est supposée.
+- La diffusion sous la peau et les caustiques sont des approximations, pas un calcul de trajets lumineux.
+
 ## Mer et eau
 
 - **Houle** : spectre JONSWAP étalé en direction, trois cascades de 128² (163, 37 et 7,3 m)
@@ -106,6 +133,17 @@ Les ombres ajoutent 8 appels à Aubagne et 150 à 400 à Marseille. Sur ce proce
 l'image complète est plus lente qu'avant, d'où le repli. **Aucune fréquence d'image
 n'a été mesurée sur une vraie carte graphique.**
 
+Coût des matières et de la lumière, image de 480 × 270 en qualité haute, médiane de neuf images
+sous SwiftShader (comparaison relative, sans valeur pour une vraie carte) :
+
+| Scène | Avant | Après |
+| --- | ---: | ---: |
+| Garlaban | 347 ms | 557 ms |
+| Vieux-Port d'instance, face à l'eau | 182 ms | 468 ms |
+
+Le second cas ajoute l'eau animée et la scène en miroir. La résolution dynamique et le palier
+suivant (341 ms et 287 ms ici) retirent parallaxe, pénombre variable, brume en volume et miroir.
+
 La position relative à la caméra supprime aussi la perte de précision à 12 km de
 l'origine, qui effaçait des fenêtres et des routes (`avant_port_morning.jpg`).
 
@@ -118,6 +156,8 @@ node tests/expansion/osm_world.cjs
 node tests/expansion/terrain_seam.cjs
 node --test tests/expansion/sculpt.cjs
 node --test tests/expansion/cover.cjs
+node --test tests/expansion/materials_finishes.cjs
+python tests/expansion/materials_finishes_browser.py
 python tests/expansion/next_gen_browser.py
 # avec serve_game.py lancé et les cartes installées :
 python tests/expansion/next_gen_browser.py --url http://127.0.0.1:8765/index.html

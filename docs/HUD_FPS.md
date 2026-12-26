@@ -72,6 +72,29 @@ seule fois, y compris sur une ancienne sauvegarde (`state.v064Arsenal`).
 | Tranche-thon (longue lame) | Comptoir du Vieux-Port |
 | Griffes de docker (poing) | Comptoir de l'Arsenal |
 
+### Finitions et armes alternatives
+
+Dix-sept finitions s'appliquent depuis le Pip-Boy, **DATA > MATÉRIEL**. Elles sont purement visuelles : dégâts,
+portée et prix de l'arme ne changent pas. Treize se vendent chez les marchands (70 à 340 caps) ; quatre se gagnent :
+fin de l'histoire principale, niveau 10, dossier d'Aubagne conclu, douze armes possédées. Une finition acquise vaut
+pour toutes les armes, et chaque arme retient son choix. Elles ne sont visibles qu'en rendu WebGL2.
+
+| Arme alternative | Particularité | Vendeur |
+| --- | --- | --- |
+| Galéjeur | Revolver .44, deux balles par tir | Bourse des Arcades |
+| Calissonne | Pistolet .45, rafale de deux | Céramistes |
+| Miradou | Levier .45-70, bonus contre les créatures | Baptiste Arnaud |
+| Bordille | Mitrailleuse .38, rafale de cinq, s'use vite | Arsenal |
+| Phare éteint | Laser à longue portée, perce l'armure | Vieux-Port |
+| Santonnier | Aiguilles silencieuses, saignement | Céramistes |
+| Oursinade | Double canon, quatorze projectiles | Vieux-Port |
+| Longue-Mireille | Gauss à quatre coups | Cale Sèche |
+| Enclume de la Joliette | Masse, bonus contre les robots | Arsenal |
+| Serpette d'olivier | Lame silencieuse, saignement | Noailles |
+
+Les marchands reçoivent ces objets une seule fois, y compris dans une partie déjà commencée. Leur équilibre n'a pas
+été éprouvé en partie longue.
+
 ### Vérifier
 
 ```sh

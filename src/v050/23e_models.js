@@ -52,7 +52,7 @@ function v063Ridge(nx,nz,seed){const p=[],c=[],n=[],i=[],S=(x,y)=>{const f=(a,b)
  for(let k=0;k<n.length;k+=3){const l=Math.hypot(n[k],n[k+1],n[k+2])||1,u=n[k+1]/l,h=p[k+1]+.5,x=p[k]*9+4,z=p[k+2]*5+4,band=.03*Math.sin(h*95+F(x,z)*9),rock=clamp((.80-u)*4.2+(h-.40)*1.6+(F(x*3,z*3)-.5)*1.1,0,1);const t=[lerp(-.09,.22+band,rock),lerp(-.055,.215+band,rock),lerp(-.10,.215+band,rock)];c.push(...t);for(let j=0;j<3;j++)n[k+j]/=l;/* la normale est divisée par l'échelle au dessin */n[k]*=3.2;n[k+2]*=1.2;}
  return{positions:p,normals:n,colors:c,indices:i};}
 /* Lecture d'un décor statique : végétal, rocher ou massif de fond. */
-function v061Classify(d){const s=d.scale,c=d.color;if(!s||!c||(d.emissive||0)>0||(d.alpha??1)<1||!['sphere','cone'].includes(d.mesh))return'';const m=Math.min(...s);if(d.mesh==='cone'&&m>12)return'mount';if(m<.38)return'';const green=c[1]>=c[0]*.98&&c[1]>c[2]*1.12;if(green)return d.mesh==='cone'?'conifer':'leaf';return d.mesh==='sphere'&&s[1]<s[0]*.8&&Math.max(...c)-Math.min(...c)<.2?'rock':'';}
+function v061Classify(d){const s=d.scale,c=d.color;if(!s||!c||(d.emissive||0)>0||(d.alpha??1)<1||!['sphere','cone'].includes(d.mesh))return'';const m=Math.min(...s);if(d.mesh==='cone'&&(m>12||m>2.5&&s[1]>6&&(Math.max(...c)-Math.min(...c))/Math.max(...c)<.28))return'mount';if(m<.38)return'';const green=c[1]>=c[0]*.98&&c[1]>c[2]*1.12;if(green)return d.mesh==='cone'?'conifer':'leaf';return d.mesh==='sphere'&&s[1]<s[0]*.8&&Math.max(...c)-Math.min(...c)<.2?'rock':'';}
 
 class V061Models{
  constructor(pipe){this.pipe=pipe;const gl=this.gl=pipe.gl,r=pipe.r,L=(...a)=>r.createMesh(v061Lump(...a));this.rigs=new Map();this.stats={built:0,ms:0,drawn:0,queued:0};
