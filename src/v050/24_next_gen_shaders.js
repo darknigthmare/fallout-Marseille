@@ -31,13 +31,21 @@ float cloudShadow(vec3 rel){if(uCover<.02)return 1.;float y=max(uL.y,.14);vec3 p
  const attrs=`layout(location=0)in vec3 aPosition;layout(location=1)in vec3 aNormal;layout(location=2)in vec3 aColor;
 layout(location=3)in vec4 i0;layout(location=4)in vec4 i1;layout(location=5)in vec4 i2;layout(location=6)in vec4 i3;uniform mat4 uVP;
 vec3 turn(vec3 p){return vec3(i0.w*p.x+i1.w*p.z,p.y,-i1.w*p.x+i0.w*p.z);}
+#ifdef ASSET
+uniform vec3 uLo,uSpan;uniform vec4 uUVBox;
+vec3 unpack3(vec3 p){return uLo+uSpan*p;}
+#endif
+#ifdef HUMAN
+layout(location=7)in vec4 aJoint;layout(location=8)in vec4 aWeight;uniform highp sampler2D uBones;uniform vec2 uPart;
+void limb(inout vec3 p,inout vec3 n){vec4 q=vec4(unpack3(p),1.);vec3 P=vec3(0.),M=vec3(0.);for(int k=0;k<4;k++){float w=aWeight[k];if(w<.004)continue;ivec2 t=ivec2(int(aJoint[k]+.5)*4,int(uPart.y+.5));vec4 a=texelFetch(uBones,t,0),b=texelFetch(uBones,t+ivec2(1,0),0),d=texelFetch(uBones,t+ivec2(2,0),0);P+=w*vec3(dot(a,q),dot(b,q),dot(d,q));M+=w*vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n));}p=P;n=normalize(M);}
+#endif
 #ifdef SKIN
 uniform highp sampler2D uBones;uniform vec2 uPart;
 vec4 bone(float s,int k){return texelFetch(uBones,ivec2(int(uPart.x+s+.5)*4+k,int(uPart.y+.5)),0);}
 vec4 pose(inout vec3 p,inout vec3 n){vec4 q=vec4(p,1.),c=vec4(0.);vec3 P=vec3(0.),M=vec3(0.);for(int k=0;k<2;k++){float s=k<1?aColor.x:aColor.y,w=k<1?aColor.z:1.-aColor.z;if(w<.001)continue;vec4 a=bone(s,0),b=bone(s,1),d=bone(s,2),e=bone(s,3);P+=w*vec3(dot(a,q),dot(b,q),dot(d,q));M+=w*vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n));c.rgb+=w*e.rgb;if(k<1)c.a=e.a;}p=P;n=normalize(M);return c;}
 #endif
 `;
- const sceneV=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read.replace('uniform mediump sampler2DArray uMatA,uMatB;uniform float uRelief;','')+'#endif\n#ifdef GRASS\nuniform vec3 uShift;uniform float uReach;\n'+V060_WATER_GLSL.mask+V060_GROUND_GLSL.read+'#endif\n'+attrs+`uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
+ const sceneV=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)&&!defined(ASSET)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read.replace('uniform mediump sampler2DArray uMatA,uMatB,uMatC;uniform float uRelief;','')+'#endif\n#ifdef GRASS\nuniform vec3 uShift;uniform float uReach;\n'+V060_WATER_GLSL.mask+V060_GROUND_GLSL.read+'#endif\n'+attrs+`uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
 out vec3 vR,vN,vC,vD,vON;out vec4 vX;
 #ifdef MATS
 flat out float vMat,vFront;flat out vec2 vTurn;flat out vec3 vDim;flat out vec2 vOff;
@@ -51,6 +59,20 @@ flat out float vKind;
 void main(){
 #ifdef SKIN
  vec3 p=aPosition,n=aNormal;vec4 c=pose(p,n);vR=p;vN=n;vON=aNormal;vC=c.rgb;vX=vec4(i2.a,i3.xy,2.);vKind=c.a;vD=aPosition;gl_Position=uVP*vec4(vR,1.);return;
+#endif
+#ifdef ASSET
+#ifdef HUMAN
+ vec3 hp=aPosition,hn=aNormal;limb(hp,hn);
+#endif
+ {vec3 l=unpack3(aPosition)*i1.xyz;vR=turn(l)+i0.xyz;
+#ifdef CUT
+ vec3 q=vR+uDetailCam;vR.xz+=(sin(uTime*1.7+q.xz*.35+q.y)+.5*sin(uTime*4.1+q.zx*1.3))*.018*uWet.w*smoothstep(.2,2.5,l.y);
+#endif
+ vN=turn(aNormal/i1.xyz);
+#ifdef HUMAN
+ vR=hp;vN=hn;
+#endif
+ vON=aNormal;vC=i2.rgb;vX=vec4(i2.a,i3.xyz);vD=vec3(uUVBox.xy+uUVBox.zw*aColor.xy,0.);gl_Position=uVP*vec4(vR,1.);return;}
 #endif
 #ifdef HELD
  vR=uR*aPosition.x+uU*aPosition.y-uF*aPosition.z;vN=uR*aNormal.x+uU*aNormal.y-uF*aNormal.z;vON=aNormal;vC=aColor;vX=vec4(0.,1.,1.,1.);vD=aPosition;gl_Position=uVP*vec4(aPosition,1.);return;
@@ -75,15 +97,21 @@ void main(){
  vTurn=vec2(i0.w,i1.w);vDim=i1.xyz*uObject;vec3 w=i0.xyz+uDetailCam;vOff=uObject*(w.xz*vec2(.359375,.234375)+w.yx*vec2(.171875,.453125));vFront=step(33.5,i3.w);vMat=i3.w>1.5?i3.w-2.-32.*vFront:matAuto(vC,aNormal);
 #endif
  gl_Position=uVP*vec4(vR,1.);}`;
- const depthV=head+attrs+`out vec3 vR;void main(){
-#ifdef SKIN
+ const depthV=head+attrs+`out vec3 vR;out vec2 vU;void main(){vU=vec2(0.);
+#ifdef ASSET
+vR=turn(unpack3(aPosition)*i1.xyz)+i0.xyz;
+#ifdef HUMAN
+vec3 hn=aNormal;vR=aPosition;limb(vR,hn);
+#endif
+vU=uUVBox.xy+uUVBox.zw*aColor.xy;
+#elif defined(SKIN)
 vec3 p=aPosition,n=aNormal;pose(p,n);vR=p;
 #else
 vR=turn(aPosition*i1.xyz)+i0.xyz;
 #endif
 gl_Position=uVP*vec4(vR,1.);}`;
  const drown='\n#ifdef GROUND\n'+V060_WATER_GLSL.mask+'#endif\n#if defined(GROUND)||defined(ROAD)\n'+V060_GROUND_GLSL.read+'#endif\n';
- const depthF=head+'in vec3 vR;\n#ifdef GROUND\n'+V060_WATER_GLSL.mask+'#endif\nvoid main(){\n#ifdef GROUND\nif(drowned(vR))discard;\n#endif\n}';
+ const depthF=head+'in vec3 vR;in vec2 vU;\n#if defined(CUT)||defined(HUMAN)\nuniform sampler2D uAlb;\n#endif\n#ifdef GROUND\n'+V060_WATER_GLSL.mask+'#endif\nvoid main(){\n#if defined(CUT)||defined(HUMAN)\nif(texture(uAlb,vU).a<.35)discard;\n#endif\n#ifdef GROUND\nif(drowned(vR))discard;\n#endif\n}';
  const shadow=`
 uniform sampler2DArrayShadow uShadow;uniform mat4 uSM[3];uniform vec3 uTexel;uniform float uShadowN,uShadowSize;
 #ifdef PCSS
@@ -99,7 +127,7 @@ float sunShadow(vec3 r,vec3 n,float dither){for(int i=0;i<3;i++){if(float(i)>=uS
  for(int k=0;k<SHADOW_TAPS;k++){float t=(float(k)+.5)/float(SHADOW_TAPS),w=float(k)*2.39996+a;s+=texture(uShadow,vec4(p.xy+vec2(cos(w),sin(w))*sqrt(t)*wide/uShadowSize,float(i),p.z-.00035));}
  s/=float(SHADOW_TAPS);return i==int(uShadowN)-1?mix(s,1.,smoothstep(.42,.485,max(e.x,e.y))):s;}return 1.;}
 `;
- const sceneF=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read+'#endif\n'+common+shadow+drown+`
+ const sceneF=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)&&!defined(ASSET)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read+'#endif\n'+common+shadow+drown+`
 #ifdef MATS
 flat in float vMat,vFront;flat in vec2 vTurn;flat in vec3 vDim;flat in vec2 vOff;
 vec3 unturn(vec3 p){return vec3(vTurn.x*p.x+vTurn.y*p.z,p.y,-vTurn.y*p.x+vTurn.x*p.z);}
@@ -115,6 +143,9 @@ layout(location=0)out vec4 o;
 uniform sampler2D uDetail;uniform float uIndoor,uEmis,uAnalytic,uRain;uniform vec4 uWet;uniform vec2 uEdge;uniform vec3 uWater,uFogC,uLegacyL;
 uniform vec3 uWristPos,uWristColor;uniform float uWristOn;uniform int uLights;uniform vec4 uLP[12];uniform vec3 uLC[12];
 uniform float uMirror;
+#ifdef ASSET
+uniform sampler2D uAlb,uNor,uOrm;
+#endif
 #ifndef GROUND
 #ifndef ROAD
 uniform vec3 uDetailCam;
@@ -127,9 +158,27 @@ void main(){
 #ifdef GROUND
  if(drowned(vR))discard;
 #endif
- float dist=length(vR);vec3 V=-vR/max(dist,1e-4),N=normalize(vN);if(dot(N,V)<0.)N=-N;
+ float dist=length(vR);vec3 V=-vR/max(dist,1e-4),N=normalize(vN);
+#ifndef CUT
+ if(dot(N,V)<0.)N=-N;
+#endif
 #ifdef LEAF
  float tuft=0.;{vec3 p=vD;vec4 t=texture(uDetail,p.xy*.46),u=texture(uDetail,p.zy*.46+.37),w=texture(uDetail,p.xz*.5+.71);tuft=(t.a+u.a+w.a)/3.;float edge=1.-abs(dot(N,V)),near=1.-smoothstep(60.,170.,dist);if(tuft<.5+(.09*edge-.075)*1.6*near-.02&&near>.02)discard;N=normalize(N+(vec3(t.x,u.y,w.x)-.5)*2.6*mix(.35,1.,near)+vec3(0.,.35,0.));}
+#endif
+#ifdef ASSET
+ // Modèle texturé : couleur, relief tangent reconstruit des dérivées, occlusion, rugosité, métal.
+ vec4 tx=texture(uAlb,vD.xy);vec3 orm=texture(uOrm,vD.xy).rgb;
+#ifdef CUT
+ {vec2 z=fwidth(vD.xy)*vec2(textureSize(uAlb,0));if(tx.a*(1.+.10*max(log2(max(z.x,z.y)),0.))<.5)discard;}
+#endif
+#ifdef HUMAN
+ if(tx.a<.45)discard;vec3 hm=texture(uNor,vD.xy).xyz;
+#endif
+ vec3 aN=N;{vec3 dx=dFdx(vR),dy=dFdy(vR);vec2 ux=dFdx(vD.xy),uy=dFdy(vD.xy);vec3 p=cross(dy,N),q=cross(N,dx),t=p*ux.x+q*uy.x,b=p*ux.y+q*uy.y;float m=max(dot(t,t),dot(b,b));vec3 n=texture(uNor,vD.xy).xyz*2.-1.;
+#ifdef HUMAN
+ n.z=sqrt(max(1.-dot(n.xy,n.xy),.05));
+#endif
+ if(m>1e-20)aN=normalize(N*max(n.z,.15)+(t*n.x-b*n.y)/sqrt(m));}
 #endif
  vec3 a=abs(vON);vec2 uv=a.y>=max(a.x,a.z)?vD.xz:a.x>a.z?vD.zy:vD.xy;
  vec4 d1=texture(uDetail,uv/8.),d2=texture(uDetail,uv.yx+.31);
@@ -137,6 +186,17 @@ void main(){
  vec3 base=pow(max(vC,vec3(0.)),vec3(2.2));base=mix(vec3(lum(base)),base,.86);bool water=false;float gloss=0.,metal=0.,shine=0.,soft=0.;
 #if !defined(SKIN)&&!defined(HELD)&&!defined(BEVEL)
  water=distance(vC,uWater)<.012&&N.y>.9;
+#endif
+#ifdef ASSET
+ base=pow(tx.rgb,vec3(2.2));
+#ifdef HUMAN
+ base*=mix(vec3(1.),mix(vec3(lum(pow(vC,vec3(2.2)))),pow(vC,vec3(2.2)),.68)*2.7,hm.z);if(orm.b>.5)soft=1.;
+#else
+ base*=vC;
+#ifndef CUT
+ metal=orm.b;
+#endif
+#endif
 #endif
 #if defined(BEVEL)||defined(HELD)
  // Métal peint ou nu : gris peu saturés ; l'usure éclaircit les arêtes.
@@ -168,7 +228,7 @@ void main(){
 #endif
   vec4 A=texture(uMatA,vec3(st,mat)),Bm=texture(uMatB,vec3(st,mat));mslope=(A.xy-.5)*3.;mao=A.a;mrough=Bm.g;
   // Deuxième échelle : casse la répétition au loin.
-  float wideT=texture(uDetail,q/23.+vOff*.37).b;base*=(.22+1.68*Bm.r)*mix(.70,1.20,Bm.a)*(.80+.44*wideT);
+  float wideT=texture(uDetail,q/23.+vOff*.37).b;vec3 Cm=texture(uMatC,vec3(st,mat)).rgb;float scan=texture(uMatC,vec3(st,mat)).a;base*=mix(vec3((.22+1.68*Bm.r)*mix(.70,1.20,Bm.a)),pow(Cm,vec3(2.2))*4.,scan)*(.80+.44*wideT);
   if(k==6){vec3 ru=vec3(.150,.062,.026)*(.6+.9*Bm.r);base=mix(base,ru,Bm.b*.80);metal=max(metal,(1.-Bm.b)*.35*step(max(vC.r,vC.b)-min(vC.r,vC.b),.09));shine=.3;}
   else if(k==7){base=mix(base,vec3(.21,.080,.028),.45)*mix(vec3(1.),vec3(1.35,1.05,.7),Bm.b);metal=.25*(1.-Bm.b);}
   else if(k==8){base=mix(base,vec3(.12,.058,.030)*(.5+Bm.r),Bm.b*.55);metal=max(metal,.45*(1.-Bm.b));shine=.3;}
@@ -232,13 +292,15 @@ gloss=m.a;
  else{
 #ifdef MATS
  float mk=emissive>.05?.25:1.;N=normalize(N-(mT*mslope.x+mB*mslope.y)*mk);rough=mrough;
+#elif defined(ASSET)
+ N=aN;rough=clamp(orm.g,.05,1.);
 #elif !defined(SKIN)
  vec2 b=(d1.xy-.5)*.35+(d2.xy-.5)*.3;N=normalize(N+(T*b.x+B*b.y)*(emissive>.05?0.:1.));base*=(.70+.42*d1.z+.22*d2.w)*mix(1.,.93+.14*d2.z,step(.5,N.y));
 #endif
   
 #ifdef MATS
   rough=mix(rough,rough*.72,metal);
-#else
+#elif !defined(ASSET)
   if(metal>.01||shine>.01)rough=mix(.52-.16*shine,.36+.22*d2.w,metal);
 #endif
 
@@ -254,7 +316,7 @@ gloss=m.a;
   if(uPoolY.x>-1e5&&uSunC.g>1e-5){float up=vR.y-uPoolY.x;vec2 e=max(abs(vR.xz-uPool.xy)-uPool.zw,0.);float k=smoothstep(3.2,0.,up)*step(-1.5,up)*smoothstep(4.,0.,length(e))*(1.-abs(G.y))*max(uL.y,0.);
    if(k>.01){vec3 w=vR+uDetailCam;sunl+=uSunC*k*max(caustic(vec2(w.x+w.z,w.y*.7+w.x*.3)*.55,uTime*.8)-.35,0.)*.45;}}
 #endif
-#ifdef SKIN
+#if defined(SKIN)||defined(HUMAN)
   // Diffusion sous la peau : le rouge voyage plus loin que le bleu, surtout où la courbure est forte.
   if(soft>.5){float cv=clamp(length(fwidth(G))/max(length(fwidth(vR)),1e-5)*.030,.15,1.);vec3 w=vec3(.50,.17,.08)*cv,q=max((vec3(nl)+w)/(1.+w),0.);sunl=uSunC*mix(sh,sqrt(sh),.35)*q*q*(3.-2.*q)*.5+uSunC*sh*q*.5;
    float back=pow(max(dot(-V,normalize(uL+N*.45)),0.),4.);sunl+=uSunC*sh*back*cv*vec3(.55,.13,.05);}
@@ -268,11 +330,20 @@ float up=N.y*.5+.5;vec3 bounce=(uAmbS+uSunC*max(uL.y,0.)*.55)*vec3(.20,.175,.135
 #ifdef LEAF
  sunl+=uSunC*pow(max(dot(-V,uL),0.),3.)*.35*vec3(.8,1.,.35)*step(1e-5,uSunC.g);amb*=.95+.7*tuft;
 #endif
+#ifdef CUT
+ sunl+=uSunC*(.10+.28*pow(max(dot(-V,uL),0.),4.))*vec3(.85,1.,.40)*step(1e-5,uSunC.g);amb*=.95;
+#endif
  amb*=vX.z;sunl*=vX.z;vec3 L=vec3(0.),Ls=vec3(0.);float ao_=1.;
 #ifdef MATS
  ao_=mix(1.,mao,1.-smoothstep(40.,120.,dist));amb*=ao_;sunl*=mix(1.,ao_,.45);
 #endif
+#ifdef ASSET
+ ao_=orm.r;amb*=ao_;sunl*=mix(1.,ao_,.3);
+#endif
  float a2=max(rough*rough,.004);a2*=a2;float nv=max(dot(N,V),1e-3);
+#ifdef CUT
+ nv=max(abs(dot(N,V)),.55);
+#endif
 
  for(int i=0;i<12;i++){if(i>=uLights)break;vec3 p=uLP[i].xyz-vR;float r=uLP[i].w,q=dot(p,p),f=max(1.-q*q/(r*r*r*r),0.);vec3 l=p*inversesqrt(q+1e-4),e=uLC[i]*f*f/(q+1.);float nl=dot(N,l);L+=e*max(nl*.8+.2,0.);if(nl>0.){float nh=max(dot(N,normalize(l+V)),0.),k=nh*nh*(a2-1.)+1.;Ls+=e*nl*min(a2/(3.1416*k*k),40.);}}
  vec3 wp=uWristPos-vR;float wd=length(wp);L+=uWristColor*(pow(max(0.,1.-wd/11.),1.65)*1.25*max(.12,dot(N,wp/max(wd,.01)))*uWristOn*vX.y);

@@ -49,9 +49,11 @@ jobs:
           node --test tests/expansion/cover.cjs
           node --test tests/expansion/fps_view.cjs
           node --test tests/expansion/materials_finishes.cjs
+          node --test tests/expansion/textured_models.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py
           python tests/expansion/materials_finishes_browser.py
+          python tests/expansion/textured_models_browser.py
 
       - name: Rapports et captures y compris en cas d echec
         if: always()

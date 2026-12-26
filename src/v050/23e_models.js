@@ -9,7 +9,7 @@ function v061TagHuman(draws,at,n,t,role,sit=false){
  if(role==='robot')return;const seed=v021Hash(n.id||n.name),mutant=/supermutant|cinderBearer/i.test(n.type||''),kind=mutant?'mutant':role;
  const skin=mutant?[.34,.47,.22]:role==='ghoul'?[.50,.43,.30]:n.skin||[[.64,.44,.31],[.8,.61,.43],[.40,.27,.2],[.7,.52,.38]][seed%4],cloth=n.color||[.31,.43,.41],dark=[.15,.17,.17],hair=[[.16,.10,.07],[.12,.13,.13],[.42,.39,.33],[.27,.19,.11]][(seed>>>4)%4];
  const wind=n.v021Windup?Math.min(1,n.v021Windup.elapsed/n.v021Windup.duration):0;
- v061Tag(draws,at,{kind,variant:seed%6,pos:n.pos.slice(),yaw:n.yaw||0,scale:n.scale||1,head:1.0,pose:{phase:t*7+seed%13,walk:n.moving?1:0,strike:wind,sit,hunch:role==='ghoul'?.22:0,breathe:settings.reduceMotion?0:Math.sin(t*1.6+seed%7)*.004,look:settings.reduceMotion||n.moving?0:Math.sin(t*.35+seed%17)*.16},
+ v061Tag(draws,at,{entity:n,time:t,seed,cast:v080Cast(n,kind,seed),cloth,kind,variant:seed%6,pos:n.pos.slice(),yaw:n.yaw||0,scale:n.scale||1,head:1.0,pose:{phase:t*7+seed%13,walk:n.moving?1:0,strike:wind,sit,hunch:role==='ghoul'?.22:0,breathe:settings.reduceMotion?0:Math.sin(t*1.6+seed%7)*.004,look:settings.reduceMotion||n.moving?0:Math.sin(t*.35+seed%17)*.16},
   palette:{skin,face:skin,cloth,striped:cloth,trousers:cMix(cloth,dark,.62),leather:[.27,.18,.11],sole:[.10,.09,.08],lip:cMix(skin,[.50,.17,.15],.38),sore:cMix(skin,[.42,.12,.10],.55),hair,eye:role==='ghoul'?[.66,.62,.42]:[.80,.78,.73],coat:[.76,.75,.68],apron:[.42,.27,.15],helmet:[.74,.52,.16],armor:cMix([.27,.31,.24],cloth,.18),tie:[.42,.14,.11],beanie:[.13,.20,.27],pack:[.40,.32,.20],roll:[.50,.43,.28]}});
 }
 /* Espèces de la bible : la sculpture suit le plan de corps et les signes distinctifs. */
@@ -55,7 +55,7 @@ function v063Ridge(nx,nz,seed){const p=[],c=[],n=[],i=[],S=(x,y)=>{const f=(a,b)
 function v061Classify(d){const s=d.scale,c=d.color;if(!s||!c||(d.emissive||0)>0||(d.alpha??1)<1||!['sphere','cone'].includes(d.mesh))return'';const m=Math.min(...s);if(d.mesh==='cone'&&(m>12||m>2.5&&s[1]>6&&(Math.max(...c)-Math.min(...c))/Math.max(...c)<.28))return'mount';if(m<.38)return'';const green=c[1]>=c[0]*.98&&c[1]>c[2]*1.12;if(green)return d.mesh==='cone'?'conifer':'leaf';return d.mesh==='sphere'&&s[1]<s[0]*.8&&Math.max(...c)-Math.min(...c)<.2?'rock':'';}
 
 class V061Models{
- constructor(pipe){this.pipe=pipe;const gl=this.gl=pipe.gl,r=pipe.r,L=(...a)=>r.createMesh(v061Lump(...a));this.rigs=new Map();this.stats={built:0,ms:0,drawn:0,queued:0};
+ constructor(pipe){this.pipe=pipe;this.humans=new V080Humans(pipe.assets);const gl=this.gl=pipe.gl,r=pipe.r,L=(...a)=>r.createMesh(v061Lump(...a));this.rigs=new Map();this.stats={built:0,ms:0,drawn:0,queued:0};
   this.data=new Float32Array(V061_SLOTS*4*V061_ROWS*4);this.bones=pipe.tex2D(V061_SLOTS*4,V061_ROWS,gl.RGBA32F,gl.NEAREST);
   this.cube=r.createMesh(v061BevelCube());this.cyl=[r.createMesh(v061BevelCylinder(28)),r.createMesh(v061BevelCylinder(14))];this.cube.bevel=true;this.cyl.forEach(m=>m.bevel=true);
   this.kinds={leaf:[L('leaf',18,26),L('leaf',10,14),L('leaf',6,8)],conifer:[L('conifer',32,28),L('conifer',16,14),L('conifer',8,8)],rock:[L('rock',16,22),L('rock',9,12),L('rock',5,7)],...Object.fromEntries([1,2,3].map(k=>['mount'+k,[[150,44],[90,28],[44,14]].map(([x,z])=>r.createMesh(v063Ridge(x,z,k*3.7)))]))};}
@@ -72,7 +72,9 @@ class V061Models{
  /* Répartit les pièces étiquetées : sculpture prête et complète, sinon pièces d'origine. */
  resolve(tagged,prims,cam,leaves=prims){const actors=[],queue=[],S=MistralSculpt;let row=0;const back=items=>{for(const i of items)prims.push(i);};
   const list=[...tagged].map(([t,items])=>({t,items,q:Math.hypot(t.pos[0]-cam[0],t.pos[1]-cam[1],t.pos[2]-cam[2])})).sort((a,b)=>a.q-b.q);
-  for(const{t,items,q}of list){if(q>V061_NEAR||items.length!==t.count||row>=V061_ROWS){back(items);continue;}const r=this.want(t);if(r.ready==='vide'){back(items);continue;}if(!r.ready){queue.push({r,q});back(items);continue;}
+  for(const{t,items,q}of list){if(items.length!==t.count||row>=V061_ROWS){back(items);continue;}
+   if(t.cast&&q<V080_HUMAN.near){const at=t.pos.map((v,i)=>v-cam[i]),a=this.humans.write(t,at,row,this.data);if(a){actors.push({parts:[],human:a,row,cloth:t.cloth,rel:[at[0],at[1]+.9*t.scale,at[2]],radius:1.7*t.scale,visible:Math.max(...items.map(i=>i.visible)),ambient:items.reduce((n,i)=>n+i.ambient,0)/items.length,q,glow:items.some(i=>i.d.color!==i.d.v061Color)});row++;continue;}}
+   if(q>V061_NEAR){back(items);continue;}const r=this.want(t);if(r.ready==='vide'){back(items);continue;}if(!r.ready){queue.push({r,q});back(items);continue;}
    const rig=r.rig,mark=new Set(items.filter(i=>i.d.color!==i.d.v061Color).map(i=>i.d.v025Part)),glow=mark.size?items.find(i=>mark.has(i.d.v025Part)).d.color:null,visible=Math.max(...items.map(i=>i.visible)),ambient=items.reduce((n,i)=>n+i.ambient,0)/items.length,at=t.pos.map((v,i)=>v-cam[i]);let bones;
    if(rig.auto){const pieces=items.map(i=>i.d);bones=S.autoPose(rig,pieces,cam);for(const i of rig.loose)prims.push(items[i]);}else{const base=S.root(at,t.yaw,t.scale);bones=S.pose(rig,t.kind,t.pose).map(m=>S.mul(base,m));
     for(const e of rig.extras){const s=e.scale.map(v=>v*t.scale),rel=S.apply(bones[e.bone],e.pos),hot=e.warn&&t.pose.strike>0,color=hot?[1,.30,.15]:typeof e.color==='string'?t.palette[e.color]:e.color;(e.leaf?leaves:prims).push({d:{mesh:e.mesh,color,rotY:t.yaw+(e.yaw||0),emissive:hot?.95:e.emissive||0,...(e.leaf?{v061Kind:'leaf'}:{})},s,rel,radius:Math.hypot(...s)*.5,visible,ambient,alpha:1});}}

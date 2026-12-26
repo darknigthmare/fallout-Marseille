@@ -34,7 +34,7 @@ const MistralMaterials=(()=>{
   const R=Math.hypot(s[0],s[2])/2+.8;let n=0;for(const o of w.staticDraws||[]){const q=o.scale;if(!q||o===d||Math.max(...q)>4||q[1]<.5||Math.abs(o.pos[1]-d.pos[1])>s[1]/2)continue;if(Math.hypot(o.pos[0]-d.pos[0],o.pos[2]-d.pos[2])<R&&++n>5)return false;}return true;}
  const list=a=>a.map(v=>v.toFixed(4)).join();
  const read=`
-uniform mediump sampler2DArray uMatA,uMatB;uniform float uRelief;
+uniform mediump sampler2DArray uMatA,uMatB,uMatC;uniform float uRelief;
 const float MS[16]=float[16](${list(SIZE)}),MD[16]=float[16](${list(DEPTH)});
 float matAuto(vec3 c,vec3 n){float v=max(c.r,max(c.g,c.b)),s=(v-min(c.r,min(c.g,c.b)))/max(v,.02),q=c.g/max(c.r,.01);bool top=n.y>.55;
  if(v<.24)return top?8.:6.;if(s<.165)return v>.60?1.:v<.335||c.g>c.r+.008?(top?2.:6.):2.;
@@ -75,11 +75,11 @@ void main(){vec4 c=texture(uH,vUV);float e=1./float(textureSize(uH,0).x),k=uDept
  a=vec4(clamp(s/3.+.5,0.,1.),c.r,clamp(1.-ao/20.*2.6,.18,1.));b=vec4(c.g,c.b,c.a,clamp(.5+(c.r-m/20.)*1.8,0.,1.));}`;
  /* Fabrique les deux tableaux de textures ; une seule fois par contexte. */
  function build(pipe,n){const gl=pipe.gl,G=V059_GLSL,mk=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(n)+1,gl.RGBA8,n,n,16);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const a=gl.getExtension('EXT_texture_filter_anisotropic');if(a)gl.texParameterf(gl.TEXTURE_2D_ARRAY,a.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(a.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t;};
-  const A=mk(),B=mk(),tmp=pipe.tex2D(n,n,gl.RGBA16F),f=gl.createFramebuffer(),make=pipe.program('matière',G.full,G.head+makeF),map=pipe.program('relief',G.full,G.head+mapF);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tmp);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);
+  const A=mk(),B=mk(),C=mk(),tmp=pipe.tex2D(n,n,gl.RGBA16F),f=gl.createFramebuffer(),make=pipe.program('matière',G.full,G.head+makeF),map=pipe.program('relief',G.full,G.head+mapF);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tmp);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);
   pipe.flat();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,n,n);
   for(let i=0;i<16;i++){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tmp,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,null,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.useProgram(make.p);make.u.uLayer(i);gl.drawArrays(gl.TRIANGLES,0,3);
    gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,A,0,i);gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,B,0,i);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);pipe.use(map,[{uH:tmp,uTexel:SIZE[i]/n,uDepth:DEPTH[i]}]);gl.drawArrays(gl.TRIANGLES,0,3);}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(tmp);for(const t of[A,B]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);}return{uMatA:A,uMatB:B};}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(tmp);for(const t of[A,B]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);}gl.bindTexture(gl.TEXTURE_2D_ARRAY,C);/* C : couleur scannée, vide (alpha 0) tant que 23k n'a rien chargé */return{uMatA:A,uMatB:B,uMatC:C};}
  return{ID,SIZE,DEPTH,family,of,facade,read,build};
 })();
 if(typeof module!=='undefined')module.exports=MistralMaterials;
