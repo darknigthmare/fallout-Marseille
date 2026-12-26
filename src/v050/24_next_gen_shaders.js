@@ -277,11 +277,14 @@ void main(){
    #define LOCK(f,l) (texture(uDetail,vec2(vD.y*f,vD.z*l)+lie).a*T.x+texture(uDetail,vec2(vD.x*f,vD.z*l)+lie).a*T.y+texture(uDetail,vec2(vD.x*f,vD.y*l)).a*T.z)
    float a=LOCK(7.,1.1),b=LOCK(19.,2.6),patch_=texture(uDetail,vD.zy*.9+vD.xx*.3).b;e=(a*.6+b*.4)*.011;
    base*=mix(1.,(.42+1.05*a)*(.66+.62*b),.35+.65*close)*(.80+.40*patch_);shine=.12;soft=.4;}
+  else if(kind>11.5){ // membrane d'aile : nervures fines, irisation, lumière traversante
+   vec3 q=vec3(vD.x*17.+vD.z*3.,0.,vD.z*8.5),id=floor(q),f=q-id;float a=9.,b=9.;for(int i=0;i<9;i++){vec2 c=vec2(i%3-1,i/3-1),r=fract(sin(vec2(dot(id.xz+c,vec2(127.1,311.7)),dot(id.xz+c,vec2(269.5,183.3))))*43758.5453),v=c+.2+.6*r-f.xz;float l=length(v);if(l<a){b=a;a=l;}else b=min(b,l);}
+   float w=length(fwidth(q.xz)),vein=(1.-smoothstep(.05,.09+w,b-a))*(1.-smoothstep(.5,1.4,w)),fr=pow(1.-abs(dot(N,V)),2.);base=mix(base*1.12+(.5+.5*cos(6.28*(fr*1.3+vD.z*1.5+vec3(0.,.33,.67))))*(.05+.22*fr),base*.24,vein);e=vein*.0012;soft=1.;shine=1.6;}
   else if(kind<10.5){ // écailles et chitine : cellules dans le volume, donc sans couture
-   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
+   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(kind>9.1?21.:46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
    vec3 o=step(.5,f)*2.-1.;for(int i=0;i<8;i++){vec3 c=vec3(i&1,(i>>1)&1,(i>>2)&1)*o,r=fract(sin(vec3(dot(id+c,vec3(127.1,311.7,74.7)),dot(id+c,vec3(269.5,183.3,246.1)),dot(id+c,vec3(113.5,271.9,124.6))))*43758.5453),v=c+.25+.5*r-f;float l=dot(v,v);if(l<d1_){d2_=d1_;d1_=l;tone=r.x;}else d2_=min(d2_,l);}
    float rim=sqrt(d2_)-sqrt(d1_),w=min(length(fwidth(q)),1.),far=1.-smoothstep(.35,1.,w);
-   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*.0016*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
+   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*(kind>9.1?.0042:.0016)*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
    else{float seg=abs(fract(vD.z/.105+.08*sin(vD.x*9.))-.5)*2.,g=smoothstep(.0,.16+fwidth(vD.z)*12.,1.-seg),pit=texture(uDetail,vec2(side,vD.z)*9.).a;e=(g*.004+pit*.0004)*far;
     base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;}}
   else{ // plumage : rangs imbriqués, rachis et liseré clair

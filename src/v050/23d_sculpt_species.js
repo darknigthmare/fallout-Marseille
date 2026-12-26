@@ -2,7 +2,7 @@
    que l'assemblage d'origine, qui reste seul lu par le tir, l'IA et la sauvegarde.
    S : fabrique de 23d_sculpt.js ; la fonction part telle quelle dans le Worker. */
 function v063SculptSpecies(S){
- const{ell,cap,box,cut,hole,strap,mul,apply,move,rx,ry,rz}=S,{sin,cos,PI,max,min,abs,sqrt}=Math,TAU=PI*2,both=f=>{f(-1);f(1);};
+ const{ell,cap,box,cut,hole,strap,mul,apply,move,rx,ry,rz}=S,{sin,cos,PI,max,min,abs,sqrt,hypot}=Math,TAU=PI*2,both=f=>{f(-1);f(1);};
  /* Rotation d'une forme autour de c : roulis, puis tangage, puis lacet. */
  function turn(s,c,ax=0,ay=0,az=0){const M=mul(mul(ry(c,ay),rx(c,ax)),rz(c,az)),K=mul(mul(rz(c,-az),rx(c,-ax)),ry(c,-ay)),at=s.at,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<8;i++){const p=apply(M,[0,1,2].map(j=>s.box[i>>j&1][j]));p.forEach((v,j)=>{lo[j]=min(lo[j],v);hi[j]=max(hi[j],v);});}return{...s,box:[lo,hi],at:(x,y,z)=>at(K[0]*x+K[1]*y+K[2]*z+K[3],K[4]*x+K[5]*y+K[6]*z+K[7],K[8]*x+K[9]*y+K[10]*z+K[11])};}
  const shift=(s,d)=>{const at=s.at;return{...s,box:s.box.map(b=>b.map((v,i)=>v+d[i])),at:(x,y,z)=>at(x-d[0],y-d[1],z-d[2])};};
@@ -23,6 +23,8 @@ function v063SculptSpecies(S){
 
  const P={};
  /* ---------- Insectes, chenille, limace ---------- */
+ /* Voile d'épaisseur constante : un ellipsoïde aplati se déchire sur les bords au pas du maillage. */
+ const sheet=(b,c,[a,t,d])=>({...ell(b,'wing',c,[a,t,d],.003),at(x,y,z){x-=c[0];z-=c[2];const q=hypot(x/a,z/d),g=hypot(x/a/a,z/d/d),e=g<1e-6?-min(a,d):q*(q-1)/g;return hypot(max(e+t,0),y-c[1])-t;}});
  P.bug=L=>{const k=kit(),{A,X}=k;
   if(L.worm){const root=body(k),n=7,seg=[];let prev=root;for(let i=n-1;i>=0;i--){const z=-.5+i*.2,j=i,b=k.B(i?'body':'head',prev,o=>mul(move(sin((o.t||0)*4+j)*.012,max(0,sin((o.t||0)*4+j*.9))*.035*(.4+(o.walk||0)*.6),0),i?move(0,0,0):rx([0,.28,-.4],(o.strike||0)*.3)));seg[i]=b;}
    if(L.bare){for(let i=0;i<n;i++){const z=-.5+i*.2,r=.19*sqrt(max(.12,1-((i-2.6)/4.6)**2));A.push(ell(seg[i],'skin',[0,r*.95,z],[r,r,.17],.09,{fold:.006}),ell(seg[i],'belly',[0,.045,z],[r*1.12,.045,.17],.04));for(let j=0;j<4;j++)A.push(ell(seg[i],'dark',[(j-1.5)*r*.45,r*1.7,z+(j%2)*.08],[.028,.022,.035],.02));}A.push(ell(seg[1],'dark',[0,.27,-.24],[.17,.10,.20],.05,{fold:.008}),hole(ell(seg[1],'dark',[.15,.27,-.18],[.03,.03,.04],.012)));both(s=>{A.push(cap(seg[0],'skin',[s*.06,.30,-.58],[s*.12,.52,-.68],.030,.020,.03),cap(seg[0],'skin',[s*.05,.16,-.66],[s*.08,.14,-.78],.022,.014,.02));X(seg[0],'sphere',[s*.12,.535,-.685],[.06,.06,.06],[.05,.05,.04]);});return k.end(.0125);}
@@ -43,7 +45,7 @@ function v063SculptSpecies(S){
   if(L.antenna){A.push(...tube(root,'steel',[[0,y+h*.9,.12],[0,y+.92,.12]],.016,.012,.004),disc(root,'steel',[0,y+h+.02,.12],.06,.04,1));for(let i=0;i<3;i++)A.push(cap(root,'steel',[-.10+i*.02,y+.55+i*.12,.12],[.10-i*.02,y+.55+i*.12,.12],.0095,.0095,.003));X(root,'sphere',[0,y+.97,.12],[.08,.08,.08],[1,.35,.2],.7);}
   if(L.siren){A.push(cap(abd,'steel',[0,y+.2,.2],[0,y+.52,.2],.05,.045,.006),box(abd,'steel',[0,y+.30,.2],[.16,.12,.16],.02,.006));both(s=>{A.push(cap(abd,'paint',[s*.04,y+.60,.19],[s*.24,y+.62,.10],.045,.115,.006),hole(ell(abd,'dark',[s*.32,y+.625,.055],[.09,.085,.09],.006)));});X(abd,'sphere',[0,y+.70,.2],[.1,.1,.1],[1,.3,.15],.5,{warn:1});}
   if(L.wing)both(s=>{const g=s<0?'arm_l':'arm_r',j=[s*.12,y+h*.85,-.02];for(const q of[0,1]){const b=k.B(g,root,hov?o=>mul(rz(j,s*(sin((o.t||0)*46+q*.8)*.42+.18)),move(0,0,0)):o=>rz(j,s*((sin((o.t||0)*30)*.05+.25)*(o.walk||0)+(o.strike||0)*.2)));
-    const len=hov?(q?.24:.34):(q?.34:.50),c=[j[0]+s*(hov?len*.95:.05+q*.05),j[1]+(hov?.03-q*.02:.015-q*.03),j[2]+(hov?.05+q*.12:len*.86)],w=turn(ell(b,'wing',c,hov?[len,.0095,.105]:[.155,.0105,len],.003),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42);A.push(w,turn(cap(b,'dark',j,hov?[j[0]+s*len*1.7,c[1],c[2]-.095]:[c[0]+s*.12,c[1],j[2]+len*1.5],.016,.009,.006),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42));if(!hov)for(let v=0;v<2;v++)A.push(turn(cap(b,'dark',[j[0]+s*.01,c[1],j[2]+.08],[c[0]+s*(.05-v*.12),c[1],j[2]+len*(1.55+v*.15)],.0125,.0095,.004),j,0,s*.13,s*-.42));}});
+    const len=hov?(q?.24:.34):(q?.34:.50),c=[j[0]+s*(hov?len*.95:.05+q*.05),j[1]+(hov?.03-q*.02:.015-q*.03),j[2]+(hov?.05+q*.12:len*.86)],w=turn(sheet(b,c,hov?[len,.012,.105]:[.155,.012,len]),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42);A.push(w,turn(cap(b,'dark',j,hov?[j[0]+s*len*1.7,c[1],c[2]-.095]:[c[0]+s*.12,c[1],j[2]+len*1.5],.016,.009,.006),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42));if(!hov)for(let v=0;v<2;v++)A.push(turn(cap(b,'dark',[j[0]+s*.01,c[1],j[2]+.08],[c[0]+s*(.05-v*.12),c[1],j[2]+len*(1.55+v*.15)],.0125,.0095,.004),j,0,s*.13,s*-.42));}});
   if(L.glow&&!L.tymbal)for(let i=0;i<3;i++)X(abd,'sphere',[0,y+h*.95,.22+i*.16],[.07,.05,.07],'glow',.6,{warn:1});
   both(s=>{for(let i=0;i<3;i++){const z=-.17+i*.15,u=i-1,zone=['fore_','leg_','back_'][i]+(s<0?'l':'r');if(hov)insectLeg(k,root,zone,i,[s*.10,y-.12,z],[s*.24,y-.10,z+u*.1],[s*.20,y-.42,z+u*.16+.08],.022,{bare:1});else insectLeg(k,root,zone,i,[s*.15*fat,y-h*.35,z],[s*(.33+.05*fat),y*1.05+.07,z+u*.13],[s*(.50+.05*fat),.015,z+u*.24],L.flat?.024:.032);}});
   return k.end(.0125);};

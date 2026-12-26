@@ -25,4 +25,5 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 
 - **Façades** (`23k_assets.js`, `build_craft.py`) : persiennes, portes et génoises posées sur les ouvertures déjà dessinées des lieux d'instance. Le bâti relevé de la carte n'est pas modifié.
 - **Créatures** (`v084Coat` dans `23e_models.js`, shader `24_next_gen_shaders.js`) : quatre matières calculées dans le volume du corps, donc sans couture ni image : pelage, écailles, chitine, plumage. Avant, les bêtes portaient la peau et le tissu des humains. Plantes, méduses, agrégats et machines gardent leur matière.
+- **Ailes d'insectes** : voile d'épaisseur constante, nervures et irisation calculées. **Écorcheur calcaire** : pectoraux, plastron en lames, plaques d'épaule et de cuisse, ergots ; grandes écailles.
 - Le relief s'efface entre 5 et 18 m ; formes, zones de tir et équilibrage inchangés.

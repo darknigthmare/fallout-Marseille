@@ -20483,6 +20483,14 @@ const v061SculptFactory=()=>{
    for(let c=-1;c<3;c++){const b=[w[0]+c*.042-.02*s,w[1]-.10,w[2]-.08],m=[b[0]*1.02,b[1]-.17,b[2]-.10];A.push(cap(bone(s,1),'claw',b,m,.026,.019,.008),cap(bone(s,1),'claw',m,[m[0],m[1]-.18,m[2]+.01],.019,.004,.004));}
    F.push(cap(2,'claw',[s*.12,2.28,-.50],[s*.27,2.40,-.36],.052,.040,.02),cap(2,'claw',[s*.27,2.40,-.36],[s*.33,2.62,-.40],.040,.024,.02),cap(2,'claw',[s*.33,2.62,-.40],[s*.29,2.78,-.52],.024,.005,.01),cap(2,S,[s*.05,2.245,-.74],[s*.135,2.27,-.60],.030,.030,.03),hole(ell(2,S,[s*.105,2.205,-.70],[.035,.022,.03],.01)),hole(ell(2,'nose',[s*.035,2.14,-.935],[.014,.012,.02],.006)));extras.push({bone:2,mesh:'sphere',pos:[s*.10,2.205,-.675],scale:[.05,.05,.05],color:'eye',emissive:.25});
    for(let c=0;c<4;c++)F.push(cap(2,'claw',[s*(.075-c*.008),2.075,-.70-c*.055],[s*(.075-c*.008),2.015,-.70-c*.055],.013,.003,.003));}
+  /* Masses lisibles : pectoraux, dorsaux, plastron en lames, plaques d'épaule et de cuisse, ergots. */
+  for(let i=0;i<6;i++)A.push(ell(i<1?0:1,'belly',[0,1.24+i*.115,-.165-sin(i*.62)*.055],[.215-abs(i-3)*.018,.048,.11],.008));
+  for(const s of[-1,1]){const o=side(J.sho,s),e=side(J.elb,s),w=side(J.wri,s),h=side(J.hip,s),k=side(J.knee,s),a=side(J.ankle,s);
+   A.push(ell(1,S,[s*.19,1.83,-.34],[.19,.13,.10],.018,{fold:f}),ell(1,S,[s*.30,1.58,.06],[.13,.30,.19],.025,{fold:f}),cap(1,S,[s*.10,2.06,-.42],[s*.30,1.94,-.16],.060,.075,.02));
+   for(let i=0;i<3;i++)A.push(ell(bone(s,0),D,[o[0]+s*(.05+i*.030),o[1]+.09-i*.105,o[2]+.01],[.150-i*.018,.075,.165-i*.02],.008,{fold:f}),ell(bone(s,2),D,[h[0]+s*(.095+i*.010),1.12-i*.13,.0-i*.035],[.105,.090,.165-i*.02],.008,{fold:f}));
+   A.push(ell(bone(s,0),S,[(o[0]+e[0])/2,(o[1]+e[1])/2,-.17],[.085,.17,.075],.02,{fold:f}),ell(bone(s,3),S,[a[0],(k[1]+a[1])/2+.06,.06],[.085,.17,.09],.02,{fold:f}),ell(bone(s,3),D,[k[0],k[1]+.02,k[2]-.085],[.080,.10,.055],.008));
+   for(let i=0;i<4;i++){const u=.12+i*.22,p=e.map((v,j)=>v+(w[j]-v)*u);A.push(cap(bone(s,1),'claw',[p[0]+s*.05,p[1]+.02,p[2]+.05],[p[0]+s*.13,p[1]+.07,p[2]+.15-i*.015],.030,.005,.01));}
+   F.push(cap(2,D,[s*.055,2.275,-.70],[s*.15,2.30,-.50],.036,.045,.010,{fold:.003}),ell(2,S,[s*.115,2.09,-.56],[.050,.075,.11],.015,{fold:.003}));}
   F.push(ell(2,S,[0,2.20,-.52],[.17,.16,.19],.06,{fold:.004}),cap(2,S,[0,2.17,-.62],[0,2.11,-.88],.115,.070,.06,{fold:.003}),cap(2,'belly',[0,2.02,-.56],[0,1.985,-.82],.085,.055,.012),hole(cap(2,'nose',[0,2.045,-.92],[0,2.06,-.62],.018,.02,.01)));
   return{meshes:[{shapes:A,cell:.024},{shapes:F,cell:.0135}],extras,zones:[...ZONES,'tail'],near:(a,b)=>linked(a,b)||min(a,b)===0&&max(a,b)===13,bones:14};}
  function titanPose(o){const b=humanPose({...o,phase:(o.phase||0)*.8},TITAN);b[13]=mul(b[0],ry([0,1.18,.26],sin((o.phase||0)*.5)*.22));return b;}
@@ -20568,7 +20576,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=MistralSculpt;
    que l'assemblage d'origine, qui reste seul lu par le tir, l'IA et la sauvegarde.
    S : fabrique de 23d_sculpt.js ; la fonction part telle quelle dans le Worker. */
 function v063SculptSpecies(S){
- const{ell,cap,box,cut,hole,strap,mul,apply,move,rx,ry,rz}=S,{sin,cos,PI,max,min,abs,sqrt}=Math,TAU=PI*2,both=f=>{f(-1);f(1);};
+ const{ell,cap,box,cut,hole,strap,mul,apply,move,rx,ry,rz}=S,{sin,cos,PI,max,min,abs,sqrt,hypot}=Math,TAU=PI*2,both=f=>{f(-1);f(1);};
  /* Rotation d'une forme autour de c : roulis, puis tangage, puis lacet. */
  function turn(s,c,ax=0,ay=0,az=0){const M=mul(mul(ry(c,ay),rx(c,ax)),rz(c,az)),K=mul(mul(rz(c,-az),rx(c,-ax)),ry(c,-ay)),at=s.at,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<8;i++){const p=apply(M,[0,1,2].map(j=>s.box[i>>j&1][j]));p.forEach((v,j)=>{lo[j]=min(lo[j],v);hi[j]=max(hi[j],v);});}return{...s,box:[lo,hi],at:(x,y,z)=>at(K[0]*x+K[1]*y+K[2]*z+K[3],K[4]*x+K[5]*y+K[6]*z+K[7],K[8]*x+K[9]*y+K[10]*z+K[11])};}
  const shift=(s,d)=>{const at=s.at;return{...s,box:s.box.map(b=>b.map((v,i)=>v+d[i])),at:(x,y,z)=>at(x-d[0],y-d[1],z-d[2])};};
@@ -20589,6 +20597,8 @@ function v063SculptSpecies(S){
 
  const P={};
  /* ---------- Insectes, chenille, limace ---------- */
+ /* Voile d'épaisseur constante : un ellipsoïde aplati se déchire sur les bords au pas du maillage. */
+ const sheet=(b,c,[a,t,d])=>({...ell(b,'wing',c,[a,t,d],.003),at(x,y,z){x-=c[0];z-=c[2];const q=hypot(x/a,z/d),g=hypot(x/a/a,z/d/d),e=g<1e-6?-min(a,d):q*(q-1)/g;return hypot(max(e+t,0),y-c[1])-t;}});
  P.bug=L=>{const k=kit(),{A,X}=k;
   if(L.worm){const root=body(k),n=7,seg=[];let prev=root;for(let i=n-1;i>=0;i--){const z=-.5+i*.2,j=i,b=k.B(i?'body':'head',prev,o=>mul(move(sin((o.t||0)*4+j)*.012,max(0,sin((o.t||0)*4+j*.9))*.035*(.4+(o.walk||0)*.6),0),i?move(0,0,0):rx([0,.28,-.4],(o.strike||0)*.3)));seg[i]=b;}
    if(L.bare){for(let i=0;i<n;i++){const z=-.5+i*.2,r=.19*sqrt(max(.12,1-((i-2.6)/4.6)**2));A.push(ell(seg[i],'skin',[0,r*.95,z],[r,r,.17],.09,{fold:.006}),ell(seg[i],'belly',[0,.045,z],[r*1.12,.045,.17],.04));for(let j=0;j<4;j++)A.push(ell(seg[i],'dark',[(j-1.5)*r*.45,r*1.7,z+(j%2)*.08],[.028,.022,.035],.02));}A.push(ell(seg[1],'dark',[0,.27,-.24],[.17,.10,.20],.05,{fold:.008}),hole(ell(seg[1],'dark',[.15,.27,-.18],[.03,.03,.04],.012)));both(s=>{A.push(cap(seg[0],'skin',[s*.06,.30,-.58],[s*.12,.52,-.68],.030,.020,.03),cap(seg[0],'skin',[s*.05,.16,-.66],[s*.08,.14,-.78],.022,.014,.02));X(seg[0],'sphere',[s*.12,.535,-.685],[.06,.06,.06],[.05,.05,.04]);});return k.end(.0125);}
@@ -20609,7 +20619,7 @@ function v063SculptSpecies(S){
   if(L.antenna){A.push(...tube(root,'steel',[[0,y+h*.9,.12],[0,y+.92,.12]],.016,.012,.004),disc(root,'steel',[0,y+h+.02,.12],.06,.04,1));for(let i=0;i<3;i++)A.push(cap(root,'steel',[-.10+i*.02,y+.55+i*.12,.12],[.10-i*.02,y+.55+i*.12,.12],.0095,.0095,.003));X(root,'sphere',[0,y+.97,.12],[.08,.08,.08],[1,.35,.2],.7);}
   if(L.siren){A.push(cap(abd,'steel',[0,y+.2,.2],[0,y+.52,.2],.05,.045,.006),box(abd,'steel',[0,y+.30,.2],[.16,.12,.16],.02,.006));both(s=>{A.push(cap(abd,'paint',[s*.04,y+.60,.19],[s*.24,y+.62,.10],.045,.115,.006),hole(ell(abd,'dark',[s*.32,y+.625,.055],[.09,.085,.09],.006)));});X(abd,'sphere',[0,y+.70,.2],[.1,.1,.1],[1,.3,.15],.5,{warn:1});}
   if(L.wing)both(s=>{const g=s<0?'arm_l':'arm_r',j=[s*.12,y+h*.85,-.02];for(const q of[0,1]){const b=k.B(g,root,hov?o=>mul(rz(j,s*(sin((o.t||0)*46+q*.8)*.42+.18)),move(0,0,0)):o=>rz(j,s*((sin((o.t||0)*30)*.05+.25)*(o.walk||0)+(o.strike||0)*.2)));
-    const len=hov?(q?.24:.34):(q?.34:.50),c=[j[0]+s*(hov?len*.95:.05+q*.05),j[1]+(hov?.03-q*.02:.015-q*.03),j[2]+(hov?.05+q*.12:len*.86)],w=turn(ell(b,'wing',c,hov?[len,.0095,.105]:[.155,.0105,len],.003),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42);A.push(w,turn(cap(b,'dark',j,hov?[j[0]+s*len*1.7,c[1],c[2]-.095]:[c[0]+s*.12,c[1],j[2]+len*1.5],.016,.009,.006),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42));if(!hov)for(let v=0;v<2;v++)A.push(turn(cap(b,'dark',[j[0]+s*.01,c[1],j[2]+.08],[c[0]+s*(.05-v*.12),c[1],j[2]+len*(1.55+v*.15)],.0125,.0095,.004),j,0,s*.13,s*-.42));}});
+    const len=hov?(q?.24:.34):(q?.34:.50),c=[j[0]+s*(hov?len*.95:.05+q*.05),j[1]+(hov?.03-q*.02:.015-q*.03),j[2]+(hov?.05+q*.12:len*.86)],w=turn(sheet(b,c,hov?[len,.012,.105]:[.155,.012,len]),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42);A.push(w,turn(cap(b,'dark',j,hov?[j[0]+s*len*1.7,c[1],c[2]-.095]:[c[0]+s*.12,c[1],j[2]+len*1.5],.016,.009,.006),j,0,hov?s*(-.25-q*.35):s*.13,hov?0:s*-.42));if(!hov)for(let v=0;v<2;v++)A.push(turn(cap(b,'dark',[j[0]+s*.01,c[1],j[2]+.08],[c[0]+s*(.05-v*.12),c[1],j[2]+len*(1.55+v*.15)],.0125,.0095,.004),j,0,s*.13,s*-.42));}});
   if(L.glow&&!L.tymbal)for(let i=0;i<3;i++)X(abd,'sphere',[0,y+h*.95,.22+i*.16],[.07,.05,.07],'glow',.6,{warn:1});
   both(s=>{for(let i=0;i<3;i++){const z=-.17+i*.15,u=i-1,zone=['fore_','leg_','back_'][i]+(s<0?'l':'r');if(hov)insectLeg(k,root,zone,i,[s*.10,y-.12,z],[s*.24,y-.10,z+u*.1],[s*.20,y-.42,z+u*.16+.08],.022,{bare:1});else insectLeg(k,root,zone,i,[s*.15*fat,y-h*.35,z],[s*(.33+.05*fat),y*1.05+.07,z+u*.13],[s*(.50+.05*fat),.015,z+u*.24],L.flat?.024:.032);}});
   return k.end(.0125);};
@@ -20764,9 +20774,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=v063SculptSpecies;
 /* Modèles à l'image : substitution des assemblages par les sculptures, biseaux,
    feuillages et rochers. Rien ici n'est lu par le combat, l'IA ou les sauvegardes. */
 const V061_NEAR=60,V061_LIMIT=44,V061_SLOTS=192,V061_ROWS=48;
-const V061_MATTER={skin:1,belly:1,lip:1,sore:1,nose:1,leather:2,sole:2,pack:2,armor:3,helmet:3,claw:2,hair:4,eye:5,striped:6,face:7,neck:1,petal:1,gum:1,leaf:1,leaf2:1,wing:1,vein:1,comb:1,leg:1,mask:1,bloom:1,crust:2,bark:2,wood:2,boot:2,bone:2,shell:2,stone:2,steel:3,paint:3,trim:3,brass:3,copper:3,hazard:3,livery:.01,white:.01,hivis:.01,band:.01,glass:3,plate:3,bottle:3,tabard:.01};
+const V061_MATTER={skin:1,belly:1,lip:1,sore:1,nose:1,leather:2,sole:2,pack:2,armor:3,helmet:3,claw:2,hair:4,eye:5,striped:6,face:7,neck:1,petal:1,gum:1,leaf:1,leaf2:1,wing:12,vein:1,comb:1,leg:1,mask:1,bloom:1,crust:2,bark:2,wood:2,boot:2,bone:2,shell:2,stone:2,steel:3,paint:3,trim:3,brass:3,copper:3,hazard:3,livery:.01,white:.01,hivis:.01,band:.01,glass:3,plate:3,bottle:3,tabard:.01};
 /* Tégument des bêtes : 8 pelage, 9 écailles, 10 chitine, 11 plumage. Sans lui, elles portaient la peau et le tissu humains. */
-const V084_COAT={boar:8,dog:8,hound:8,yao:8,stag:8,rat:8,quad:8,rodent:8,gecko:9,tarente:9,titan:9,eel:9,fish:9,scorpion:10,crab:10,ant:10,roach:10,bug:10,mantis:10,hermit:10,mirelurk:10,urchin:10,mussel:10,bird:11},V084_BODY=new Set(['skin','belly','dark','neck']);
+const V084_COAT={boar:8,dog:8,hound:8,yao:8,stag:8,rat:8,quad:8,rodent:8,gecko:9,tarente:9,titan:9.25,eel:9,fish:9,scorpion:10,crab:10,ant:10,roach:10,bug:10,mantis:10,hermit:10,mirelurk:10,urchin:10,mussel:10,bird:11},V084_BODY=new Set(['skin','belly','dark','neck']);
 function v084Coat(t){const L=t.look||{};return L.sub?3:L.sonar||L.snail||L.bare?1:L.worm?8:V084_COAT[t.plan||t.kind]||0;}
 /* L'étiquette relie les pièces d'une image à leur acteur. count : une pièce retirée
    ailleurs (geste de main, etc.) fait renoncer à la sculpture pour cette image. */
@@ -21987,11 +21997,14 @@ void main(){
    #define LOCK(f,l) (texture(uDetail,vec2(vD.y*f,vD.z*l)+lie).a*T.x+texture(uDetail,vec2(vD.x*f,vD.z*l)+lie).a*T.y+texture(uDetail,vec2(vD.x*f,vD.y*l)).a*T.z)
    float a=LOCK(7.,1.1),b=LOCK(19.,2.6),patch_=texture(uDetail,vD.zy*.9+vD.xx*.3).b;e=(a*.6+b*.4)*.011;
    base*=mix(1.,(.42+1.05*a)*(.66+.62*b),.35+.65*close)*(.80+.40*patch_);shine=.12;soft=.4;}
+  else if(kind>11.5){ // membrane d'aile : nervures fines, irisation, lumière traversante
+   vec3 q=vec3(vD.x*17.+vD.z*3.,0.,vD.z*8.5),id=floor(q),f=q-id;float a=9.,b=9.;for(int i=0;i<9;i++){vec2 c=vec2(i%3-1,i/3-1),r=fract(sin(vec2(dot(id.xz+c,vec2(127.1,311.7)),dot(id.xz+c,vec2(269.5,183.3))))*43758.5453),v=c+.2+.6*r-f.xz;float l=length(v);if(l<a){b=a;a=l;}else b=min(b,l);}
+   float w=length(fwidth(q.xz)),vein=(1.-smoothstep(.05,.09+w,b-a))*(1.-smoothstep(.5,1.4,w)),fr=pow(1.-abs(dot(N,V)),2.);base=mix(base*1.12+(.5+.5*cos(6.28*(fr*1.3+vD.z*1.5+vec3(0.,.33,.67))))*(.05+.22*fr),base*.24,vein);e=vein*.0012;soft=1.;shine=1.6;}
   else if(kind<10.5){ // écailles et chitine : cellules dans le volume, donc sans couture
-   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
+   bool scale=kind<9.5;vec3 q=vD*(scale?vec3(kind>9.1?21.:46.):vec3(13.,13.,17.)),id=floor(q),f=q-id;float d1_=9.,d2_=9.,tone=0.;
    vec3 o=step(.5,f)*2.-1.;for(int i=0;i<8;i++){vec3 c=vec3(i&1,(i>>1)&1,(i>>2)&1)*o,r=fract(sin(vec3(dot(id+c,vec3(127.1,311.7,74.7)),dot(id+c,vec3(269.5,183.3,246.1)),dot(id+c,vec3(113.5,271.9,124.6))))*43758.5453),v=c+.25+.5*r-f;float l=dot(v,v);if(l<d1_){d2_=d1_;d1_=l;tone=r.x;}else d2_=min(d2_,l);}
    float rim=sqrt(d2_)-sqrt(d1_),w=min(length(fwidth(q)),1.),far=1.-smoothstep(.35,1.,w);
-   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*.0016*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
+   if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*(kind>9.1?.0042:.0016)*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
    else{float seg=abs(fract(vD.z/.105+.08*sin(vD.x*9.))-.5)*2.,g=smoothstep(.0,.16+fwidth(vD.z)*12.,1.-seg),pit=texture(uDetail,vec2(side,vD.z)*9.).a;e=(g*.004+pit*.0004)*far;
     base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;}}
   else{ // plumage : rangs imbriqués, rachis et liseré clair

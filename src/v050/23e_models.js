@@ -1,9 +1,9 @@
 /* Modèles à l'image : substitution des assemblages par les sculptures, biseaux,
    feuillages et rochers. Rien ici n'est lu par le combat, l'IA ou les sauvegardes. */
 const V061_NEAR=60,V061_LIMIT=44,V061_SLOTS=192,V061_ROWS=48;
-const V061_MATTER={skin:1,belly:1,lip:1,sore:1,nose:1,leather:2,sole:2,pack:2,armor:3,helmet:3,claw:2,hair:4,eye:5,striped:6,face:7,neck:1,petal:1,gum:1,leaf:1,leaf2:1,wing:1,vein:1,comb:1,leg:1,mask:1,bloom:1,crust:2,bark:2,wood:2,boot:2,bone:2,shell:2,stone:2,steel:3,paint:3,trim:3,brass:3,copper:3,hazard:3,livery:.01,white:.01,hivis:.01,band:.01,glass:3,plate:3,bottle:3,tabard:.01};
+const V061_MATTER={skin:1,belly:1,lip:1,sore:1,nose:1,leather:2,sole:2,pack:2,armor:3,helmet:3,claw:2,hair:4,eye:5,striped:6,face:7,neck:1,petal:1,gum:1,leaf:1,leaf2:1,wing:12,vein:1,comb:1,leg:1,mask:1,bloom:1,crust:2,bark:2,wood:2,boot:2,bone:2,shell:2,stone:2,steel:3,paint:3,trim:3,brass:3,copper:3,hazard:3,livery:.01,white:.01,hivis:.01,band:.01,glass:3,plate:3,bottle:3,tabard:.01};
 /* Tégument des bêtes : 8 pelage, 9 écailles, 10 chitine, 11 plumage. Sans lui, elles portaient la peau et le tissu humains. */
-const V084_COAT={boar:8,dog:8,hound:8,yao:8,stag:8,rat:8,quad:8,rodent:8,gecko:9,tarente:9,titan:9,eel:9,fish:9,scorpion:10,crab:10,ant:10,roach:10,bug:10,mantis:10,hermit:10,mirelurk:10,urchin:10,mussel:10,bird:11},V084_BODY=new Set(['skin','belly','dark','neck']);
+const V084_COAT={boar:8,dog:8,hound:8,yao:8,stag:8,rat:8,quad:8,rodent:8,gecko:9,tarente:9,titan:9.25,eel:9,fish:9,scorpion:10,crab:10,ant:10,roach:10,bug:10,mantis:10,hermit:10,mirelurk:10,urchin:10,mussel:10,bird:11},V084_BODY=new Set(['skin','belly','dark','neck']);
 function v084Coat(t){const L=t.look||{};return L.sub?3:L.sonar||L.snail||L.bare?1:L.worm?8:V084_COAT[t.plan||t.kind]||0;}
 /* L'étiquette relie les pièces d'une image à leur acteur. count : une pièce retirée
    ailleurs (geste de main, etc.) fait renoncer à la sculpture pour cette image. */
