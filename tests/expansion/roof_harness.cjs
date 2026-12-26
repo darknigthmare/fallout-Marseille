@@ -14,7 +14,7 @@ function script(){
  `;
  out+=core.slice(core.indexOf('function v3('),core.indexOf('function m4('));
  out+=core.slice(core.indexOf('function flatMesh('),core.indexOf('function cubeData('));
- for(const name of ['v017SignedArea','v017PolyBounds','v017AddPrism','v017PointInPoly','v017PointSegDist','v017ColliderHit','collidesAt','rayAABB','firstObstacle','lineOfSight']){
+ for(const name of ['v017SignedArea','v017PolyBounds','v017AddPrism','v017PointInPoly','v017PointSegDist','v017ColliderHit','waterBasin','collidesAt','rayAABB','firstObstacle','lineOfSight']){
   const lines=core.split('\n').filter(line=>line.startsWith('function '+name+'('));
   out+='\n'+(name==='collidesAt'?lines.at(-1):lines[0]);
  }

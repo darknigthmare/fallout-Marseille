@@ -34,7 +34,7 @@ Quatorze personnes à rencontrer dans leur lieu, chacune avec un besoin, deux r�
 - Cinq pétanques : classique, magnétique, siège, explosive, civique.
 - Huit émissions de Radio Mistral dont le texte lit l’état réel de la partie.
 - Minitel 3615, pneumatiques, santons civiques gravés avec trois témoins, turbines.
-- Un scooter conductible ; six autres véhicules sont fouillables mais immobiles.
+- Trois véhicules se conduisent : la Dauphine Atomique, la Phocéa 404 et le Scooter Vélocité. Les quatre autres sont fouillables mais immobiles.
 - Le mistral dévie les objets lancés, étend le feu, porte le bruit et fait confirmer la sortie en mer.
 
 ## Sauvegarde
@@ -55,5 +55,5 @@ Captures du jeu : `verification/bible/`.
 - La succession du Lys se joue en un dossier. Les opérations maritimes, la flotte et les trains ne sont pas simulés.
 - L’écologie n’existe que dans les lieux instanciés et aux nids de la grande carte : pas de migrations ni de chaîne alimentaire.
 - Pas de doublage, pas d’animation de métier ou de repas.
-- Un seul véhicule terrestre se conduit.
+- Trois véhicules terrestres se conduisent, dans leur zone seulement ; ils reprennent leur place au rechargement de la zone.
 - « Roi-Couronne », nom cité par la liste des témoins, attend une décision éditoriale face au Roi des Égouts.

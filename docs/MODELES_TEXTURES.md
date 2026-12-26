@@ -33,3 +33,11 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 ## Machines
 
 `23m_machines.js` pose et articule dix-huit pièces de `build_craft.py` (`a_*`) : automate, drone, tourelle, marche-grue, Rempart à six roues, automate d'escorte, guichet ambulant, penseur de cale et flotteur. Marche, visée, roues et hélices sont animées ; l'optique vire au rouge avant un tir ; les épaves se couchent. Les pièces d'origine restent la référence des zones touchées et du V.A.T.S. : dégâts, portées et collisions inchangés. Dessins propres au jeu. Les machines de la bible gardent leur sculpture calculée.
+
+## Véhicules
+
+`30b_vehicles.js` pose les sept véhicules de la bible (`v_*` de `build_craft.py`) et gère la conduite. La Dauphine et la Phocéa accélèrent, freinent, reculent et braquent ; roues et assiette suivent la vitesse et la pente. La caméra se place derrière et se rapproche devant un mur ou un arbre. Coût : une cellule toutes les 10 s (Dauphine), 8 s (Phocéa) ou 12 s (scooter). « E » ou un tir fait descendre. Une voiture ne blesse personne et ne quitte pas sa zone. Les carrosseries sont des dessins propres au jeu.
+
+## Bassins des ports
+
+`waterBasin` (cœur) est la règle unique des bassins de Marseille et de La Ciotat. Elle sert aux collisions et au placement automatique : plus aucun personnage, objet ou passage n'est posé dans l'eau de ces deux zones.
