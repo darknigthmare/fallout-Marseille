@@ -20836,7 +20836,7 @@ function v080Tag(w,at,list,keep=false){const tag={list,keep,frame:-1,ok:false};f
 /* Fenêtre plaquée sur un mur que la caméra voit de dos : le bâtiment la cache. */
 const v080Behind=(p,cam)=>(p.asset==='fenetre'||p.asset==='volet')&&(p.pos[0]-cam[0])*Math.sin(p.rotY||0)+(p.pos[2]-cam[2])*Math.cos(p.rotY||0)<0;
 const v080At=(x,y,z,rot,ox,oy,oz,asset,s=1,turn=0,tint)=>{const p=detailPoint(x,z,rot,ox,oz);return{asset,pos:[p[0],y+oy,p[1]],rotY:rot+turn,scale:typeof s==='number'?[s,s,s]:s,tint};};
-function v080Dress(fn,place){return function(w,...a){const at=w.staticDraws.length,r=fn(w,...a);if(w.staticDraws.length>at){const list=place(w,at,...a);if(list)v080Tag(w,at,list.list||list,!!list.keep);}return r;};}
+function v080Dress(fn,place){return function(w,...a){const at=w.staticDraws.length,r=fn(w,...a);if(w.staticDraws.length>at){const list=place(w,at,...a);if(list){v080Tag(w,at,list.list||list,!!list.keep);for(const i of list.spare||[])delete w.staticDraws[at+i].v080;}}return r;};}
 
 addTree=v080Dress(addTree,(w,at,x,z,s=1,type='pine')=>{const h=v080Hash(x,z),y=w.staticDraws[at].pos[1]-.9*s;return type==='pine'?[v080At(x,y,z,h*TAU,0,-.05,0,'tree_pine',s*(.72+.18*h))]:[v080At(x,y,z,h*TAU,0,-.05,0,['tree_olive','tree_oak','tree_young'][Math.floor(h*2.999)],s*(.92+.22*h))];});
 addRock=v080Dress(addRock,(w,at,x,z,s=1)=>{const d=w.staticDraws[at],h=v080Hash(x,z);return[v080At(x,d.pos[1]-.42*s,z,d.rotY,0,-.06*s,0,h<.5?'boulder':'boulder_flat',h<.5?[.62*s,.50*s,.50*s]:[.62*s,1.0*s,.98*s])];});
@@ -20872,6 +20872,16 @@ addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({
    list.push({asset:'descente',pos:[x+s*(width/2-.22),y,z+depth/2],rotY:Math.PI,scale:[1,height-.42,1]});}}
  if(list.length)w.staticDraws[at].v080??={list,keep:true,frame:-1,ok:false};
  if(door&&height>2.5)v080Tag(w,end-1,[wall([x,y,w.staticDraws[end-1].pos[2]],'porte')]);return r;};}
+/* Mobilier de rue et d'atelier : un modèle à la place de l'assemblage, même emprise et mêmes collisions. */
+{const one=(fn,asset)=>v080Dress(fn,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,asset,s,Math.PI)]);
+ addNoticeBoardProp=one(addNoticeBoardProp,'panneau');addMooringProp=one(addMooringProp,'amarrage');addClotheslineProp=one(addClotheslineProp,'etendoir');addCeramicShelfProp=one(addCeramicShelfProp,'jarres');addToolRackProp=one(addToolRackProp,'outils');addPipeClusterProp=one(addPipeClusterProp,'conduites');addVaultPipeProp=one(addVaultPipeProp,'conduites_abri');addVaultBunkProp=one(addVaultBunkProp,'couchettes');addLuggageCartProp=one(addLuggageCartProp,'bagages');addHoseReelProp=one(addHoseReelProp,'enrouleur');addHandcartProp=one(addHandcartProp,'charrette');}
+addBollardLineProp=v080Dress(addBollardLineProp,(w,at,x,y,z,rot=0,s=1)=>[-1.5,-.5,.5,1.5].map((k,i)=>v080At(x,y,z,rot,k*s,0,0,'bitte',s,i*1.3)));
+addFishingGearProp=v080Dress(addFishingGearProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'peche',s,Math.PI)]);
+// Feux, eau et flammes gardent leur pièce lumineuse d'origine ou un modèle émissif.
+addRailSignalProp=v080Dress(addRailSignalProp,(w,at,x,y,z,rot=0,s=1)=>({list:[v080At(x,y,z,rot,0,0,0,'signal',s,Math.PI)],spare:[2,3,4]}));
+addWaterTroughProp=v080Dress(addWaterTroughProp,(w,at,x,y,z,rot=0,s=1)=>({list:[v080At(x,y,z,rot,0,0,0,'abreuvoir',s,Math.PI)],spare:[1]}));
+addMemorialProp=v080Dress(addMemorialProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'memorial',s,Math.PI),...[-1.2,0,1.2].map((k,i)=>({...v080At(x,y,z,rot,k*s,.20*s,.55*s,'bougies',s,i*2),emissive:.3}))]);
+addWeldingProp=v080Dress(addWeldingProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,.85*s,1.35-.29*s+.25*s,.1*s,'soudeuse',s,Math.PI)]);
 addDumpsterProp=v080Dress(addDumpsterProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'benne',s)]);
 addPalletProp=v080Dress(addPalletProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'palette',s)]);
 addStall=v080Dress(addStall,(w,at,x,z)=>[v080At(x,0,z,0,0,0,0,'etal',1)]);

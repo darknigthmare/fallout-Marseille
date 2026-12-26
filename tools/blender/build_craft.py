@@ -26,6 +26,7 @@ STYLE = {
     'acier': ('metal_plate_02', (.30, .30, .29), 1, .5, 1.2, .42), 'fonte': ('metal_plate_02', (.075, .075, .078), 1, .6, 1.2, .55), 'chrome': ('metal_plate_02', (.62, .61, .58), 1, .2, 2., .18), 'laiton': ('metal_plate_02', (.52, .34, .11), 1, .5, 1.2, .30),
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
     'toile': ('hessian_230', (.42, .34, .20), 0, 0, .5, .95), 'bache': ('caban', (.13, .16, .11), 0, 0, .5, .9), 'bache_r': ('caban', (.36, .075, .045), 0, 0, .5, .9), 'bache_b': ('caban', (.06, .13, .24), 0, 0, .5, .9), 'beton': ('dirty_concrete', None, 0, .4, 2., .9),
+    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
     'tole': ('corrugated_iron', None, .5, .2, 1.6, .6), 'verre': (None, (.02, .035, .035), 0, 0, 1, .06), 'ecran': (None, (.015, .06, .045), 0, 0, 1, .12), 'lampe': (None, (.85, .62, .28), 0, 0, 1, .3), 'lampe_v': (None, (.22, .75, .55), 0, 0, 1, .3), 'blanc': ('rusty_painted_metal', (.60, .58, .52), 0, .7, 1.6, .5), 'os': ('tiger_rock', (.55, .48, .36), 0, .2, .8, .7),
 }
 
@@ -588,7 +589,448 @@ def descente():
     box((0, .05, .55), (.15, .10, .035), 'fonte', bevel=.004)
 
 
-CRAFT = {'volet': (volet, 2200, 512), 'descente': (descente, 600, 256), 'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
+def tourne(profil, at, mat, n=20):
+    """Pièce de tour : profil (rayon, hauteur) en révolution autour de Z."""
+    V = [(r * math.cos(k / n * 2 * math.pi), r * math.sin(k / n * 2 * math.pi), z) for r, z in profil for k in range(n)]
+    F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(profil) - 1) for k in range(n)]
+    F += [tuple(range(n))[::-1], tuple(range((len(profil) - 1) * n, len(profil) * n))]
+    me = bpy.data.meshes.new('v')
+    me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('v', me)
+    bpy.context.collection.objects.link(o)
+    o.location = at
+    return put(o, mat, 50)
+
+
+def linge(x, top, w, h, mat, phase=0, large=lambda v: 1, nx=14, nz=12):
+    """Tissu pendu : plis plus profonds vers le bas, largeur variable selon la hauteur."""
+    V, F = [], []
+    for j in range(nz + 1):
+        v = j / nz
+        for i in range(nx + 1):
+            u = i / nx - .5
+            V.append((u * w * large(v), math.sin(u * 15 + phase) * (.012 + .05 * v) + .02 * math.sin(v * 5 + phase), -v * h - .03 * (1 - (2 * u) ** 2) * (1 - v)))
+    for j in range(nz):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            F.append((a, a + 1, a + nx + 2, a + nx + 1))
+    me = bpy.data.meshes.new('l')
+    me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('l', me)
+    bpy.context.collection.objects.link(o)
+    o.location = (x, 0, top)
+    C.only([o])
+    m = o.modifiers.new('e', 'SOLIDIFY')
+    m.thickness, m.offset = .012, 0
+    bpy.ops.object.modifier_apply(modifier='e')
+    return put(o, mat, 80)
+
+
+def roue(x, y, z, r, mat='bois', rayons=10):
+    """Roue à rayons, essieu selon X."""
+    a = (0, math.pi / 2, 0)
+    ring((x, y, z), r * .90, r * .10, mat, a)
+    ring((x, y, z), r * .99, r * .035, 'fonte', a)
+    cyl((x, y, z), r * .17, .14, mat, a, n=14)
+    cyl((x, y, z), r * .08, .20, 'fonte', a, n=10)
+    for k in range(rayons):
+        t = k / rayons * 2 * math.pi
+        box((x, y + math.cos(t) * r * .5, z + math.sin(t) * r * .5), (.035, .04, r * .78), mat, (math.pi / 2 - t, 0, 0), bevel=.006)
+
+
+def panneau():
+    for x in (-1.5, 1.5):
+        box((x, 0, 1.38), (.14, .14, 2.76), 'planche', bevel=.015)
+        box((x, 0, .06), (.30, .30, .12), 'beton', bevel=.02)
+    for k in range(8):
+        box((0, 0, .86 + k * .235), (2.92, .05, .225), 'bois', bevel=.006)
+    for z in (.72, 2.66):
+        box((0, .03, z), (3.02, .12, .10), 'planche', bevel=.012)
+    for s_ in (-1, 1):
+        box((0, s_ * .17, 2.84), (3.5, .44, .035), 'tole', (-s_ * .42, 0, 0), bevel=.004)
+    rng = np.random.default_rng(7)
+    for i, (x, z, w, h, m) in enumerate(((-1.08, 2.10, .52, .72, 'papier'), (-.42, 2.22, .62, .42, 'bache_r'), (.32, 2.05, .58, .80, 'papier'), (1.06, 2.20, .60, .44, 'email_j'), (-1.06, 1.25, .60, .46, 'email_j'), (-.34, 1.38, .56, .74, 'papier'), (.36, 1.18, .60, .42, 'papier'), (1.08, 1.32, .50, .70, 'bache_b'))):
+        r = rng.uniform(-.05, .05)
+        box((x, .034, z), (w, .008, h), m, (0, r, 0), bevel=0)
+        if m == 'papier':
+            box((x, .040, z + h * .32), (w * .72, .006, h * .10), 'corail', (0, r, 0), bevel=0)
+            for k in range(4):
+                box((x, .040, z + h * (.12 - k * .13)), (w * (.74 - .12 * (k % 2)), .005, .018), 'nuit', (0, r, 0), bevel=0)
+        ball((x, .046, z + h * .43), (.035, .02, .035), 'laiton', n=8)
+
+
+def bitte():
+    cyl((0, 0, .03), .20, .06, 'fonte', n=20)
+    tourne([(.150, .05), (.115, .16), (.105, .58), (.12, .66), (.185, .72), (.20, .80), (.175, .88), (.09, .93), (.02, .94)], (0, 0, 0), 'fonte', 20)
+    cyl((0, 0, .50), .112, .09, 'creme', n=20, bevel=.003)
+    for k in range(4):
+        a = k * math.pi / 2 + .78
+        cyl((.155 * math.cos(a), .155 * math.sin(a), .07), .018, .03, 'rouille', n=6, bevel=0)
+
+
+def amarrage():
+    box((0, 0, .06), (2.2, .60, .12), 'fonte', bevel=.02)
+    for x in (-.72, .72):
+        tourne([(.20, .10), (.16, .18), (.15, .62), (.16, .70), (.225, .76), (.235, .84), (.19, .90), (.04, .93)], (x, 0, 0), 'fonte', 20)
+        for k in range(5):
+            ring((x, 0, .24 + k * .062), .185, .032, 'corde', (.05 * math.sin(k * 2), .05 * math.cos(k * 3), 0), n=22)
+    for k in range(3):
+        tube([(-.72, .18 - k * .02, .30 + k * .1), (0, .02, .34 + k * .1), (.72, -.18 + k * .02, .30 + k * .1)], .030, 'corde')
+    for k, r in enumerate((.42, .36, .30, .24)):
+        ring((1.35, .60, .04 + k * .035), r, .034, 'corde', n=26)
+    tube([(.72, .20, .30), (1.0, .50, .16), (1.35, .98, .05), (1.72, .72, .06)], .030, 'corde')
+    for x in (-1.0, 1.0):
+        for y in (-.22, .22):
+            cyl((x, y, .13), .03, .03, 'rouille', n=6, bevel=0)
+
+
+def peche():
+    for x in (-1.0, 1.0):
+        tube([(x, 0, .18), (x, 0, 1.95)], .035, 'planche')
+    tube([(-1.12, 0, 1.92), (1.12, 0, 1.92)], .03, 'planche')
+    for d in (-1, 1):
+        for k in range(-3, 15):
+            a, b = [(-.96 + k * .16 + d * t * .62, t) for t in (0, 1)]
+            pts = [(x, z) for x, z in (a, ((a[0] + b[0]) / 2, .5), b) if -1 <= x <= 1]
+            if len(pts) > 1:
+                tube([(x, .10 * math.sin(z * 3.1) + .02 * d, 1.90 - z * 1.42) for x, z in pts], .008, 'email', n=4)
+    for i in range(7):
+        ball((-.9 + i * .3, .06, .46 + .03 * (i % 2)), (.17, .15, .17), 'corail' if i % 2 else 'safran', n=14)
+    box((.62, .30, .36), (.80, .46, .05), 'bois', bevel=.008)
+    for y in (.08, .52):
+        for z in (.30, .45):
+            box((.62, y, z), (.80, .025, .11), 'bois', bevel=.006)
+    for x in (.24, 1.0):
+        box((x, .30, .37), (.025, .46, .28), 'bois', bevel=.006)
+    rng = np.random.default_rng(3)
+    for _ in range(9):
+        o = loft([(-.15, 0, .01, .045), (-.11, 0, .012, .012), (-.02, 0, .028, .042), (.08, 0, .025, .036), (.13, 0, .008, .012)], 'chrome', n=10, power=2)
+        o.location, o.rotation_euler = (.62 + rng.uniform(-.2, .2), .30 + rng.uniform(-.12, .12), .43 + rng.uniform(0, .05)), (1.4, 0, rng.uniform(-3, 3))
+    for k, r in enumerate((.30, .26, .22, .18)):
+        ring((-.62, .34, .21 + k * .05), r, .028, 'corde', n=22)
+    tourne([(.13, .18), (.15, .42), (.155, .44), (.135, .44), (.125, .24), (.02, .23)], (-.05, .42, 0), 'tole', 18)
+
+
+def etendoir():
+    for x in (-2.4, 2.4):
+        cyl((x, 0, 1.5), .04, 3.0, 'fonte', n=14, bevel=.004)
+        box((x, 0, 2.72), (.06, .70, .05), 'fonte', bevel=.008)
+        cyl((x, 0, .05), .16, .10, 'beton', n=18)
+        tube([(x, 0, 2.4), (x, .28, 2.70)], .012, 'fonte')
+    line = lambda x: 2.70 - .13 * (1 - (x / 2.4) ** 2)
+    for y in (-.28, 0, .28):
+        tube([(x, y, line(x)) for x in (-2.4, -1.2, 0, 1.2, 2.4)], .009, 'corde', n=6)
+    chemise = lambda v: 1.0 if v < .10 else 1.55 if v < .36 else .92
+    for x, w, h, m, y, ph, f in ((-1.72, .62, .92, 'bache_b', 0, 0, chemise), (-.62, 1.05, 1.42, 'drap', .28, 1, None), (.52, .60, .88, 'bache_r', 0, 2, chemise), (1.55, .95, 1.10, 'toile', -.28, 3, None), (-1.45, .85, .72, 'drap', -.28, 5, None), (1.70, .40, .85, 'bache', .28, 4, None)):
+        o = linge(x, line(x) + .01, w, h, m, ph, f or (lambda v: 1))
+        o.location.y = y
+        for s_ in (-1, 1):
+            box((x + s_ * w * .42, y, line(x) + .01), (.022, .035, .10), 'bois', bevel=.003)
+
+
+def jarres():
+    for z in (.45, 1.40, 2.35):
+        for y in (-.27, 0, .27):
+            box((0, y, z), (3.3, .25, .05), 'planche', bevel=.008)
+        box((0, .40, z - .03), (3.3, .03, .10), 'bois', bevel=.006)
+    for x in (-1.6, 0, 1.6):
+        for y in (-.36, .36):
+            box((x, y, 1.36), (.09, .09, 2.72), 'planche', bevel=.01)
+    for s_ in (-1, 1):
+        box((s_ * .8, -.40, 1.38), (2.45, .025, .08), 'planche', (0, s_ * .83, 0), bevel=.005)
+    jarre = [(.11, 0), (.17, .10), (.20, .26), (.17, .42), (.10, .50), (.10, .54), (.135, .58), (.115, .58), (.08, .54), (.02, .50)]
+    plat = [(.10, 0), (.12, .02), (.27, .12), (.28, .135), (.26, .135), (.11, .04), (.01, .035)]
+    cruche = [(.09, 0), (.15, .08), (.16, .22), (.09, .36), (.07, .46), (.095, .52), (.08, .52), (.055, .46), (.02, .40)]
+    tian = [(.17, 0), (.22, .03), (.29, .22), (.32, .24), (.30, .255), (.27, .23), (.19, .05), (.01, .04)]
+    forms, glaze = (jarre, cruche, tian, jarre, plat), ('terre', 'email', 'email_j', 'terre', 'calcaire')
+    for r, z in enumerate((.48, 1.43, 2.38)):
+        for i in range(4):
+            f, k = forms[(i + r * 2) % 5], (i * 2 + r) % 5
+            x = -1.18 + i * .78
+            tourne(f, (x, .05, z), glaze[k], 22)
+            if f is plat:
+                for q in range(1, 5):
+                    tourne(plat, (x, .05, z + q * .045), glaze[(k + q) % 5], 22)
+            if f is cruche:
+                tube([(x + .08, .05, z + .46), (x + .21, .05, z + .40), (x + .15, .05, z + .18)], .018, glaze[k])
+
+
+def outils():
+    box((0, -.03, 1.55), (3.0, .05, 2.6), 'sarcelle', bevel=.01)
+    for z in (.27, 2.83):
+        box((0, 0, z), (3.06, .10, .07), 'fonte', bevel=.01)
+    for x in (-1.5, 1.5):
+        box((x, 0, 1.55), (.07, .10, 2.62), 'fonte', bevel=.01)
+    for x in (-1.35, 1.35):
+        box((x, -.02, .14), (.08, .3, .28), 'fonte', bevel=.01)
+    y = .06
+    for i in range(7):  # clés plates, de la plus grande à la plus petite
+        x, h = -1.28 + i * .17, .62 - i * .06
+        box((x, y, 2.42 - h / 2), (.045 - i * .003, .018, h), 'chrome', bevel=.006)
+        for z in (2.42, 2.42 - h):
+            ring((x, y, z), .042 - i * .003, .015, 'chrome', (math.pi / 2, 0, 0), n=14)
+    for i, m in enumerate(('acier', 'gomme')):  # marteaux
+        x = .15 + i * .42
+        cyl((x, y, 2.05), .02, .66, 'bois', n=10, bevel=0)
+        cyl((x, y, 2.40), .045, .24, m, (0, math.pi / 2, 0), n=14)
+    box((1.18, y, 2.22), (.52, .012, .15), 'chrome', (0, -.18, 0), bevel=.002)  # scie
+    box((.86, y, 2.28), (.16, .04, .20), 'bois', (0, -.18, 0), bevel=.03)
+    for i in range(6):  # tournevis
+        x = -1.28 + i * .15
+        cyl((x, y, 1.46), .026, .16, ('corail', 'safran', 'nuit')[i % 3], n=10)
+        cyl((x, y, 1.26), .009, .26, 'chrome', n=8, bevel=0)
+    for s_ in (-1, 1):  # pince coupante
+        tube([(-.12 + s_ * .02, y, 1.62), (-.12 + s_ * .07, y, 1.40), (-.12 + s_ * .09, y, 1.02)], .022, 'corail')
+        box((-.12 + s_ * .03, y, 1.68), (.05, .03, .16), 'acier', (0, -s_ * .15, 0), bevel=.01)
+    ring((.52, y, 1.38), .23, .032, 'gomme', (math.pi / 2, 0, 0))
+    ring((.52, y + .04, 1.38), .20, .032, 'gomme', (math.pi / 2, 0, 0))
+    ring((1.12, y, 1.42), .20, .024, 'corde', (math.pi / 2, 0, 0))
+    ring((1.12, y + .03, 1.42), .18, .024, 'corde', (math.pi / 2, 0, 0))
+    box((0, .16, .66), (2.7, .34, .03), 'fonte', bevel=.006)
+    box((0, .32, .72), (2.7, .02, .12), 'fonte', bevel=.004)
+    for i, m in enumerate(('corail', 'laiton', 'acier', 'safran', 'olive', 'corail')):
+        box((-1.12 + i * .45, .15, .78), (.32, .24, .20), m, bevel=.015)
+
+
+def signal():
+    cyl((0, 0, .08), .30, .16, 'beton', n=20)
+    cyl((0, 0, 2.4), .075, 4.6, 'acier', n=18, bevel=0)
+    box((0, 0, 4.35), (.92, .30, 1.62), 'nuit', bevel=.10, seg=4)
+    box((0, .155, 4.35), (.80, .02, 1.50), 'fonte', bevel=.008)
+    for z in (3.88, 4.35, 4.82):
+        ring((0, .175, z), .155, .022, 'fonte', (math.pi / 2, 0, 0))
+        for k in range(9):
+            a = math.pi * (k / 8)
+            box((.17 * math.cos(a), .30, z + .17 * math.sin(a)), (.074, .26, .012), 'fonte', (0, math.pi / 2 - a, 0), bevel=0)
+    for k in range(15):
+        z = .55 + k * .29
+        tube([(-.17, -.24, z), (.17, -.24, z)], .012, 'fonte', n=6)
+    for x in (-.17, .17):
+        tube([(x, -.24, .3), (x, -.24, 5.0)], .016, 'fonte', n=6)
+        for z in (1.2, 2.8, 4.4):
+            tube([(x, -.24, z), (x * .3, -.05, z)], .012, 'fonte', n=6)
+    box((0, .14, 1.35), (.34, .20, .48), 'olive', bevel=.02)
+    box((0, .10, 2.55), (.38, .03, .24), 'creme', bevel=.01)
+    text('A 13', (0, .125, 2.55), .15, 'nuit', depth=.006)
+    tube([(.05, .10, 1.55), (.12, .12, 2.6), (.10, .06, 3.6)], .018, 'gomme')
+
+
+def bride(x, y, z, r):
+    a = (0, math.pi / 2, 0)
+    for d in (-.022, .022):
+        cyl((x + d, y, z), r * 1.55, .034, 'fonte', a, n=20, bevel=.005)
+    for k in range(6):
+        t = k * math.pi / 3
+        cyl((x, y + r * 1.28 * math.cos(t), z + r * 1.28 * math.sin(t)), .012, .11, 'acier', a, n=6, bevel=0)
+
+
+def conduites():
+    a = (0, math.pi / 2, 0)
+    for y, z, m in ((-.48, .55, 'rouille'), (0, 1.05, 'acier'), (.48, 1.55, 'olive')):
+        cyl((0, y, z), .115, 4.2, m, a, n=22, bevel=0)
+        for x in (-2.05, -.7, .8, 2.05):
+            bride(x, y, z, .115)
+    for x in (-1.75, 1.75):
+        for y, z in ((-.48, .55), (0, 1.05), (.48, 1.55)):
+            box((x, y, z / 2 - .05), (.07, .10, z - .16), 'fonte', bevel=.008)
+            box((x, y, .02), (.24, .24, .04), 'fonte', bevel=.006)
+            ring((x, y, z), .125, .018, 'fonte', a)
+    x = -1.15
+    cyl((x, 0, 1.05), .17, .34, 'corail', a, n=20)
+    cyl((x, 0, 1.24), .055, .22, 'corail', n=14)
+    cyl((x, 0, 1.38), .016, .16, 'chrome', n=10, bevel=0)
+    ring((x, 0, 1.45), .24, .022, 'corail')
+    for k in range(3):
+        t = k * math.pi / 3
+        box((x, 0, 1.45), (.46, .03, .016), 'corail', (0, 0, t), bevel=.004)
+    cyl((.1, .48, 1.72), .02, .18, 'laiton', n=10, bevel=0)
+    cyl((.1, .52, 1.88), .10, .05, 'laiton', (math.pi / 2, 0, 0), n=20)
+    cyl((.1, .55, 1.88), .085, .01, 'papier', (math.pi / 2, 0, 0), n=20, bevel=0)
+    box((.115, .558, 1.90), (.008, .006, .07), 'nuit', (0, .5, 0), bevel=0)
+
+
+def conduites_abri():
+    a = (0, math.pi / 2, 0)
+    for z, m in ((.55, 'rouille'), (1.15, 'creme'), (1.75, 'sarcelle')):
+        cyl((0, 0, z), .11, 5.2, m, a, n=22, bevel=0)
+        for x in (-2.5, -.9, .9, 2.5):
+            bride(x, 0, z, .11)
+        for x in (-1.7, 0, 1.7):
+            cyl((x, 0, z), .114, .10, 'safran', a, n=22, bevel=0)
+    for x in (-2.1, 2.1):
+        box((x, -.14, 1.05), (.09, .06, 2.1), 'fonte', bevel=.008)
+        for z in (.55, 1.15, 1.75):
+            ring((x, 0, z), .122, .018, 'fonte', a)
+            box((x, -.09, z - .13), (.09, .16, .03), 'fonte', bevel=.004)
+    box((.45, .10, 1.15), (.34, .22, .30), 'nuit', bevel=.02)
+    cyl((.45, .22, 1.15), .10, .03, 'papier', (math.pi / 2, 0, 0), n=20, bevel=0)
+    ring((.45, .23, 1.15), .105, .014, 'chrome', (math.pi / 2, 0, 0))
+
+
+def couchettes():
+    for x in (-1.72, 1.72):
+        for y in (-.60, .60):
+            cyl((x, y, 1.25), .038, 2.5, 'sarcelle', n=14, bevel=.004)
+        for z in (.50, .95, 1.80, 2.25):
+            tube([(x, -.60, z), (x, .60, z)], .024, 'sarcelle')
+    for i, z in enumerate((.55, 1.85)):
+        for y in (-.62, .62):
+            box((0, y, z), (3.44, .05, .11), 'sarcelle', bevel=.01)
+        for k in range(11):
+            box((-1.55 + k * .31, 0, z), (.07, 1.22, .02), 'fonte', bevel=.004)
+        o = loft([(-1.64, 0, .50, .06), (-1.55, 0, .57, .095), (0, 0, .57, .085), (1.55, 0, .57, .095), (1.64, 0, .50, .06)], 'toile', n=24, power=5)
+        o.location.z = z + .13
+        o = loft([(-.24, 0, .20, .03), (-.18, 0, .36, .08), (0, 0, .38, .10), (.18, 0, .36, .08), (.24, 0, .20, .03)], 'drap', n=20, power=3)
+        o.location = (1.34, 0, z + .28)
+        o = loft([(-1.50, 0, .60, .07), (-1.35, 0, .625, .13), (-.4, 0, .625, .12), (.35, 0, .62, .13), (.42, 0, .60, .10)], 'bache_b' if i else 'bache', n=24, power=5)
+        o.location = (-.12, 0, z + .135)
+    for y in (-.22, .22):
+        tube([(.7, .68 , .1), (.7, .66, 2.2)] if y > 0 else [(.28, .68, .1), (.28, .66, 2.2)], .018, 'sarcelle')
+    for k in range(6):
+        tube([(.28, .675, .35 + k * .32), (.7, .675, .35 + k * .32)], .015, 'sarcelle')
+
+
+def valise(at, size, mat, r=0):
+    box(at, size, mat, (0, 0, r), bevel=.04, seg=3)
+    x, y, z = at
+    w, d, h = size
+    for s_ in (-1, 1):
+        box((x + s_ * w * .27, y, z), (.045, d + .02, h + .015), 'cuir' if mat != 'cuir' else 'fonte', (0, 0, r), bevel=.004)
+    tube([(x - .09, y + d / 2 + .005, z + .03), (x, y + d / 2 + .055, z + .03), (x + .09, y + d / 2 + .005, z + .03)], .012, 'fonte')
+
+
+def bagages():
+    box((0, 0, .47), (3.1, 1.16, .07), 'planche', bevel=.01)
+    for y in (-.58, .58):
+        box((0, y, .47), (3.16, .05, .13), 'olive', bevel=.012)
+    for x in (-1.2, 1.2):
+        tube([(x, -.60, .22), (x, .60, .22)], .025, 'fonte')
+        for y in (-.52, .52):
+            wheel(x, y, .22, .22, .10)
+            box((x, y * .85, .34), (.10, .05, .22), 'fonte', bevel=.008)
+    for y in (-.46, .46):
+        tube([(1.52, y, .5), (1.60, y, 1.2), (1.68, y * .8, 1.72)], .026, 'olive')
+    tube([(1.68, -.37, 1.72), (1.70, 0, 1.76), (1.68, .37, 1.72)], .028, 'gomme')
+    tube([(1.58, -.46, 1.0), (1.58, .46, 1.0)], .02, 'olive')
+    valise((-.95, 0, .70), (.86, .66, .36), 'cuir')
+    valise((.05, .08, .66), (.94, .58, .28), 'email', .06)
+    valise((.98, -.02, .74), (.66, .70, .44), 'corail', -.05)
+    valise((-.90, .02, 1.02), (.72, .52, .24), 'nuit', .12)
+    valise((.02, .02, .94), (.70, .48, .24), 'cuir', -.10)
+    o = loft([(-.42, 0, .08, .08), (-.36, 0, .19, .17), (0, 0, .21, .19), (.36, 0, .19, .17), (.42, 0, .08, .08)], 'bache', n=20, power=2.2)
+    o.location = (.95, 0, 1.14)
+    tube([(-1.45, .56, .52), (-.9, .33, 1.17), (-.1, .26, 1.09), (.95, .20, 1.30), (1.45, .56, .52)], .014, 'corde')
+
+
+def enrouleur():
+    box((0, 0, 1.15), (1.7, .10, 2.1), 'corail', bevel=.03)
+    for x in (-.82, .82):
+        box((x, .10, 1.15), (.05, .22, 2.1), 'corail', bevel=.012)
+    for z in (.12, 2.18):
+        box((0, .10, z), (1.7, .22, .05), 'corail', bevel=.012)
+    f = (math.pi / 2, 0, 0)
+    cyl((0, .22, 1.25), .22, .28, 'fonte', f, n=28)
+    for y in (.09, .36):
+        ring((0, y, 1.25), .60, .022, 'corail', f, n=36)
+        for k in range(5):
+            t = k * 2 * math.pi / 5
+            box((.32 * math.cos(t), y, 1.25 + .32 * math.sin(t)), (.58, .018, .06), 'corail', (0, -t, 0), bevel=.004)
+    for i in range(5):
+        for k in range(4 if i < 4 else 2):
+            ring((0, .125 + k * .063, 1.25), .255 + i * .062, .031, 'gomme', f, n=34)
+    cyl((0, .39, 1.25), .08, .05, 'laiton', f, n=18)
+    tube([(-.50, .24, 1.25), (-.56, .30, .8), (-.60, .26, .55), (-.50, .30, .34)], .031, 'gomme')
+    cyl((-.47, .31, .30), .045, .26, 'laiton', (0, .35, 0), n=14, r2=.028)
+    text('INCENDIE', (0, .06, 2.02), .16, 'creme', depth=.006)
+    cyl((.62, .16, .42), .035, .5, 'laiton', n=12, bevel=0)
+    ring((.62, .24, .50), .075, .014, 'corail', f, n=18)
+
+
+def charrette():
+    for k in range(6):
+        box((-.83 + k * .333, 0, .60), (.32, 1.18, .035), 'bois', bevel=.006)
+    for x in (-.70, .70):
+        box((x, -.45, .53), (.08, 2.7, .10), 'planche', bevel=.012)
+        cyl((x, -1.92, .56), .038, .36, 'planche', (math.pi / 2, 0, 0), n=12)
+    for y, h in ((-.58, .82), (.58, .40)):
+        for k in range(int(h / .17)):
+            box((0, y, .72 + k * .18), (2.0, .03, .165), 'bois', bevel=.006)
+        for x in (-.94, 0, .94):
+            box((x, y * 1.045, .60 + h / 2), (.07, .035, h), 'planche', bevel=.006)
+    for s_ in (-1, 1):
+        for k in range(2):
+            box((s_ * .99, 0, .72 + k * .18), (.03, 1.16, .165), 'bois', bevel=.006)
+        roue(s_ * 1.13, .20, .46, .46)
+    tube([(-1.2, .20, .46), (1.2, .20, .46)], .028, 'fonte')
+    for x in (-.70, .70):
+        box((x, -1.15, .27), (.06, .06, .54), 'planche', bevel=.008)
+    for i in range(3):
+        o = loft([(-.36, 0, .06, .05), (-.30, 0, .19, .12), (0, 0, .22, .15), (.30, 0, .19, .12), (.36, 0, .06, .05)], 'toile', n=16, power=2.6)
+        o.location, o.rotation_euler = ((-.45, .05, .76), (.42, -.05, .76), (0, -.02, 1.0))[i], (0, 0, (.1, 1.4, .3)[i])
+
+
+def abreuvoir():
+    for y in (-.56, .56):
+        box((0, y, .45), (3.6, .14, .90), 'calcaire', bevel=.04, seg=3)
+    for x in (-1.73, 1.73):
+        box((x, 0, .45), (.14, 1.24, .90), 'calcaire', bevel=.04, seg=3)
+    box((0, 0, .20), (3.4, 1.1, .40), 'calcaire', bevel=0)
+    for x in (-1.0, 1.0):
+        box((x, 0, .05), (.40, 1.42, .10), 'calcaire', bevel=.02)
+    x = 1.45
+    box((x, -.46, 1.05), (.34, .26, 2.1), 'calcaire', bevel=.03, seg=3)
+    tourne([(.17, 2.10), (.20, 2.14), (.12, 2.22), (.13, 2.30), (.07, 2.38), (.01, 2.42)], (x, -.46, 0), 'calcaire', 18)
+    tube([(x, -.33, 1.55), (x, -.12, 1.58), (x, .02, 1.50), (x, .06, 1.36)], .034, 'laiton', n=12)
+    cyl((x, -.31, 1.55), .075, .03, 'laiton', (math.pi / 2, 0, 0), n=18)
+    ring((x, -.20, 1.72), .07, .013, 'laiton', n=16)
+    cyl((x, -.20, 1.64), .013, .16, 'laiton', n=8, bevel=0)
+
+
+def memorial():
+    box((0, 0, .10), (3.9, 1.35, .20), 'calcaire', bevel=.03, seg=3)
+    box((0, -.02, .30), (3.75, .70, .22), 'calcaire', bevel=.03, seg=3)
+    for i, (w, h) in enumerate(((.80, 2.72), (1.05, 3.05), (1.05, 3.22), (.62, 2.60))):
+        x = (-1.38, -.46, .60, 1.43)[i]
+        box((x, 0, .38 + (h - .38) / 2), (w - .03, .30, h - .38), 'calcaire', bevel=.03, seg=3)
+    rng = np.random.default_rng(11)
+    for x, w in ((-1.38, .56), (-.46, .80), (.60, .80), (1.43, .40)):
+        for k in range(8):
+            box((x, .158, 1.0 + k * .17), (w * rng.uniform(.7, 1), .012, .045), 'nuit', bevel=0)
+    text('NOUS', (.60, .165, 2.58), .20, 'laiton', depth=.012)
+    text('ÉTIONS LÀ', (-.46, .165, 2.58), .17, 'laiton', depth=.012)
+    for x, m in ((-1.35, 'papier'), (-.95, 'papier'), (.95, 'papier')):
+        box((x, .44, .52), (.26, .03, .34), 'bois', (-.22, 0, 0), bevel=.008)
+        box((x, .462, .522), (.20, .008, .27), m, (-.22, 0, 0), bevel=0)
+    for i in range(16):
+        a, x = i * 2.4, (-.55 if i < 8 else .45)
+        ball((x + .13 * math.cos(a), .46 + .07 * math.sin(a), .53 + .03 * (i % 3)), (.09, .09, .07), ('corail', 'email_j', 'blanc')[i % 3], n=10)
+    for x in (-.55, .45):
+        tourne([(.07, .20), (.11, .44), (.12, .46), (.09, .46), (.02, .42)], (x, .46, 0), 'terre', 16)
+
+
+def bougies():
+    for x, y, h, r in ((0, 0, .30, .055), (-.13, .06, .20, .05), (.12, .08, .15, .06), (.02, .16, .10, .05)):
+        tourne([(r * 1.25, 0), (r * 1.05, .02), (r, h * .5), (r * .96, h), (r * .6, h - .012), (.004, h - .015)], (x, y, 0), 'cire', 14)
+        ball((x, y, h + .04), (.028, .028, .075), 'lampe', n=10)
+
+
+def soudeuse():
+    box((0, 0, 0), (.62, .66, .50), 'safran', bevel=.04, seg=3)
+    box((0, .335, 0), (.54, .02, .42), 'nuit', bevel=.01)
+    for i, x in enumerate((-.15, .15)):
+        cyl((x, .36, -.10), .035, .05, 'laiton', (math.pi / 2, 0, 0), n=14)
+    cyl((0, .36, -.02), .055, .04, 'fonte', (math.pi / 2, 0, 0), n=16)
+    tube([(-.16, 0, .25), (-.14, 0, .34), (.14, 0, .34), (.16, 0, .25)], .018, 'fonte')
+    for s_ in (-1, 1):
+        for k in range(5):
+            box((s_ * .315, 0, -.12 + k * .06), (.012, .42, .022), 'fonte', bevel=.003)
+    tube([(-.15, .38, -.10), (-.22, .52, -.22), (-.55, .50, -.24), (-.80, .30, -.23), (-1.05, .38, -.20)], .018, 'gomme')
+    cyl((-1.12, .40, -.19), .025, .22, 'corail', (0, math.pi / 2, .3), n=10)
+
+
+CRAFT = {'panneau': (panneau, 5000, 1024), 'bitte': (bitte, 1400, 512), 'amarrage': (amarrage, 9000, 1024), 'peche': (peche, 14000, 1024), 'etendoir': (etendoir, 9000, 1024), 'jarres': (jarres, 11000, 1024), 'outils': (outils, 9000, 1024), 'signal': (signal, 6500, 1024),
+         'conduites': (conduites, 9000, 1024), 'conduites_abri': (conduites_abri, 9000, 1024), 'couchettes': (couchettes, 9000, 1024), 'bagages': (bagages, 9500, 1024), 'enrouleur': (enrouleur, 11000, 1024), 'charrette': (charrette, 9000, 1024), 'abreuvoir': (abreuvoir, 3500, 1024), 'memorial': (memorial, 6500, 1024), 'bougies': (bougies, 1200, 256), 'soudeuse': (soudeuse, 3000, 512),
+         'volet': (volet, 2200, 512), 'descente': (descente, 600, 256), 'fenetre': (fenetre, 3200, 512), 'porte': (porte, 2600, 512), 'genoise': (genoise, 1800, 512), 'cigalophone': (cigalophone, 16000, 1024), 'mistralette': (mistralette, 18000, 1024), 'cabanon': (cabanon, 12000, 1024), 'station': (station, 16000, 1024), 'gabian': (gabian, 18000, 1024), 'portique': (portique, 18000, 1024),
          'sardinette': (sardinette, 12000, 1024), 'benne': (benne, 5000, 1024), 'etal': (etal, 12000, 1024), 'palette': (palette, 2200, 512), 'sacs': (sacs, 6000, 512), 'casiers': (casiers, 5000, 1024), 'poteau': (poteau, 6000, 1024), 'kiosque': (kiosque, 5000, 1024), 'barque': (barque, 10000, 1024)}
 
 
