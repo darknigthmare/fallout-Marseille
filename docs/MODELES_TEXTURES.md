@@ -45,3 +45,9 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 ## Châssis assisté
 
 `23n_rig.js` remplace les cubes de l'armure assistée par une charpente, six plaques et trois modules (`p_*`). Une plaque détruite disparaît et découvre le vérin ; l'usure assombrit les autres ; les feux suivent l'alimentation. Protection, énergie et réparations inchangées. Le dessin suit le harnais de manutention navale de la bible (§44) et ne reproduit aucune armure d'une autre œuvre.
+
+## Chantiers de La Ciotat
+
+`23o_shipyard.js` habille les six grues (La Ciotat et cale sèche) et la grande coque avec des modèles `y_*` créés par `tools/blender/build_craft.py`. La coque est faite de sections répétées, dont une encore ouverte sur ses membrures. C'est un décor inventé, sans navire ni relevé réel. Emplacements, obstacles et passages ne changent pas.
+
+`build_materials.py` limite l'écart de teinte des dalles et des briques (`CALM`) : le rapport par canal rendait les dalles bleues, les joints orange et les briques trop vives. Les dalles sont aussi moins luisantes.

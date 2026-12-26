@@ -1880,7 +1880,327 @@ def p_joint():
         tube([(s_ * .15, -.36, 1.05), (s_ * .22, -.30, 1.10), (s_ * .20, -.20, 1.20)], .013, 'gomme', n=8)
 
 
-CRAFT = {'p_cadre': (p_cadre, 8000, 1024), 'p_torse': (p_torse, 4500, 512), 'p_casque': (p_casque, 4200, 512), 'p_lueur': (p_lueur, 400, 64), 'p_bras': (p_bras, 1400, 256),
+# Chantier naval de La Ciotat : grues et coque en sections répétées, pour garder une texture nette de près.
+def poutre(points, w, mat):
+    """Barres droites carrées, bout à bout."""
+    for a, b in zip(points, points[1:]):
+        d = [q - p for p, q in zip(a, b)]
+        L = math.sqrt(sum(v * v for v in d))
+        box([(p + q) / 2 for p, q in zip(a, b)], (w, w, L), mat, (0, math.acos(max(-1, min(1, d[2] / L))), math.atan2(d[1], d[0])), bevel=0)
+
+
+def y_mat():
+    """Tronçon de mât treillis, 4 m de haut, 1,5 m de large."""
+    e = .66
+    for x in (-e, e):
+        for y in (-e, e):
+            box((x, y, 2), (.17, .17, 4), 'safran', bevel=.02)
+    for z in (.05, 2):
+        for s_ in (-1, 1):
+            box((0, s_ * e, z), (2 * e, .10, .12), 'safran', bevel=.01)
+            box((s_ * e, 0, z), (.10, 2 * e, .12), 'safran', bevel=.01)
+    for k in range(2):
+        for s_ in (-1, 1):
+            a, b = (-e, e) if k % 2 else (e, -e)
+            poutre([(a, s_ * e, k * 2 + .1), (b, s_ * e, k * 2 + 1.95)], .08, 'safran')
+            poutre([(s_ * e, -a, k * 2 + .1), (s_ * e, -b, k * 2 + 1.95)], .08, 'safran')
+    for x in (-.2, .2):
+        box((x, .52, 2), (.035, .035, 4), 'acier', bevel=0)
+    for k in range(12):
+        box((0, .52, .17 + k * .333), (.4, .03, .03), 'acier', bevel=0)
+
+
+def y_socle():
+    """Pied de grue : massif de béton, platine boulonnée, coffret."""
+    box((0, 0, .30), (2.3, 2.3, .60), 'beton', bevel=.06)
+    box((0, 0, .64), (1.75, 1.75, .09), 'fonte', bevel=.015)
+    for x in (-.78, .78):
+        for y in (-.78, .78):
+            cyl((x, y, .72), .07, .10, 'rouille', n=6, bevel=0)
+    box((0, .95, 1.25), (.62, .30, .95), 'sarcelle', bevel=.03)
+    box((0, 1.11, 1.32), (.44, .02, .56), 'creme', bevel=.005)
+    tube([(.2, .95, .82), (.34, 1.02, .5), (.5, 1.05, .1)], .035, 'gomme')
+
+
+def y_fleche():
+    """Couronne, cabine, flèche de 23 m vers +X et contre-flèche. Origine au bas de la couronne."""
+    cyl((0, 0, .16), .98, .32, 'fonte', n=32)
+    box((0, 0, .62), (1.7, 1.7, .62), 'safran', bevel=.05)
+    box((1.0, 1.45, .55), (1.7, 1.25, 1.75), 'safran', bevel=.08, seg=3)
+    box((1.88, 1.45, .75), (.06, 1.02, .95), 'verre', bevel=.01)
+    box((1.05, 2.09, .82), (1.1, .05, .75), 'verre', bevel=.01)
+    box((1.0, 1.45, 1.47), (1.95, 1.45, .09), 'fonte', bevel=.02)
+    top = 1.95
+    for y in (-.55, .55):
+        poutre([(-7, y, .95), (21.4, y, .95)], .16, 'safran')
+    poutre([(1.2, 0, top), (20.6, 0, top)], .15, 'safran')
+    poutre([(20.6, 0, top), (21.4, .5, .95)], .10, 'safran')
+    poutre([(20.6, 0, top), (21.4, -.5, .95)], .10, 'safran')
+    for k in range(14):
+        x = 1.2 + k * 1.4
+        for s_ in (-1, 1):
+            poutre([(x, s_ * .55, .95), (x + .7, 0, top), (x + 1.4, s_ * .55, .95)], .065, 'safran')
+        poutre([(x, -.55, .95), (x, .55, .95)], .07, 'safran')
+    for k in range(6):
+        poutre([(-6.6 + k * 1.05, -.55, .95), (-6.6 + k * 1.05, .55, .95)], .08, 'safran')
+    for x in (-.55, .55):
+        for y in (-.5, .5):
+            poutre([(x, y, .95), (0, 0, 5.2)], .12, 'safran')
+    cyl((0, 0, 5.2), .16, .5, 'fonte', (math.pi / 2, 0, 0), n=16)
+    poutre([(0, 0, 5.2), (13.5, 0, top)], .055, 'acier')
+    poutre([(0, 0, 5.2), (6.5, 0, top)], .055, 'acier')
+    for y in (-.4, .4):
+        poutre([(0, 0, 5.2), (-6.6, y, 1.0)], .055, 'acier')
+    for k in range(3):
+        box((-6.3 + k * .72, 0, .35), (.62, 1.5, 1.7), 'beton', bevel=.04)
+    cyl((-3.2, 0, 1.45), .38, 1.0, 'fonte', (math.pi / 2, 0, 0), n=22)
+    box((-2.3, .05, 1.35), (.7, .8, .7), 'sarcelle', bevel=.05)
+    box((19.5, 0, .72), (1.3, 1.25, .22), 'fonte', bevel=.03)
+    for x in (19.05, 19.95):
+        for y in (-.6, .6):
+            cyl((x, y, .86), .14, .10, 'acier', (math.pi / 2, 0, 0), n=14)
+    cyl((21.4, 0, 1.2), .09, .22, 'corail', n=12)
+
+
+def y_moufle():
+    """Crochet et palonnier, câbles de 1 m étirés par le jeu vers le haut. Origine au crochet."""
+    box((0, 0, .80), (.62, .42, .62), 'safran', bevel=.06, seg=3)
+    for y in (-.13, .13):
+        cyl((0, y, .84), .24, .07, 'fonte', (math.pi / 2, 0, 0), n=22)
+    tube([(0, 0, .5), (0, 0, .2), (.17, 0, .02), (.05, 0, -.16), (-.14, 0, -.06)], .055, 'fonte', n=10, taper=(1, 1.1, 1.2, 1, .5))
+    poutre([(0, 0, .1), (-1.1, 0, -.95)], .035, 'acier')
+    poutre([(0, 0, .1), (1.1, 0, -.95)], .035, 'acier')
+    box((0, 0, -1.05), (2.4, .22, .24), 'corail', bevel=.03)
+    for x in (-1.1, 1.1):
+        ring((x, 0, -1.25), .09, .025, 'fonte', (math.pi / 2, 0, 0), n=14)
+
+
+def y_cable():
+    for x in (-.16, .16):
+        cyl((x, 0, .5), .022, 1, 'acier', n=8, bevel=0)
+
+
+def couple(w, bas=1.3, haut=16, r=3.4, dev=0., n=7):
+    """Demi-couple d'une coque : fond plat, bouchain rond, muraille évasée de `dev`."""
+    r = min(r, w * .8)
+    P = [(0, bas), (max(w - r, .02) * .5, bas), (max(w - r, .03), bas)]
+    P += [(w - r + r * math.sin(a), bas + r - r * math.cos(a)) for a in [(k + 1) / n * math.pi / 2 for k in range(n)]]
+    return P + [(w + dev * t * t, bas + r + (haut - bas - r) * t) for t in (.2, .4, .6, .8, 1)]
+
+
+def bordes(stations, mat='sarcelle', carene='corail', flot=6.2):
+    """Tôles de coque entre stations (y, demi-couple) ; carène et œuvres mortes séparées à la flottaison."""
+    for s_ in (-1, 1):
+        for bas, m in ((True, carene), (False, mat)):
+            V, F = [], []
+            n = len(stations[0][1])
+            for y, P in stations:
+                V += [(s_ * x, y, z) for x, z in P]
+            for i in range(len(stations) - 1):
+                for k in range(n - 1):
+                    q = (i * n + k, i * n + k + 1, (i + 1) * n + k + 1, (i + 1) * n + k)
+                    if (sum(V[j][2] for j in q) / 4 < flot) == bas:
+                        F.append(q if s_ > 0 else q[::-1])
+            me = bpy.data.meshes.new('b')
+            me.from_pydata(V, [], F)
+            o = bpy.data.objects.new('b', me)
+            bpy.context.collection.objects.link(o)
+            C.only([o])
+            e = o.modifiers.new('e', 'SOLIDIFY')
+            e.thickness, e.offset = .09, 0
+            bpy.ops.object.modifier_apply(modifier='e')
+            put(o, m, 50)  # après l'épaisseur : le chant doit rester vif, sinon la jonction s'arrondit
+
+
+def soudures(y, P, w=.05):
+    for s_ in (-1, 1):
+        for (x, z), (x2, z2) in zip(P[2:], P[3:]):
+            poutre([(s_ * (x + .03), y, z), (s_ * (x2 + .03), y, z2)], w, 'rouille')
+
+
+def tins(ys):
+    for y in ys:
+        for x in (-5.4, 0, 5.4):
+            box((x, y, .42), (1.7, 1.1, .84), 'beton', bevel=.05)
+            box((x, y, 1.05), (1.6, .8, .42), 'planche', bevel=.03)
+
+
+def garde(y0, y1, x, z):
+    n = max(1, round(abs(y1 - y0) / 2))
+    for k in range(n + 1):
+        box((x, y0 + (y1 - y0) * k / n, z + .55), (.06, .06, 1.1), 'creme', bevel=0)
+    for h in (.55, 1.08):
+        poutre([(x, y0, z + h), (x, y1, z + h)], .045, 'creme')
+
+
+B = 9.6
+
+
+def y_tranche():
+    """12 m de coque bordée : tôles, cordons, hublots, pont, liston."""
+    P = couple(B)
+    bordes([(-6, P), (0, P), (6, P)])
+    for y in (-5.98, -2, 2, 5.98):
+        soudures(y, P)
+    for s_ in (-1, 1):
+        for z in (8.4, 11.6):
+            box((s_ * (B + .03), 0, z), (.05, 12, .06), 'rouille', bevel=0)
+        box((s_ * (B + .10), 0, 15.0), (.26, 12, .30), 'fonte', bevel=.05)
+        for k in range(4):
+            y = -4.5 + k * 3
+            ring((s_ * (B + .06), y, 12.9), .30, .065, 'laiton', (0, math.pi / 2, 0), n=20)
+            cyl((s_ * (B + .03), y, 12.9), .27, .08, 'verre', (0, math.pi / 2, 0), n=20, bevel=0)
+        garde(-6, 6, s_ * (B - .2), 16)
+        for k in range(5):
+            box((s_ * (B + .06), -5.5 + k * 2.6, 6.2), (.03, 1.3, .10), 'creme', bevel=0)
+    box((0, 0, 15.95), (2 * B - .2, 12, .14), 'planche', bevel=0)
+    box((0, 0, 16.4), (6.4, 6.4, .9), 'blanc', bevel=.08)
+    for k in range(5):
+        box((0, -2.6 + k * 1.3, 16.92), (6.6, .5, .14), 'rouille', bevel=.02)
+    tins((-4, 0, 4))
+
+
+def y_membrures():
+    """12 m encore en construction : quille, couples, serres, barrots, quelques tôles posées."""
+    P = couple(B)
+    for k in range(9):
+        y = -5.6 + k * 1.4
+        for s_ in (-1, 1):
+            poutre([(s_ * x, y, z) for x, z in P[::2]], .24, 'rouille' if k % 3 else 'corail')
+        if k % 2 == 0:
+            for z in (7, 11.5, 15.9):
+                box((0, y, z), (2 * B - .1, .18, .26), 'rouille', bevel=0)
+    box((0, 0, 1.45), (.7, 12, .55), 'fonte', bevel=.04)
+    for s_ in (-1, 1):
+        for x, z in ((P[2][0], P[2][1] + .15), (B - .15, 6.2), (B - .15, 11.5), (B - .10, 15.8)):
+            box((s_ * x, 0, z), (.20, 12, .22), 'rouille', bevel=0)
+    for s_, y, z, m in ((1, -3.5, 6.6, 'sarcelle'), (1, 1.3, 6.6, 'corail'), (-1, -1.1, 6.6, 'corail'), (-1, 3.7, 9.4, 'sarcelle'), (1, -3.5, 9.4, 'sarcelle')):
+        box((s_ * (B + .14), y, z), (.07, 4.7, 2.7), m, bevel=.01)
+    box((-3.2, 2.2, 7.18), (5.6, 5, .08), 'planche', bevel=0)
+    box((4.2, -2.6, 11.7), (6, 4.6, .08), 'planche', bevel=0)
+    tins((-4, 0, 4))
+
+
+def y_proue():
+    """Étrave, 16 m vers +Y : muraille évasée, écubiers, ancre, nom peint."""
+    S_ = []
+    for t in (0, .18, .36, .52, .66, .78, .88, .95, 1):
+        w = B * (1 - t ** 1.75) + .05
+        S_.append((t * 13.2, couple(w, bas=1.3 + 4.2 * max(0, t - .55) ** 1.6, haut=16 + 2.6 * t ** 2, r=3.4 * (1 - .6 * t), dev=2.2 * t * (1 - t ** 5) + .1 * t)))
+    tr = [(y + 2.8 * (y / 13.2) ** 3 * 0, P) for y, P in S_]
+    bordes(tr)
+    for i in (1, 3, 5):
+        soudures(*tr[i])
+    P = tr[-1][1]
+    poutre([(0, 13.25, P[0][1]), (0, 13.45, 8), (0, 13.6, 18.7)], .34, 'fonte')
+    V = []
+    for y, Q in tr:
+        V += [(-Q[-1][0], y, Q[-1][1] - .12), (Q[-1][0], y, Q[-1][1] - .12)]
+    me = bpy.data.meshes.new('p')
+    me.from_pydata(V, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(tr) - 1)])
+    o = bpy.data.objects.new('p', me)
+    bpy.context.collection.objects.link(o)
+    C.only([o])
+    put(o, 'planche')
+    for s_ in (-1, 1):
+        for (y, Q), (y2, Q2) in zip(tr, tr[1:]):
+            poutre([(s_ * (Q[-1][0] + .04), y, Q[-1][1] + .02), (s_ * (Q2[-1][0] + .04), y2, Q2[-1][1] + .02)], .24, 'fonte')
+            poutre([(s_ * Q[-1][0], y, Q[-1][1] + 1.08), (s_ * Q2[-1][0], y2, Q2[-1][1] + 1.08)], .05, 'creme')
+            box((s_ * Q[-1][0], y, Q[-1][1] + .55), (.06, .06, 1.1), 'creme', bevel=0)
+        x, y = tr[5][1][-3][0], tr[5][0]
+        cyl((s_ * (x + .1), y, 13.4), .55, .5, 'fonte', (0, math.pi / 2, s_ * -.62), n=22)
+        poutre([(s_ * (x + .55), y + .25, 13.4), (s_ * (x + .50), y + .25, 10.9)], .22, 'fonte')
+        tube([(s_ * (x + .5), y - .75, 11.7), (s_ * (x + .55), y - .4, 11.0), (s_ * (x + .5), y + .25, 10.75), (s_ * (x + .35), y + .85, 11.0), (s_ * (x + .2), y + 1.15, 11.7)], .15, 'fonte', taper=(.5, 1, 1.3, 1, .5))
+    cyl((0, 5, 16.9), .5, 1.5, 'fonte', (0, math.pi / 2, 0), n=20)
+    for x in (-1.3, 1.3):
+        cyl((x, 8, 17.2), .22, 1.0, 'fonte', n=16)
+    tins((2, 6))
+
+
+def y_poupe():
+    """Arrière, 14 m vers -Y : voûte, tableau, hélice, gouvernail."""
+    S_ = []
+    for t in (0, .25, .45, .62, .78, .9, 1):
+        S_.append((-t * 12.6, couple(B * (1 - .30 * t ** 2.2), bas=1.3 + 6.6 * t ** 1.7, haut=16 + .9 * t, r=3.4 + 1.2 * t)))
+    bordes(S_)
+    for i in (1, 3):
+        soudures(*S_[i])
+    P = S_[-1][1]
+    V = [(x, -12.6, z) for x, z in P] + [(-x, -12.6, z) for x, z in P[::-1]]
+    me = bpy.data.meshes.new('a')
+    me.from_pydata(V, [], [tuple(range(len(V)))])
+    o = bpy.data.objects.new('a', me)
+    bpy.context.collection.objects.link(o)
+    C.only([o])
+    put(o, 'sarcelle')
+    text('LA CIOTAT', (0, -12.68, 13.2), 1.5, 'creme', (math.pi / 2, 0, 0), .03)
+    box((0, -6.3, 16.1), (2 * B * .88, 12.6, .14), 'planche', bevel=0)
+    for s_ in (-1, 1):
+        garde(0, -12.4, s_ * (B * .74), 16.2)
+        poutre([(s_ * (y[1][-1][0] + .08), y[0], y[1][-1][1] - .9) for y in S_], .26, 'fonte')
+    poutre([(-B * .7, -12.5, 17.9), (B * .7, -12.5, 17.9)], .05, 'creme')
+    box((0, -11.4, 4.4), (.36, 2.2, 5.2), 'corail', bevel=.12, seg=3)
+    cyl((0, -7.4, 4.2), .42, 4.6, 'fonte', (math.pi / 2, 0, 0), n=20)
+    ball((0, -9.7, 4.2), (1.0, 1.5, 1.0), 'laiton')
+    for k in range(4):
+        a = k * math.pi / 2 + .4
+        ball((math.cos(a) * 1.35, -9.6, 4.2 + math.sin(a) * 1.35), (2.1, .16, 1.15), 'laiton', (0, -a, 0)).rotation_euler = (.42 * math.sin(a), -a, .42 * math.cos(a))
+    tins((-2,))
+
+
+def y_chateau():
+    """Passerelle, 18 x 12 m : trois ponts, sabords, ailerons, mât radar et cheminée. Origine au pont."""
+    for k, (w, d, z) in enumerate(((12.6, 15.5, 1.5), (11.2, 12.5, 4.4), (10, 8.5, 7.2))):
+        box((0, -k * .7, z), (w, d, 2.9), 'blanc', bevel=.14, seg=3)
+        box((0, -k * .7, z + 1.48), (w + .9, d + .9, .14), 'fonte', bevel=.03)
+        for s_ in (-1, 1):
+            garde(-d / 2 - k * .7, d / 2 - k * .7, s_ * (w / 2 + .38), z + 1.5)
+            if k < 2:
+                for j in range(int(d // 2.3)):
+                    y = -d / 2 + 1.5 - k * .7 + j * 2.3
+                    ring((s_ * (w / 2 + .02), y, z + .25), .32, .06, 'laiton', (0, math.pi / 2, 0), n=16)
+                    cyl((s_ * (w / 2), y, z + .25), .29, .07, 'verre', (0, math.pi / 2, 0), n=16, bevel=0)
+    for j in range(7):
+        box((-4.05 + j * 1.35, 2.87, 7.55), (1.1, .08, 1.05), 'verre', bevel=.02)
+    for s_ in (-1, 1):
+        for j in range(3):
+            box((s_ * 5.02, 1.6 - j * 1.7, 7.55), (.08, 1.3, 1.05), 'verre', bevel=.02)
+        box((s_ * 6.6, 1.6, 6.0), (3.4, 2.2, .16), 'fonte', bevel=.03)
+        garde(.5, 2.7, s_ * 8.25, 6.05)
+    cyl((0, -5.2, 11.0), 1.55, 5.2, 'corail', (.12, 0, 0), n=32, r2=1.35)
+    cyl((0, -5.45, 13.0), 1.52, .8, 'fonte', (.12, 0, 0), n=32, r2=1.48)
+    poutre([(0, .6, 8.7), (0, .6, 18.4)], .34, 'creme')
+    for s_ in (-1, 1):
+        poutre([(s_ * 1.4, -.8, 8.7), (0, .6, 14)], .12, 'creme')
+    box((0, .6, 13.2), (4.6, .16, .16), 'creme', bevel=0)
+    box((0, .9, 15.4), (3.2, .22, .42), 'blanc', bevel=.05)
+    cyl((0, .9, 15.1), .24, .5, 'fonte', n=14)
+    ball((1.9, .6, 13.7), (.8, .8, .9), 'blanc')
+
+
+def y_echafaud():
+    """6 m d'échafaudage, 1,2 m de large, quatre planchers. Origine au sol, le long de Y."""
+    for y in (-3, 0, 3):
+        for x in (-.55, .55):
+            cyl((x, y, 7), .045, 14, 'acier', n=8, bevel=0)
+            box((x, y, .04), (.26, .26, .08), 'planche', bevel=0)
+        for k in range(4):
+            poutre([(-.55, y, 3 + k * 3.4), (.55, y, 3 + k * 3.4)], .06, 'acier')
+    for k in range(4):
+        z = 3 + k * 3.4
+        for j in range(3):
+            box((-.36 + j * .36, 0, z + .06), (.33, 6.1, .05), 'planche', bevel=.006)
+        for h in (.5, 1.0):
+            poutre([(.55, -3, z + h), (.55, 3, z + h)], .045, 'acier')
+        y = 3 if k % 2 else -3
+        poutre([(.55, y, z - 3 if k else .1), (.55, y - math.copysign(3, y), z)], .045, 'acier')
+        for x in (-.16, .16):
+            poutre([(x, -math.copysign(1.2, y), z - 3.1 if k else .1), (x, -math.copysign(2.4, y), z)], .045, 'safran')
+    box((-.05, 1.2, 8.1), (.03, 2.8, 2.6), 'bache_b', bevel=0)
+
+
+CRAFT = {'y_mat': (y_mat, 1500, 512), 'y_socle': (y_socle, 900, 512), 'y_fleche': (y_fleche, 7000, 1024), 'y_moufle': (y_moufle, 1500, 256), 'y_cable': (y_cable, 60, 64), 'y_tranche': (y_tranche, 6500, 1024), 'y_membrures': (y_membrures, 6000, 1024), 'y_proue': (y_proue, 6000, 1024), 'y_poupe': (y_poupe, 6000, 1024), 'y_chateau': (y_chateau, 9000, 1024), 'y_echafaud': (y_echafaud, 3500, 512),
+         'p_cadre': (p_cadre, 8000, 1024), 'p_torse': (p_torse, 4500, 512), 'p_casque': (p_casque, 4200, 512), 'p_lueur': (p_lueur, 400, 64), 'p_bras': (p_bras, 1400, 256),
          'p_epaule': (p_epaule, 2800, 512), 'p_avant': (p_avant, 2000, 512), 'p_brassard': (p_brassard, 1600, 256), 'p_cuisse': (p_cuisse, 1300, 256), 'p_cuissard': (p_cuissard, 1900, 512),
          'p_tibia': (p_tibia, 1500, 256), 'p_jambiere': (p_jambiere, 2400, 512), 'p_ceramique': (p_ceramique, 700, 256), 'p_verin': (p_verin, 700, 128), 'p_joint': (p_joint, 900, 128),
          'v_roue': (v_roue, 1600, 512), 'v_dauphine': (v_dauphine, 9000, 1024), 'v_phocea': (v_phocea, 9000, 1024), 'v_fourgon': (v_fourgon, 8000, 1024),
