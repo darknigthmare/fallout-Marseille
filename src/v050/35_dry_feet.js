@@ -24,7 +24,9 @@ if(typeof window!=='undefined'&&typeof buildWorld==='function'){
   const built=w.staticDraws.map(d=>d.v080).filter((t,i,l)=>t&&l.indexOf(t)===i).flatMap(t=>t.list).filter(p=>/^(z_mur|z_maison|z_immeuble|z_tour|z_lot|bench|sacks|palette|barrel|firepit|couchettes|shelf|compressor|kiosque|charrette|benne|b_socle|peche|casiers|crate|carton)/.test(p.asset)&&MistralDryFeet.wet([p.pos[0],p.pos[1]<1?0:9,p.pos[2]],pools,solids)).map(p=>p.pos);
   if(built.length)for(const q of pools){const top=q.pos[1]+q.scale[1]/2;for(const[x,z,a,c]of MistralDryFeet.quays(built,q)){addBox(w,[x,top-.12,z],[a,.34,c],COLORS.concrete);solids.push(w.staticDraws[w.staticDraws.length-1]);}}
   // Arbres d'habillage semés en pleine mer : retirés, ils n'ont pas de collision.
-  const drowned=new Set(w.staticDraws.map(d=>d.v080).filter(t=>t&&!t.keep&&t.list.every(p=>p.asset.startsWith('tree_')&&MistralDryFeet.wet([p.pos[0],p.pos[1]+.05,p.pos[2]],pools,solids))));if(drowned.size)w.staticDraws=w.staticDraws.filter(d=>!drowned.has(d.v080));
+  // Le bout d'une jetée n'est pas un sol : seul un terrain de plus de 15 m de large les garde.
+  const land=solids.filter(d=>Math.min(d.scale[0],d.scale[2])>15);
+  const drowned=new Set(w.staticDraws.map(d=>d.v080).filter(t=>t&&!t.keep&&t.list.every(p=>p.asset.startsWith('tree_')&&MistralDryFeet.wet([p.pos[0],p.pos[1]+.05,p.pos[2]],pools,land))));if(drowned.size)w.staticDraws=w.staticDraws.filter(d=>!drowned.has(d.v080));
   for(const n of w.npcs){if(!MistralDryFeet.wet(n.pos,pools,solids))continue;
    const at=MistralDryFeet.find(n.pos,pools,(x,z)=>(!b||x>b[0]+3&&x<b[1]-3&&z>b[2]+3&&z<b[3]-3)&&Math.abs(detailGround(w,x,z)-n.pos[1])<.7&&!(w.colliders||[]).some(c=>x>c.minX-.7&&x<c.maxX+.7&&z>c.minZ-.7&&z<c.maxZ+.7&&(c.maxY??9)>.3)&&!w.npcs.some(o=>o!==n&&Math.hypot(o.pos[0]-x,o.pos[2]-z)<1.6));
    if(at){const y=detailGround(w,at[0],at[1]);n.pos=[at[0],y,at[1]];n.home=n.pos.slice();}}

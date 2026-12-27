@@ -3058,6 +3058,65 @@ def g_tambour():
     ball((.28, .085, 1.32), (.13, .13, .13), 'drap', n=16)
 
 
+def g_eolienne():
+    """Mât d'éolienne municipale, 5,5 m : fût conique, échelons, nacelle, dérive, coffret. Moyeu vers +Y à 5,25 m."""
+    cyl((0, 0, .08), .46, .16, 'beton', n=24, bevel=.03)
+    cyl((0, 0, .19), .27, .05, 'fonte', n=24)
+    for k in range(8):
+        a = k * math.tau / 8
+        cyl((math.cos(a) * .22, math.sin(a) * .22, .23), .018, .05, 'chrome', n=6, bevel=0)
+    cyl((0, 0, 1.45), .150, 2.5, 'blanc', n=24, r2=.115, bevel=0)
+    cyl((0, 0, 2.72), .145, .07, 'fonte', n=24)
+    cyl((0, 0, 3.92), .115, 2.4, 'blanc', n=24, r2=.075, bevel=0)
+    cyl((0, 0, 4.55), .092, .30, 'corail', n=24, bevel=0)
+    for k in range(9):
+        box((.17, 0, .75 + k * .42), (.16, .20, .022), 'acier', bevel=.004)
+    cyl((0, 0, 5.10), .11, .08, 'fonte', n=20)
+    loft([(-.42, 5.25, .07, .08), (-.30, 5.26, .15, .16), (.10, 5.26, .18, .18), (.27, 5.25, .13, .13)], 'blanc', axis='y', power=3)
+    cyl((0, .31, 5.25), .085, .10, 'fonte', FACE, n=20)
+    poutre([(0, -.36, 5.27), (0, -1.02, 5.36)], .045, 'acier')
+    box((0, -1.06, 5.46), (.022, .46, .44), 'corail', (.18, 0, 0), bevel=.006)
+    box((0, -1.06, 5.46), (.026, .30, .07), 'craie', (.18, 0, 0), bevel=0)
+    box((.52, 0, .58), (.52, .36, .86), 'olive', bevel=.025)
+    box((.52, 0, 1.03), (.60, .44, .05), 'fonte', bevel=.01)
+    for y in (-.19, .19):
+        box((.52, y, .60), (.42, .02, .70), 'olive', bevel=.012)
+        cyl((.44, y * 1.07, .82), .07, .02, 'craie', FACE, n=20, bevel=0)
+        box((.64, y * 1.08, .80), (.10, .012, .05), 'safran', bevel=0)
+        box((.68, y * 1.08, .52), (.025, .03, .12), 'chrome', bevel=.004)
+    tube([(.30, 0, .30), (.18, 0, .34), (.14, .02, .60)], .022, 'gomme', n=8)
+
+
+def g_pales():
+    """Rotor à trois pales, 2 m de rayon, axe X : il tourne par tangage."""
+    cyl((0, 0, 0), .13, .16, 'fonte', FLANC, n=24)
+    ball((.09, 0, 0), (.20, .24, .24), 'corail', n=20)
+    for k in range(3):
+        a = k * math.tau / 3
+        c, s_ = math.cos(a), math.sin(a)
+        V, F = [], []
+        for r, w, e, v in ((.08, .10, .05, .10), (.26, .13, .045, .55), (.50, .27, .034, .50), (1.1, .20, .024, .30), (1.7, .14, .015, .18), (2.0, .06, .008, .12)):
+            for y, x in ((-.5, 0), (-.2, .5), (.2, .4), (.5, 0), (.2, -.3), (-.2, -.4)):
+                p, q = y * w, x * e * 2
+                y2, x2 = p * math.cos(v) - q * math.sin(v), p * math.sin(v) + q * math.cos(v)
+                V.append((x2, y2 * c - r * s_, y2 * s_ + r * c))
+        for i in range(5):
+            for j in range(6):
+                m = (j + 1) % 6
+                F.append((i * 6 + j, i * 6 + m, i * 6 + 6 + m, i * 6 + 6 + j))
+        F += [tuple(range(5, -1, -1)), tuple(range(30, 36))]
+        me = bpy.data.meshes.new('pale')
+        me.from_pydata(V, [], F)
+        o = bpy.data.objects.new('pale', me)
+        bpy.context.collection.objects.link(o)
+        C.only([o])
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        put(o, 'blanc', 50)
+
+
 def n_pupitre():
     """Pupitre de réglage : colonne de fonte, volant à cinq rayons, cadran incliné."""
     cyl((0, 0, .03), .30, .06, 'fonte', n=24, bevel=.01)
@@ -3470,7 +3529,7 @@ CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lamb
          'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
          'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
          'g_vitrine': (g_vitrine, 2200, 512), 'g_caisse': (g_caisse, 2200, 512), 'g_chariot': (g_chariot, 2600, 512), 'g_projecteur': (g_projecteur, 3400, 512),
-         'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512),
+         'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512), 'g_eolienne': (g_eolienne, 3000, 512), 'g_pales': (g_pales, 900, 256),
          's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
          'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),
