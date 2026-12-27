@@ -32,15 +32,31 @@ P = {
     'h_civil_e': (0, .45, .5, .5, .45, AFR, 'young_african_female', 'afro01', (.05, .04, .04), ['*toigo_fisherman_sweater', 'cortu_cargo_pants', 'toigo_ankle_boots_female']),
     'h_civil_f': (0, .82, .4, .55, .4, ASI, 'old_asian_female', 'bob02', (.60, .58, .56), ['*female_elegantsuit01', 'toigo_ballet_flats']),
     'h_worker': (1, .6, .75, .6, .5, CAU, 'middleage_caucasian_male', 'short03', (.16, .11, .08), ['*male_worksuit01', 'shoes02', 'toigo_gloves_short']),
-    'h_guard': (1, .55, .8, .5, .6, MIX, 'middleage_african_male', 'short04', (.05, .05, .05), ['*male_casualsuit05', 'm1_helmet', 'toigo_gloves_short']),
-    'h_guard_f': (0, .5, .7, .45, .55, CAU, 'young_caucasian_female', 'bob01', (.16, .09, .05), ['*male_casualsuit05', 'toigo_gloves_short']),
+    'h_guard': (1, .55, .8, .5, .6, MIX, 'middleage_african_male', 'short04', (.05, .05, .05), ['*male_casualsuit05', 'toigo_ankle_boots_male', 'm1_helmet', 'toigo_gloves_short']),
+    'h_guard_f': (0, .5, .7, .45, .55, CAU, 'young_caucasian_female', 'bob01', (.16, .09, .05), ['*male_casualsuit05', 'toigo_ankle_boots_female', 'toigo_gloves_short']),
     'h_medic': (0, .5, .5, .45, .5, ASI, 'young_asian_female', 'ponytail01', (.05, .04, .04), ['*toigo_female_suit', 'toigo_ballet_flats', 'mouth_protection']),
     'h_sailor': (1, .65, .65, .6, .55, CAU, 'middleage_caucasian_male', 'short01', (.40, .36, .32), ['*toigo_fisherman_sweater', 'toigo_wool_pants', 'water_boots', 'newsboy_cap']),
     'h_trader': (1, .6, .45, .7, .5, MIX, 'middleage_asian_male', 'short02', (.07, .06, .05), ['*toigo_male_suit_3', 'shoes01', 'fedora01']),
     'h_archivist': (0, .75, .45, .5, .5, CAU, 'old_caucasian_female', 'bob01', (.52, .50, .48), ['*female_elegantsuit01', 'toigo_ballet_flats', 'optical_glasses']),
+    'h_civil_g': (1, .84, .5, .5, .5, AFR, 'old_african_male', 'short04', (.50, .48, .46), ['*male_casualsuit04', 'shoes01', 'wdg_scruffy_beard']),
+    'h_civil_h': (1, .6, .5, .75, .45, ASI, 'middleage_asian_male', 'short02', (.05, .05, .05), ['*namuhekam_male_polo_shirt', 'cortu_cargo_pants', 'shoes03']),
+    'h_civil_i': (0, .85, .4, .7, .4, CAU, 'old_caucasian_female', 'bob02', (.62, .60, .57), ['*toigo_fisherman_sweater', 'toigo_harem_pants', 'toigo_ballet_flats']),
+    'h_civil_j': (0, .6, .5, .65, .5, AFR, 'middleage_african_female', 'braid01', (.05, .04, .04), ['*female_casualsuit01', 'toigo_ankle_boots_female']),
+    'h_civil_k': (1, .48, .65, .4, .65, CAU, 'young_caucasian_male2', 'short03', (.34, .15, .06), ['*male_casualsuit02', 'shoes03', 'wdg_scruffy_beard']),
+    'h_civil_l': (0, .45, .5, .4, .45, ASI, 'young_asian_female', 'long01', (.04, .04, .05), ['*toigo_basic_tucked_t-shirt', 'cortu_cargo_pants', 'toigo_ankle_boots_female']),
+    'h_worker_b': (1, .55, .85, .65, .6, AFR, 'middleage_african_male', 'short04', (.05, .05, .05), ['*male_worksuit01', 'shoes02', 'toigo_gloves_short', 'wdg_scruffy_beard', 'newsboy_cap']),
+    'h_worker_f': (0, .55, .7, .55, .5, CAU, 'middleage_caucasian_female', 'ponytail01', (.36, .20, .08), ['*male_worksuit01', 'toigo_ankle_boots_female', 'toigo_gloves_short']),
+    'h_sailor_b': (1, .8, .7, .7, .5, CAU, 'old_caucasian_male', 'short02', (.62, .60, .57), ['*male_casualsuit05', 'toigo_ankle_boots_male', 'newsboy_cap', 'beard_viking']),
+    'h_sailor_f': (0, .6, .65, .5, .55, MIX, 'middleage_african_female', 'bob01', (.08, .06, .05), ['*toigo_fisherman_sweater', 'toigo_wool_pants', 'toigo_ankle_boots_female']),
+    'h_medic_m': (1, .65, .5, .5, .55, AFR, 'middleage_african_male', 'short04', (.08, .07, .07), ['*toigo_male_double-breasted_suit', 'shoes01', 'mouth_protection']),
+    'h_trader_f': (0, .6, .45, .6, .5, AFR, 'middleage_african_female', 'short04', (.05, .04, .04), ['*toigo_female_double-breasted_suit', 'toigo_ankle_boots_female', 'cloche_hat']),
+    'h_archivist_m': (1, .82, .4, .4, .45, ASI, 'old_asian_male', 'short01', (.60, .58, .56), ['*male_suit_tie_and_jacket', 'shoes01', 'optical_glasses', 'wdg_scruffy_beard']),
+    'h_robe_f': (0, .75, .4, .5, .45, CAU, 'old_caucasian_female', 'short01', (.55, .53, .50), ['*donitz_monk_robe', 'monk_robe_hood', 'toigo_ankle_boots_female']),
+    'h_enfant_a': (1, .2, .5, .45, .5, MIX, 'young_african_male', 'short03', (.07, .05, .04), ['*male_casualsuit02', 'shoes03']),
+    'h_enfant_b': (0, .2, .5, .45, .5, CAU, 'young_caucasian_female', 'ponytail01', (.30, .18, .09), ['*toigo_fisherman_sweater', 'cortu_cargo_pants', 'shoes03']),
     'h_robe': (1, .7, .4, .4, .55, CAU, 'old_caucasian_male', 'short01', (.5, .48, .45), ['*donitz_monk_robe', 'monk_robe_hood', 'male_boots']),
-    'h_raider': (1, .5, .85, .4, .6, CAU, 'young_caucasian_male', 'short04', (.30, .10, .05), ['*male_casualsuit06', 'male_boots', 'mma_fighting_gloves', 'skull_helmet|skull']),
-    'h_raider_f': (0, .45, .75, .4, .55, MIX, 'middleage_african_female', 'braid01', (.30, .08, .06), ['*basic_tucked_t-shirt', 'cortu_cargo_pants', 'male_boots', 'mma_fighting_gloves']),
+    'h_raider': (1, .5, .85, .4, .56, CAU, 'young_caucasian_male', 'short04', (.30, .10, .05), ['*male_casualsuit06', 'toigo_ankle_boots_male', 'mma_fighting_gloves', 'skull_helmet|skull']),
+    'h_raider_f': (0, .45, .75, .4, .55, MIX, 'middleage_african_female', 'braid01', (.30, .08, .06), ['*basic_tucked_t-shirt', 'cortu_cargo_pants', 'toigo_ankle_boots_female', 'mma_fighting_gloves']),
     'h_ghoul_a': (1, .8, .45, .12, .5, CAU, 'old_caucasian_male', None, (.3, .25, .2), ['*male_casualsuit01', 'shoes03'], {'ghoul': 1}),
     'h_ghoul_b': (0, .8, .45, .15, .5, MIX, 'old_african_female', None, (.3, .25, .2), ['*toigo_fisherman_sweater', 'cortu_cargo_pants', 'toigo_ankle_boots_female'], {'ghoul': 1}),
     'h_mutant': (1, .5, 1, .8, 1, CAU, 'middleage_caucasian_male', None, (.1, .1, .1), ['*basic_tucked_t-shirt', 'viking_pants', 'viking_boots', 'mma_fighting_gloves'], {'mutant': 1}),
@@ -118,6 +134,9 @@ def build(name, root, out):
     if hair:
         parts.append((H.add_mhclo_asset(find(root, 'hair', hair), b, asset_type='Hair', subdiv_levels=0), 'cheveux', None, None))
     for c in clothes:
+        if 'beard' in c:  # barbe : même teinte que les cheveux
+            parts.append((H.add_mhclo_asset(find(root, 'clothes', c), b, asset_type='Clothes', subdiv_levels=0), 'cheveux', None, None))
+            continue
         o = H.add_mhclo_asset(find(root, 'clothes', c.lstrip('*')), b, asset_type='Clothes', subdiv_levels=0)
         parts.append((o, c.lstrip('*'), None, c[0] == '*'))
     # Atlas de 2048 : peau et vêtement principal en 1024, le reste en 512.
@@ -147,12 +166,12 @@ def build(name, root, out):
             mask[:] = 1
             if 'casualsuit' in kind or 'suit_3' in kind:
                 mask = upper(o, cell)
-            if name == 'h_medic':
+            if name.startswith('h_medic'):
                 mask[:] = 0
                 col = (lum / mean).clip(.3, 1.5)[..., None] * np.array([.50, .49, .44], np.float32)
             keep = col * np.array([1.05, .92, .72], np.float32) * .62
             tone = np.repeat((.30 * (lum / mean).clip(.15, 2.2) ** .8)[..., None], 3, 2)
-            col = keep * (1 - mask[..., None]) + tone * mask[..., None] if name != 'h_medic' else col
+            col = keep * (1 - mask[..., None]) + tone * mask[..., None] if not name.startswith('h_medic') else col
         if kind == 'peau':
             n1, n2 = noise(cell, 3), noise(cell, 9, (20, 40, 80, 160))
             if opt.get('ghoul'):
@@ -175,6 +194,8 @@ def build(name, root, out):
             g = noise(cell, len(kind))[..., None]  # poussière et salissures du désert
             if 'gloves' in kind:
                 col = lum[..., None] ** .5 * np.array([.22, .14, .085], np.float32)
+            if any(k in kind for k in ('shoe', 'boot', 'flats')):  # cuir usé : les photos d'origine sont blanches ou orange vif
+                col = (lum / max(np.median(lum[alpha > .5]), .02)).clip(.35, 1.9)[..., None] * np.array([.085, .055, .036], np.float32)
             col = col * (.74 + .34 * g) * (1 - .10 * g) + np.array([.16, .12, .075]) * np.clip(g - .55, 0, 1) * (.35 if tint else .6)
             rough = np.clip(rough + .1 * g[..., 0], 0, 1)
         q = lambda v: np.clip(np.round(v * 255), 0, 255).astype('u1')
@@ -218,7 +239,17 @@ def build(name, root, out):
         acc, at = [[], [], [], [], [], []], 0
         for d, groups, x0, y0, cell in P_:
             c = C.copy(d)
-            C.decimate(c, max(60, C.tris(c) * min(1, budget / total)))
+            goal = max(60, C.tris(c) * min(1, budget / total))
+            C.decimate(c, goal)
+            for gap in (.006, .012, .024):  # filet du casque : milliers d'îlots, à souder pour s'alléger
+                if budget > 4000 or C.tris(c) < goal * 2:
+                    break
+                bm = bmesh.new()
+                bm.from_mesh(c.data)
+                bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=gap)
+                bm.to_mesh(c.data)
+                bm.free()
+                C.decimate(c, goal)
             p, n, uv, t, _, vi = C.arrays(c)
             w = np.zeros((len(c.data.vertices), len(BONES)), 'f4')
             table = [idx.get(g, idx['pelvis'] if g == 'Root' else -1) for g in groups]

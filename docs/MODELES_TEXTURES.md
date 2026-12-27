@@ -71,3 +71,11 @@ Les salles ouvertes de 16 × 12 m reçoivent trois murs et une couverture model�
 Six modèles `s_*` meublent les nouveaux sièges de `32_sieges.js` : duplicateur du Maquis (`s_presse`), grille des noms de la Cohorte (`s_grille`), poumon de fer du Vœu (`s_respirateur`), pupitre d'écoute des Félibres (`s_lutrin`), trône de LOUIS‑27 (`s_trone`) et literie (`s_literie`). Ce sont des créations du jeu, faites par `tools/blender/build_craft.py`. Les salles reçoivent plinthes, corniches, pilastres, poutres, fenêtres encadrées et suspensions ; les trois intérieurs déjà en place reçoivent plinthes, corniches et pilastres.
 
 Captures du jeu : `verification/bible/sieges.jpg` (arrivée dans neuf salles, dont les trois intérieurs plus anciens) et `verification/bible/sieges_decisions.jpg` (en haut les pièces maîtresses, en bas une conséquence par nouvelle salle). La décision y est posée par script, pas par une partie jouée.
+
+## Personnages : corps et postures
+
+`build_humans.py` produit 35 corps `h_*`, dont seize ajoutés : six habitants, deux métiers manuels, deux marins, un soignant, une marchande, un archiviste, une religieuse et deux enfants. Les rôles « … ans » de dix à treize ans ou « enfant » reçoivent un corps d'enfant. Tous les corps et vêtements viennent de paquets MakeHuman CC0. Les chaussures reprennent un cuir usé.
+
+Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur une jambe, pieds posés au sol, respiration, et six postures (bras le long du corps, mains jointes, une ou deux mains aux hanches, mains dans le dos, bras croisés). La posture dépend de l'identité du personnage et ne change pas d'un chargement à l'autre. Le combat, la marche et le travail gardent leurs gestes. Aucune règle de jeu n'est modifiée.
+
+`personnages_postures.jpg` aligne des corps pour la photo : cette rangée n'existe pas en jeu.
