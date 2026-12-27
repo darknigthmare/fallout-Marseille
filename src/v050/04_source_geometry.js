@@ -27,7 +27,7 @@ async function v050LocalSourceJSON(path,descriptor=null,optional=false){
 function v050SourceBox(value){return Array.isArray(value)&&value.length===4&&value.every(Number.isFinite)&&value[0]<value[2]&&value[1]<value[3]&&value[0]>=-90&&value[2]<=90&&value[1]>=-180&&value[3]<=180;}
 function v050SourceCoverage(properties,region){
  const proof=properties.provenance,coverage=proof?.coverage;if(!coverage)return null;
- const expected=properties.kind==='road'?'BDTOPO_V3:troncon_de_route':'BDTOPO_V3:batiment',bbox=coverage.bbox,bounds=V046_BOUNDS[region];
+ const expected=properties.kind==='road'?'BDTOPO_V3:troncon_de_route':'BDTOPO_V3:batiment',bbox=coverage.bbox,bounds=V050_GEOGRAPHY.coverageBounds?.[region]||V046_BOUNDS[region];
  if(proof.resource!=='ign-bdtopo'||coverage.complete!==true||coverage.crs!=='EPSG:4326'||coverage.layer!==expected||!Number.isInteger(coverage.returned)||coverage.returned<0||!v050SourceBox(bbox)||bbox[0]<bounds[0]||bbox[1]<bounds[1]||bbox[2]>bounds[2]||bbox[3]>bounds[3])throw Error('Preuve de couverture géographique incomplète');
  const polygon=[[bbox[0],bbox[1]],[bbox[0],bbox[3]],[bbox[2],bbox[3]],[bbox[2],bbox[1]]].map(p=>{const q=v015GeoProject(region,...p);return[q[0],q[2]];});
  return{proof:coverage,polygon};

@@ -8586,6 +8586,38 @@ const MistralIntegrity = (()=>{
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralIntegrity;
 
+/* Toitures en pente : la BD TOPO mesure l'altitude basse (gouttière) et haute
+   (faîtage) de chaque toit, mais pas sa forme. Les deux hauteurs sont donc
+   respectées et seul le sens du faîtage est déduit de l'emprise. Une emprise
+   trop découpée, une pente invraisemblable ou un toit plat reste une enveloppe. */
+const MistralMeasuredRoofs=(()=>{
+ const BASIS='altitudes de gouttière et de faîtage mesurées ; sens du faîtage déduit de l’emprise';
+ /* Rectangle d'aire minimale porté par un côté du contour. */
+ function frame(ring){
+  let best=null,area=0;for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];area=Math.abs(area)/2;
+  for(let i=1;i<ring.length;i++){const dx=ring[i][0]-ring[i-1][0],dz=ring[i][1]-ring[i-1][1],l=Math.hypot(dx,dz);if(l<.5)continue;
+   const u=[dx/l,dz/l];let a=Infinity,b=-Infinity,c=Infinity,d=-Infinity;
+   for(const p of ring){const s=p[0]*u[0]+p[1]*u[1],t=-p[0]*u[1]+p[1]*u[0];a=Math.min(a,s);b=Math.max(b,s);c=Math.min(c,t);d=Math.max(d,t);}
+   const size=(b-a)*(d-c);if(!best||size<best.size-1e-6)best={size,axis:u,length:b-a,width:d-c};}
+  return best&&{...best,fill:best.size?area/best.size:0};
+ }
+ function apply(profile,rings,props={}){
+  if(profile.estimated||profile.roofHeight>0||props['roof:shape']||profile.minHeight>0||rings.length!==1||rings[0].length>64)return profile;
+  const low=profile.roofMinimum,high=profile.roofElevation,ground=profile.groundElevation;
+  if(low===null||high===null||ground===null)return profile;
+  // Codes fonciers 1x : tuiles, 2x : ardoises, 3x : zinc. Terrasses et béton restent plats.
+  if(/^[4-9]/.test(String(props.materiaux_de_la_toiture||'')))return profile;
+  const rise=high-low,eaves=low-ground;if(rise<.5||rise>9||eaves<2)return profile;
+  const f=frame(rings[0]);if(!f||f.fill<.72||Math.min(f.length,f.width)<3.5)return profile;
+  const across=f.length>=f.width?[-f.axis[1],f.axis[0]]:f.axis,span=Math.min(f.length,f.width),slope=rise/(span/2);
+  if(slope<.07||slope>.95)return profile;
+  const direction=(Math.atan2(across[0],-across[1])*180/Math.PI+360)%360;
+  return{...profile,roofShape:'gabled',roofDirection:direction,roofHeight:rise,eavesHeight:profile.totalHeight-profile.minHeight-rise,roofEstimated:true,roofMeasuredHeights:true,roofRepresentation:BASIS};
+ }
+ return{BASIS,frame,apply};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralMeasuredRoofs;
+
 /* A single metre-based exterior. Macro names no longer create different worlds.
    Required map resources are prepared off-screen, then published in one frame. */
 const V046_ORIGIN=v018Lambert93(43.285,5.51);
@@ -8644,7 +8676,7 @@ function v046SourceRoad(w,path,props,color,key,layerName){
  const {vertices,faces,...profile}=geometry,bounds=v017PolyBounds([path]),d={mesh:'geoSurface',pos:[bounds.cx,0,bounds.cz],scale:[1,1,1],color:layerName==='waterway'?COLORS.water:color,vertices,faces,roadPath:path.map(p=>p.slice()),roadProperties:{...props},roadWidth:geometry.width,widthAssumed:geometry.widthAssumed,elevationAssumed:geometry.elevationAssumed,sourceProfile:profile,geoTile:key,geoLayer:layerName,revision:0,alpha:1};w.staticDraws.push(d);return d;
 }
 function v046SourceBuilding(w,rings,f,key){
- const props=f.props||{},profile=MistralIntegrity.buildingProfile(props),bounds=v017PolyBounds(rings),bank=w.v047TerrainBank||V046.terrain,[lat,lon]=v015GeoUnproject(w.id,bounds.cx,bounds.cz),ground=profile.groundElevation??bank.read(lat,lon).height;
+ const props=f.props||{},profile=MistralMeasuredRoofs.apply(MistralIntegrity.buildingProfile(props),rings,props),bounds=v017PolyBounds(rings),bank=w.v047TerrainBank||V046.terrain,[lat,lon]=v015GeoUnproject(w.id,bounds.cx,bounds.cz),ground=profile.groundElevation??bank.read(lat,lon).height;
  if(ground===null){w.v050MissingGroundBuildings=(w.v050MissingGroundBuildings||0)+1;return null;}
  const roof=MistralIntegrity.roofMesh(rings,profile,ground,v018Triangulate),base=ground+profile.minHeight,height=roof?profile.eavesHeight:profile.height;
  const d=V017_PRISM_BASE(w,rings,base,height,cMix(COLORS.plaster,COLORS.limestone,(detailHash(String(f.id))%100)/150),{id:`cad:${f.id}:${MistralIntegrity.hash(rings)}`,geoTile:key,roofColor:COLORS.roof});
@@ -10118,7 +10150,7 @@ async function v050LocalSourceJSON(path,descriptor=null,optional=false){
 function v050SourceBox(value){return Array.isArray(value)&&value.length===4&&value.every(Number.isFinite)&&value[0]<value[2]&&value[1]<value[3]&&value[0]>=-90&&value[2]<=90&&value[1]>=-180&&value[3]<=180;}
 function v050SourceCoverage(properties,region){
  const proof=properties.provenance,coverage=proof?.coverage;if(!coverage)return null;
- const expected=properties.kind==='road'?'BDTOPO_V3:troncon_de_route':'BDTOPO_V3:batiment',bbox=coverage.bbox,bounds=V046_BOUNDS[region];
+ const expected=properties.kind==='road'?'BDTOPO_V3:troncon_de_route':'BDTOPO_V3:batiment',bbox=coverage.bbox,bounds=V050_GEOGRAPHY.coverageBounds?.[region]||V046_BOUNDS[region];
  if(proof.resource!=='ign-bdtopo'||coverage.complete!==true||coverage.crs!=='EPSG:4326'||coverage.layer!==expected||!Number.isInteger(coverage.returned)||coverage.returned<0||!v050SourceBox(bbox)||bbox[0]<bounds[0]||bbox[1]<bounds[1]||bbox[2]>bounds[2]||bbox[3]>bounds[3])throw Error('Preuve de couverture géographique incomplète');
  const polygon=[[bbox[0],bbox[1]],[bbox[0],bbox[3]],[bbox[2],bbox[3]],[bbox[2],bbox[1]]].map(p=>{const q=v015GeoProject(region,...p);return[q[0],q[2]];});
  return{proof:coverage,polygon};
@@ -10415,7 +10447,10 @@ function v050GeographyAfterInit(){Object.assign(window.__MISTRAL_DEBUG,{v050Geog
 /* Marseille's authoritative atlas is streamed by query partition. The atlas
    never replaces a missing survey with a fixture or a guessed empty tile. */
 const V051_CITY_ID='geo_marseille_commune',V051_CITY_BOUNDS=[43.1696313,5.22875102,43.39105653,5.53254336];
-const V051_CITY={index:null,indexPromise:null,terrainIndex:null,terrainPromise:null,epoch:0,navigationSerial:0,loads:new Map(),cache:new MistralStream.BudgetCache(64*1024*1024,24),terrainCache:new MistralStream.BudgetCache(48*1024*1024,8),errors:[],registered:false,requests:0,geometryConflicts:0,geometryConflictIds:[],conflictsByTile:new Map()};
+/* Atlas des communes voisines : la même grille de requêtes prolongée. Les objets
+   gardent l'identité communale, donc un bâtiment à cheval reste un seul objet. */
+const V104_REGION_ID='geo_region_atlas',V104_REGION_BOUNDS=[43.12042569333333,5.22875102,43.44026213666667,5.766229775384615];
+const V051_CITY={region:null,regionTerrain:null,index:null,indexPromise:null,terrainIndex:null,terrainPromise:null,epoch:0,navigationSerial:0,loads:new Map(),cache:new MistralStream.BudgetCache(64*1024*1024,24),terrainCache:new MistralStream.BudgetCache(48*1024*1024,8),errors:[],registered:false,requests:0,geometryConflicts:0,geometryConflictIds:[],conflictsByTile:new Map()};
 /* The identity must exist before a saved exterior is resumed. Terrain bounds
    are installed only after both local indices validate, without touching the
    live bank; the next prepared bank receives the new measured base grid. */
@@ -10438,8 +10473,8 @@ function v051CityWait(promise,signal){
  });
 }
 function v051CityDescriptor(d,terrain=false){
- if(!d||typeof d.path!=='string'||!/^data\/map_pack\/city\/[a-zA-Z0-9_.-]+-[0-9a-f]{16}\.json$/.test(d.path)||!Number.isInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024||!/^[0-9a-f]{64}$/.test(d.sha256)||!d.path.endsWith('-'+d.sha256.slice(0,16)+'.json')||!v050SourceBox(d.bbox))throw Error('Descripteur de partition de Marseille invalide');
- if(!terrain&&(typeof d.id!=='string'||!d.id||d.id.length>128||d.region!==V051_CITY_ID||d.bytes>8*1024*1024||!v050SourceBox(d.queryBbox)||!Array.isArray(d.coverages)||d.coverages.length!==2||!d.counts||!['buildings','roads'].every(k=>Number.isInteger(d.counts[k])&&d.counts[k]>=0)||d.counts.buildings+d.counts.roads>3000))throw Error('Comptage de partition de Marseille invalide');
+ if(!d||typeof d.path!=='string'||!/^data\/map_pack\/(?:city|region)\/[a-zA-Z0-9_.-]+-[0-9a-f]{16}\.json$/.test(d.path)||!Number.isInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024||!/^[0-9a-f]{64}$/.test(d.sha256)||!d.path.endsWith('-'+d.sha256.slice(0,16)+'.json')||!v050SourceBox(d.bbox))throw Error('Descripteur de partition de Marseille invalide');
+ if(!terrain&&(typeof d.id!=='string'||!d.id||d.id.length>128||![V051_CITY_ID,'geo_region_atlas'].includes(d.region)||d.bytes>8*1024*1024||!v050SourceBox(d.queryBbox)||!Array.isArray(d.coverages)||d.coverages.length!==2||!d.counts||!['buildings','roads'].every(k=>Number.isInteger(d.counts[k])&&d.counts[k]>=0)||d.counts.buildings+d.counts.roads>3000))throw Error('Comptage de partition de Marseille invalide');
  if(d.renderBbox!==undefined&&(!v050SourceBox(d.renderBbox)||d.renderBbox[0]<d.bbox[0]||d.renderBbox[1]<d.bbox[1]||d.renderBbox[2]>d.bbox[2]||d.renderBbox[3]>d.bbox[3]))throw Error('Emprise rendue de partition invalide');
  return d;
 }
@@ -10467,8 +10502,22 @@ async function v051CityTerrainIndex(){
  })().catch(error=>{if(epoch===V051_CITY.epoch)V051_CITY.terrainPromise=null;throw error;});
  return V051_CITY.terrainPromise;
 }
+async function v104RegionReady(){
+ if(V051_CITY.region||typeof location!=='undefined'&&!['http:','https:'].includes(location.protocol))return;
+ const epoch=V051_CITY.epoch;
+ V051_CITY.regionPromise||=(async()=>{
+  const[index,relief]=await Promise.all(['index','terrain-index'].map(n=>v050LocalSourceJSON('data/map_pack/region/'+n+'.json',null,true)));if(!index||!relief)return;
+  for(const raw of[index,relief])if(raw.schemaVersion!==1||raw.region!==V104_REGION_ID||!v050SourceBox(raw.bbox)||raw.bbox.some((n,i)=>Math.abs(n-V104_REGION_BOUNDS[i])>1e-7)||!Array.isArray(raw.tiles)||!raw.tiles.length||raw.tiles.length>2048)throw Error('Atlas régional incompatible');
+  if(index.coverage?.complete!==true)throw Error('Atlas régional incomplet');
+  const seen=new Set();for(const[raw,terrain]of[[index,false],[relief,true]])for(const d of raw.tiles){v051CityDescriptor(d,terrain);if(seen.has(d.path))throw Error('Partition régionale dupliquée');seen.add(d.path);}
+  if(epoch!==V051_CITY.epoch)throw Error('Atlas régional périmé');
+  V051_CITY.region=index;V051_CITY.regionTerrain=relief;V050_GEOGRAPHY.coverageBounds={[V051_CITY_ID]:V104_REGION_BOUNDS};
+ })().catch(error=>{if(epoch===V051_CITY.epoch)V051_CITY.regionPromise=null;throw error;});
+ return V051_CITY.regionPromise;
+}
+const v104TerrainTiles=()=>[...(V051_CITY.terrainIndex?.tiles||[]),...(V051_CITY.regionTerrain?.tiles||[])];
 async function v051CityReady(){
- if(V046.lab)return null;const [index,terrain]=await Promise.all([v051CityIndex(),v051CityTerrainIndex()]);
+ if(V046.lab)return null;const [index,terrain]=await Promise.all([v051CityIndex(),v051CityTerrainIndex(),v104RegionReady()]);
  if(V051_CITY.registered&&(!index||!terrain))throw Error('L’atlas communal précédemment chargé est incomplet ou absent');
  if(index&&terrain&&!V046.lab&&!V051_CITY.registered){V046_BOUNDS[V051_CITY_ID]=index.municipality.bbox.slice();V015_GEO_MACROS[V051_CITY_ID].bbox=index.municipality.bbox.slice();V051_CITY.registered=true;}
  return index;
@@ -10477,7 +10526,7 @@ function v051CityDescriptors(box){
  // The verified rendered extent includes whole buildings and each road query.
  // Raw road tails outside that query remain in the source receipt, but are not
  // rendered; old indices without this bound fall back to their source extent.
- return(V051_CITY.index?.tiles||[]).filter(d=>MistralIntegrity.intersects(box,d.renderBbox||d.bbox)).sort((a,b)=>a.path.localeCompare(b.path));
+ return[...(V051_CITY.index?.tiles||[]),...(V051_CITY.region?.tiles||[])].filter(d=>MistralIntegrity.intersects(box,d.renderBbox||d.bbox)).sort((a,b)=>a.path.localeCompare(b.path));
 }
 /* Only the new plan's verified citydem resources may add fine city grids.
    Leaving the commune therefore drops old fine tiles too. Base grids and the
@@ -10485,7 +10534,7 @@ function v051CityDescriptors(box){
    them. The currently published bank is never edited by this staging copy. */
 function v051CityStageBank(bounds,active){
  const bank=new MistralIntegrity.TerrainBank(bounds);
- for(const[id,grid]of active.grids)if(id!=='enrichment:'+V051_CITY_ID&&!id.startsWith('enrichment:'+V051_CITY_ID+':'))bank.grids.set(id,grid);
+ for(const[id,grid]of active.grids)if(id!=='enrichment:'+V051_CITY_ID&&!id.startsWith('enrichment:'+V051_CITY_ID+':')&&!id.startsWith('enrichment:geo_region_atlas:'))bank.grids.set(id,grid);
  return bank;
 }
 async function v051CityChunk(descriptor,signal){
@@ -10494,7 +10543,7 @@ async function v051CityChunk(descriptor,signal){
  if(!V051_CITY.loads.has(key)){
   const load=(async()=>{
    V051_CITY.requests++;const raw=await v050LocalSourceJSON(descriptor.path,descriptor);
-   if(raw?.schemaVersion!==1||raw.region!==V051_CITY_ID||!Array.isArray(raw.features)||raw.features.length>3000||!v050SourceBox(raw.queryBbox)||raw.queryBbox.some((n,i)=>Math.abs(n-descriptor.queryBbox[i])>1e-10)||!Array.isArray(raw.coverages)||raw.coverages.length!==2)throw Error('Partition communale incompatible');
+   if(raw?.schemaVersion!==1||raw.region!==descriptor.region||!Array.isArray(raw.features)||raw.features.length>3000||!v050SourceBox(raw.queryBbox)||raw.queryBbox.some((n,i)=>Math.abs(n-descriptor.queryBbox[i])>1e-10)||!Array.isArray(raw.coverages)||raw.coverages.length!==2)throw Error('Partition communale incompatible');
    const counts={buildings:0,roads:0},projected=[],spatial=new MistralStream.SpatialGrid(128),seen=new Set(),provenancePool=new Map();
    /* Every object keeps its complete source receipt. Equal receipts share one
       immutable in-memory object rather than thousands of duplicated query
@@ -10515,7 +10564,7 @@ async function v051CityTerrain(descriptor,signal,base=false){
  const epoch=V051_CITY.epoch;
  if(!V051_CITY.loads.has(key)){
   const load=(async()=>{V051_CITY.requests++;const raw=await v050LocalSourceJSON(key,descriptor),id=base?V051_CITY_ID:raw.macro;
-   if(!base&&(typeof id!=='string'||!/^enrichment:geo_marseille_commune:[0-9a-f]{16}$/.test(id)))throw Error('Identité de dalle communale invalide');
+   if(!base&&(typeof id!=='string'||!/^enrichment:geo_(?:marseille_commune|region_atlas):[0-9a-f]{16}$/.test(id)))throw Error('Identité de dalle communale invalide');
    MistralIntegrity.terrain(raw,id,descriptor.bbox);if(epoch!==V051_CITY.epoch)throw Error('Relief communal périmé');const result={raw,id,source:'IGN — atlas communal local',origin:'IGN — atlas communal local'};V051_CITY.terrainCache.set(key,result);return result;
   })();V051_CITY.loads.set(key,load);load.then(()=>{if(V051_CITY.loads.get(key)===load)V051_CITY.loads.delete(key);},()=>{if(V051_CITY.loads.get(key)===load)V051_CITY.loads.delete(key);});
  }
@@ -10563,7 +10612,7 @@ const v051CityPlanBase=v046Plan;
 v046Plan=function(lat,lon){
  const plan=v051CityPlanBase(lat,lon);if(V046.lab){plan.dem=plan.dem.filter(key=>key!=='dem:'+V051_CITY_ID&&!key.startsWith('citydem:'));return plan;}if(!V051_CITY.registered)return plan;
  if(MistralIntegrity.intersects(plan.box,V051_CITY_BOUNDS)&&!plan.dem.includes('dem:'+V051_CITY_ID))plan.dem.push('dem:'+V051_CITY_ID);
- for(const descriptor of V051_CITY.terrainIndex?.tiles||[])if(MistralIntegrity.intersects(plan.box,descriptor.bbox))plan.dem.push('citydem:'+descriptor.sha256);
+ for(const descriptor of v104TerrainTiles())if(MistralIntegrity.intersects(plan.box,descriptor.bbox))plan.dem.push('citydem:'+descriptor.sha256);
  const keys=new Set(plan.keys);
  for(const source of ['base','cadastre']){const z=source==='base'?14:16,a=v017LonLatToTile(plan.box[2],plan.box[1],z),b=v017LonLatToTile(plan.box[0],plan.box[3],z);
   for(let x=Math.floor(a.x);x<=Math.floor(b.x);x++)for(let y=Math.floor(a.y);y<=Math.floor(b.y);y++){const tile=v017TileBounds(z,x,y),box=[tile.south,tile.west,tile.north,tile.east];if(v051CityDescriptors(box).length)keys.add(v046TileKey(source,z,x,y));}
@@ -10580,7 +10629,7 @@ v046Resource=async function(key,signal){
   // optional, hash-verified imports too, before a staging bank adds the base.
   await v050EnrichResource(resource,key,signal);v051CityAbort(signal);return resource;
  }
- if(key.startsWith('citydem:')){const descriptor=V051_CITY.terrainIndex?.tiles.find(d=>d.sha256===key.slice(8));if(!descriptor)throw Error('Dalle communale inconnue');return v051CityTerrain(descriptor,signal);}
+ if(key.startsWith('citydem:')){const descriptor=v104TerrainTiles().find(d=>d.sha256===key.slice(8));if(!descriptor)throw Error('Dalle communale inconnue');return v051CityTerrain(descriptor,signal);}
  let resource;
  if(!key.startsWith('dem:')){const[source,z0,x0,y0]=key.split(':'),z=+z0,x=+x0,y=+y0;
   if(!v037TileAllowed(source,z,x,y)&&V051_CITY.registered){const tile=v017TileBounds(z,x,y);if(!v051CityDescriptors([tile.south,tile.west,tile.north,tile.east]).length)throw Error('Aucune source vérifiée hors du pack local');resource={source,z,x,y,layers:{},origin:'IGN — partition vérifiée hors du pack de base',empty:false,v051CityOnly:true};}
@@ -10610,11 +10659,11 @@ v046StartLab=async function(){
 const v051CityLeaveLabBase=v047LeaveLab;
 v047LeaveLab=function(){const result=v051CityLeaveLabBase();if(!V046.lab&&V051_CITY.labBounds){V046_BOUNDS[V051_CITY_ID]=V051_CITY.labBounds;V051_CITY.labBounds=null;}return result;};
 function v051CityRefresh(){
- if(V046.busy||V047.pending)return false;V051_CITY.navigationSerial++;V051_CITY.epoch++;V051_CITY.index=null;V051_CITY.indexPromise=null;V051_CITY.terrainIndex=null;V051_CITY.terrainPromise=null;V051_CITY.loads.clear();V051_CITY.cache.clear();V051_CITY.terrainCache.clear();V051_CITY.errors=[];V051_CITY.geometryConflicts=0;V051_CITY.geometryConflictIds=[];V051_CITY.conflictsByTile.clear();V046.gate?.cache.clear();V047.records?.clear();V047.meshes?.clear();return true;
+ if(V046.busy||V047.pending)return false;V051_CITY.navigationSerial++;V051_CITY.epoch++;V051_CITY.index=null;V051_CITY.indexPromise=null;V051_CITY.region=null;V051_CITY.regionTerrain=null;V051_CITY.regionPromise=null;V051_CITY.terrainIndex=null;V051_CITY.terrainPromise=null;V051_CITY.loads.clear();V051_CITY.cache.clear();V051_CITY.terrainCache.clear();V051_CITY.errors=[];V051_CITY.geometryConflicts=0;V051_CITY.geometryConflictIds=[];V051_CITY.conflictsByTile.clear();V046.gate?.cache.clear();V047.records?.clear();V047.meshes?.clear();return true;
 }
 function v051CityInfo(){
  const index=V051_CITY.index,tiles=index?.tiles||[],resident=[...V051_CITY.cache.values()];
- return{indexPresent:!!index,municipality:index?.municipality?{code:index.municipality.code,name:index.municipality.name,bbox:index.municipality.bbox.slice()}:null,coverage:index?.coverage||null,registered:V051_CITY.registered,tilesAvailable:tiles.length,sourceBuildings:index?.coverage?.uniqueBuildings??tiles.reduce((n,d)=>n+d.counts.buildings,0),sourceRoads:index?.coverage?.uniqueRoads??tiles.reduce((n,d)=>n+d.counts.roads,0),loadedPartitions:resident.length,loadedBuildings:resident.reduce((n,b)=>n+b.counts.buildings,0),loadedRoads:resident.reduce((n,b)=>n+b.counts.roads,0),loadedWireBytes:resident.reduce((n,b)=>n+b.wireBytes,0),sharedProvenanceRecords:resident.reduce((n,b)=>n+b.provenanceRecords,0),cache:V051_CITY.cache.stats(),terrainCache:V051_CITY.terrainCache.stats(),terrainIndexPresent:!!V051_CITY.terrainIndex,terrainTilesAvailable:V051_CITY.terrainIndex?.tiles.length||0,inflight:V051_CITY.loads.size,requests:V051_CITY.requests,geometryConflicts:V051_CITY.geometryConflicts,geometryConflictIds:V051_CITY.geometryConflictIds.slice(),diagnosticTiles:V051_CITY.conflictsByTile.size,errors:V051_CITY.errors.slice()};
+ return{region:V051_CITY.region?{coverage:V051_CITY.region.coverage,tiles:V051_CITY.region.tiles.length,terrainTiles:V051_CITY.regionTerrain.tiles.length}:null,indexPresent:!!index,municipality:index?.municipality?{code:index.municipality.code,name:index.municipality.name,bbox:index.municipality.bbox.slice()}:null,coverage:index?.coverage||null,registered:V051_CITY.registered,tilesAvailable:tiles.length,sourceBuildings:index?.coverage?.uniqueBuildings??tiles.reduce((n,d)=>n+d.counts.buildings,0),sourceRoads:index?.coverage?.uniqueRoads??tiles.reduce((n,d)=>n+d.counts.roads,0),loadedPartitions:resident.length,loadedBuildings:resident.reduce((n,b)=>n+b.counts.buildings,0),loadedRoads:resident.reduce((n,b)=>n+b.counts.roads,0),loadedWireBytes:resident.reduce((n,b)=>n+b.wireBytes,0),sharedProvenanceRecords:resident.reduce((n,b)=>n+b.provenanceRecords,0),cache:V051_CITY.cache.stats(),terrainCache:V051_CITY.terrainCache.stats(),terrainIndexPresent:!!V051_CITY.terrainIndex,terrainTilesAvailable:V051_CITY.terrainIndex?.tiles.length||0,inflight:V051_CITY.loads.size,requests:V051_CITY.requests,geometryConflicts:V051_CITY.geometryConflicts,geometryConflictIds:V051_CITY.geometryConflictIds.slice(),diagnosticTiles:V051_CITY.conflictsByTile.size,errors:V051_CITY.errors.slice()};
 }
 function v051CityAfterInit(){
  Object.assign(window.__MISTRAL_DEBUG,{v051CityInfo,v051CityRefresh,v051CityReady});
@@ -10920,7 +10969,7 @@ const MistralRoofSolids=(()=>{
    return y!==null&&y<=feet+(allowStep?.72:EPS)?{id:this.id,height:y,measured:true}:null;
   }
  }
- function explicit(body,cap){const p=body?.sourceProfile;return !!(p&&cap?.geoLayer==='roof'&&p.estimated===false&&p.roofEstimated===false&&p.roofHeight>0&&Number.isFinite(p.roofDirection)&&['gabled','skillion'].includes(p.roofShape));}
+ function explicit(body,cap){const p=body?.sourceProfile;return !!(p&&cap?.geoLayer==='roof'&&p.estimated===false&&(p.roofEstimated===false||p.roofMeasuredHeights===true)&&p.roofHeight>0&&Number.isFinite(p.roofDirection)&&['gabled','skillion'].includes(p.roofShape));}
  return{EPS,face,plane,projected,rayFace,diskHeight,Solid,explicit};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralRoofSolids;

@@ -7,6 +7,7 @@ import argparse, json, time, webbrowser
 from validate_real_map_v046 import audit
 from prepare_local_pack_v050 import prepare_if_bundled
 from world_source_bundle import prepare_if_bundled as prepare_world_sources, audit_details as source_audit
+from region_atlas import install as prepare_region
 from city_sources import prepare_if_bundled as prepare_city_sources, audit_details as city_audit
 from precise_terrain_sources import prepare_if_bundled as prepare_precise_sources, audit_details as precise_audit
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +148,7 @@ def main():
         prepare_if_bundled(ROOT)
         prepare_world_sources(ROOT)
         prepare_city_sources(ROOT)
+        prepare_region()
         prepare_precise_sources(ROOT)
     url = f'http://127.0.0.1:{args.port}/index.html'
     print('Application locale v0.50 :', url, flush=True)
