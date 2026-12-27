@@ -46,26 +46,26 @@ with sync_playwright() as pw:
  try:
   page.set_content(shim+html,wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v064MutuelleInfo');page.evaluate('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(2500)
   page.evaluate('__MISTRAL_DEBUG.v064MutuelleOpen()');check('locked before completion of Radieuse','réceptionner' in page.locator('#pipboy').inner_text())
-  page.screenshot(path=str(a.output/'01-carnet-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('mobile no page-wide overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800})
+  page.screenshot(timeout=45_000,path=str(a.output/'01-carnet-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('mobile no page-wide overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800})
   result=page.evaluate('__M64_QA.enter()');check('actual completed interior gets one new expert',result['npcs']==6 and result['ready']);old=page.evaluate('__M64_QA.state().old')
   def choose(text):
    print('CLICK',text,flush=True);page.locator('#dialogueChoices button').filter(has_text=text).click()
   def go(id,expected):
    info=page.evaluate('(id)=>__M64_QA.near(id)',id);print(id,info,flush=True);check('reachable interaction '+id,info['selected']==expected and not info['collision'] and info['los']);page.keyboard.press('e')
   go('expert','npc:m64:expert');choose('Ouvrir');check('claim accepted through the expert dialogue',page.evaluate('__M64_QA.state().ledger.opened'));choose('Revenir.')
-  page.evaluate('__M64_QA.render()');page.screenshot(path=str(a.output/'03-experte-hall.png'))
+  page.evaluate('__M64_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-experte-hall.png'))
   for point,name in [('registre','avenant'),('pompe','manchon'),('toit','annexe'),('syndic','refus automatique')]:
    go(point,'r63:'+point);choose('Mutuelle ·');choose('Verser cette pièce');choose('Revenir.')
   check('four source copies kept separately',page.evaluate('__M64_QA.state().ledger.evidence.length')==4)
   go('pompe','r63:pompe');check('original water withdrawal still available',page.locator('#dialogueChoices button').filter(has_text='Retirer 2 eaux').count()==1);choose('Revenir.')
   go('expert','npc:m64:expert');cloth=page.evaluate('__M64_QA.state().inv.cloth');choose('contre-expertise contradictoire');check('actual material cost applied once',page.evaluate('__M64_QA.state().inv.cloth')==cloth-2)
   checkpoint=page.evaluate('__M64_QA.snapshot()');choose('Examiner : Avenant de présence');check('irreversible decision requires a confirmation',page.locator('#dialogueChoices button').filter(has_text='Confirmer').count()==1)
-  check('roof exclusion remains visible before inclusive settlement','exclu du vote' in page.locator('#dialogueLine').inner_text());page.screenshot(path=str(a.output/'04-accord-et-exclusion.png'))
+  check('roof exclusion remains visible before inclusive settlement','exclu du vote' in page.locator('#dialogueLine').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'04-accord-et-exclusion.png'))
   page.evaluate('__M64_QA.remember()');failed=page.evaluate('__M64_QA.failSave("settle","avenant")');check('save failure cancels costs outcome and caps',not failed['result'] and failed['same']);choose('Confirmer');check('accepted settlement stored',page.evaluate('__M64_QA.state().ledger.outcome')=='avenant');check('stale confirmation cannot duplicate payment',page.evaluate('__M64_QA.stale()'));choose('Revenir.')
   check('physical finite gift appears with collision',page.evaluate('__M64_QA.state().gift')==2 and page.evaluate('__M64_QA.state().colliders')==1)
-  page.evaluate('__M64_QA.render("gift")');page.screenshot(path=str(a.output/'05-colis-disponible.png'))
+  page.evaluate('__M64_QA.render("gift")');page.screenshot(timeout=45_000,path=str(a.output/'05-colis-disponible.png'))
   before=page.evaluate('__M64_QA.state().inv');go('colis','m64:colis');after=page.evaluate('__M64_QA.state()');check('E collects actual contents',after['inv']['cloth']==before['cloth']+2 and after['inv']['circuitry']==before['circuitry']+1)
-  check('colis and blocking collider disappear after withdrawal',after['gift']==0 and after['colliders']==0);page.evaluate('__M64_QA.render("gift")');page.screenshot(path=str(a.output/'06-colis-retire.png'))
+  check('colis and blocking collider disappear after withdrawal',after['gift']==0 and after['colliders']==0);page.evaluate('__M64_QA.render("gift")');page.screenshot(timeout=45_000,path=str(a.output/'06-colis-retire.png'))
   go('josiane','npc:r63:josiane');choose('Mutuelle · remettre');check('receipt given once',page.evaluate('__M64_QA.state().ledger.reported'));choose('Revenir.')
   check('entire old vote works and other registers preserved',page.evaluate('__M64_QA.state().old')==old)
   loaded=page.evaluate('__M64_QA.reload()');check('save reload preserves settlement withdrawal and receipt',loaded['ledger']['reported'] and loaded['ledger']['claimed'] and loaded['ledger']['outcome']=='avenant')
@@ -77,5 +77,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Real authored Radieuse interior with completed prerequisite injected through its model; actual E interaction, NPC choices, source preservation, save writes and reload. Scripted positioning and isolated MemoryStorage; software renderer, no real IGN traversal.'}
   (a.output/'MUTUELLE_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('FAILURE STATE',page.evaluate('window.__M64_QA?.state()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('FAILURE STATE',page.evaluate('window.__M64_QA?.state()'),flush=True);raise
  finally:browser.close()

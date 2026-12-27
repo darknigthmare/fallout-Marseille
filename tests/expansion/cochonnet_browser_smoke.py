@@ -50,7 +50,7 @@ with sync_playwright() as pw:
  try:
   page.set_content(shim+html,wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v073BoulesInfo');ev('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(2300)
   check('existing port representative selected',ev('__B73_QA.setup()')=='npc:v042-npc:qa:lys');old=ev('__B73_QA.info().old');page.keyboard.press('e');check('old port conversation retained',page.locator('#dialogueChoices button').filter(has_text='Parler du secteur').count()==1);choose('COCHONNET · La cour');check('failed entry restores whole origin',ev('__B73_QA.failEntry()'));choose('Rejoindre le boulodrome');check('authored court loaded without accepting a quest',ev('__B73_QA.info().local'))
-  ev('__B73_QA.render()');page.screenshot(path=str(a.output/'01-cour-cent-treves.png'))
+  ev('__B73_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'01-cour-cent-treves.png'))
   go('sortie');check('ordinary return reaches exact retained origin',ev('__LYS_QA.atOrigin()'));ev('__LYS_QA.focusPort()');page.keyboard.press('e');choose('COCHONNET · La cour');choose('Rejoindre le boulodrome')
   go('nelly','npc:r73:nelly');ev('__B73_QA.staleRemember()');check('failed start restores all campaign state',ev('__B73_QA.fail("start")')['same']);choose('Ouvrir la mène');check('stale start confirmation refused',ev('__B73_QA.staleApply()'));check('start did not consume inventory or caps',ev('__B73_QA.info().caps')==100 and ev('__B73_QA.info().legacy')=={'played':4,'wins':2})
   check('remote throw refuses without consuming a ball',ev('__B73_QA.nativeThrow()') is False and ev('__B73_QA.info().ledger.round.used.player')==0)
@@ -70,14 +70,14 @@ with sync_playwright() as pw:
   done=ev('__B73_QA.info()');print('RESULT',done['ledger'],flush=True);check('full physical exhibition reaches a measured result',done['ledger']['round']['phase']=='result' and done['ledger']['played']==1)
   check('legacy counters increment once without clearing old quests',done['legacy']['played']==5 and done['legacy']['wins']==2+done['ledger']['wins'] and done['old']==old)
   check('no capsules, inventory, ammunition or weapon modification',done['xp']==before['xp'] and done['caps']==before['caps'] and done['inventory']==before['inventory'] and done['weapons']==before['weapons'])
-  ev('__B73_QA.render("measure")');page.screenshot(path=str(a.output/'02-mesure-des-boules.png'))
+  ev('__B73_QA.render("measure")');page.screenshot(timeout=45_000,path=str(a.output/'02-mesure-des-boules.png'))
   ev('__B73_QA.reload()');check('result and old counters survive reload without duplicate credit',ev('__B73_QA.info().ledger')==done['ledger'] and ev('__B73_QA.info().legacy')==done['legacy']);ev('__B73_QA.ticks(100)');check('finished simulation cannot give a second victory',ev('__B73_QA.info().legacy')==done['legacy'])
-  ev('__MISTRAL_DEBUG.v073BoulesOpen()');check('Pip-Boy shows actual measured distances','Mesures entre centres' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'03-feuille-de-mene.png'));page.set_viewport_size({'width':390,'height':844});check('mobile 390px without horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'04-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+  ev('__MISTRAL_DEBUG.v073BoulesOpen()');check('Pip-Boy shows actual measured distances','Mesures entre centres' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'03-feuille-de-mene.png'));page.set_viewport_size({'width':390,'height':844});check('mobile 390px without horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'04-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
   go('nelly','npc:r73:nelly');choose('Commencer une autre');check('new round retains wins and resets only its own spheres',ev('__B73_QA.info().ledger.round.number')==2 and ev('__B73_QA.info().ledger.round.used')=={'player':0,'house':0} and ev('__B73_QA.info().legacy')==done['legacy'])
   ev('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(500);check('native new campaign inherits no boule board or wins',ev('__MISTRAL_DEBUG.v073BoulesInfo().ledger.round') is None and ev('__MISTRAL_DEBUG.v073BoulesInfo().ledger.played')==0)
   check('no JS exceptions or adapter failure',not errors and ev('__B73_QA.info().error') is None)
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':__doc__}
   (a.output/'COCHONNET_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__B73_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__B73_QA?.info()'),flush=True);raise
  finally:browser.close()

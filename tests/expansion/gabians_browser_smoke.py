@@ -70,9 +70,9 @@ with sync_playwright() as pw:
   page.set_content(shim+html,wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v073GabiansInfo');ev('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(2300)
   port=ev('__G73_QA.setup()');check('existing Vieux-Port representative used',port['site']=='v042-marseille-caravan-01');old=ev('__G73_QA.info().old');page.keyboard.press('e');check('historical conversation preserved',page.locator('#dialogueChoices button').filter(has_text='Parler du secteur').count()==1);choose('Consigne ·');check('failed entry restores exact origin',ev('__G73_QA.failEntry()'));choose('Rejoindre la consigne')
   check('actual new court and two regional actors',ev('__G73_QA.info().local') and len(ev('__G73_QA.info().enemies'))==2)
-  ev('__MISTRAL_DEBUG.v073GabiansOpen()');check('new field journal visible','Les objets trouvés' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px journal no horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+  ev('__MISTRAL_DEBUG.v073GabiansOpen()');check('new field journal visible','Les objets trouvés' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px journal no horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
   go('sortie');check('early return restores retained origin',ev('__LYS_QA.atOrigin()'));ev('__LYS_QA.focusPort()');page.keyboard.press('e');choose('Consigne ·');choose('Rejoindre la consigne')
-  ev('__G73_QA.render()');page.screenshot(path=str(a.output/'03-consigne.png'));ev('__G73_QA.render("bird")');page.screenshot(path=str(a.output/'04-gabian.png'))
+  ev('__G73_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-consigne.png'));ev('__G73_QA.render("bird")');page.screenshot(timeout=45_000,path=str(a.output/'04-gabian.png'))
   go('nora','npc:g73:nora');choose('Aider Nora');choose('Revenir.');go('registre');choose('Noter à qui');choose('Revenir.');initial=ev('__G73_QA.snapshot()')
   check('native gabian rig and wing target',any(p['label']=='AILE GAUCHE' for p in ev('__G73_QA.rig()')))
   for k in ['hit','dodge','cover','menu']:
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
   check('all three real objects removed from nests and carried',ev('__G73_QA.info().objects')==0 and all(v=='bag' for v in ev('__G73_QA.info().ledger.objects').values()));ev('__G73_QA.save()');ev('__G73_QA.reload()');check('carried objects persist without refill',all(v=='bag' for v in ev('__G73_QA.info().ledger.objects').values()))
   for label in ['Clé','Bague','Sifflet']:go('nora','npc:g73:nora');choose('Rendre : '+label);check('personal return line '+label,'Merci' in page.locator('#dialogueLine').inner_text());choose('Revenir.')
   check('three objects visible on the return counter',ev('__G73_QA.info().returned')==3);go('nora','npc:g73:nora');caps=ev('__G73_QA.info().caps');choose('Faire le point');choose('Revenir.');check('exactly 45 capsules with truthful survivor ending',ev('__G73_QA.info().caps')==caps+45 and ev('__G73_QA.info().ledger.outcome')=='vivants');ev('__G73_QA.reload()');go('nora','npc:g73:nora');check('no repeat reward after load',page.locator('#dialogueChoices button').filter(has_text='Faire le point').count()==0);choose('Revenir.');check('all thirteen previous ledgers unchanged',ev('__G73_QA.info().old')==old)
-  ev('__G73_QA.render()');page.screenshot(path=str(a.output/'05-paniers-descendus.png'));ev('__G73_QA.render("nora")');page.screenshot(path=str(a.output/'06-nora.png'));check('no JavaScript or adapter exceptions',not errors and ev('__G73_QA.info().error') is None)
+  ev('__G73_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'05-paniers-descendus.png'));ev('__G73_QA.render("nora")');page.screenshot(timeout=45_000,path=str(a.output/'06-nora.png'));check('no JavaScript or adapter exceptions',not errors and ev('__G73_QA.info().error') is None)
   ev('(s)=>__G73_QA.restore(s)',initial);check('corpse saved during descent without resurrection',ev('__G73_QA.fallingSave()'))
   ev('(s)=>__G73_QA.restore(s)',initial);check('released projectile survives save/load in flight',ev('__G73_QA.projectileSave()'))
   for n,outcome in [(1,'mixte'),(2,'abattus')]:
@@ -99,5 +99,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':__doc__}
   (a.output/'GABIANS_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__G73_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__G73_QA?.info()'),flush=True);raise
  finally:browser.close()

@@ -84,7 +84,7 @@ try:
                     check(scenario+': no visual recognition replay on load',not page.evaluate('__MISTRAL_DEBUG.v075GesturesInfo().active'))
                     check(scenario+': paused native menu does not advance routines',not any(x['moving'] for x in info['people']))
                     check(scenario+': no duplicate or missing owners',len(info['people'])==3 and len({x['id'] for x in info['people']})==3)
-                    page.screenshot(path=str(a.output/(scenario+'-continue.png')))
+                    page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-continue.png')))
                     runs.append({'scenario':scenario,'native_continue':True,'same_disk_profile':True,'resume_html_sha256':sha,'ledger':ledger})
                 finally:ctx.close()
         check('no JavaScript exceptions across three restarts',not errors)

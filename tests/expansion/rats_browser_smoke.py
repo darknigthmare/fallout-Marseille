@@ -59,9 +59,9 @@ with sync_playwright() as pw:
    r=ev('(id)=>__R72_QA.near(id)',id);print('NEAR',id,r,flush=True);check('physical interaction '+id,r['selected']==(expected or 'r72:'+id) and r['los'] and not r['collision']);page.keyboard.press('e')
   port=ev('__R72_QA.setup()');check('existing Saint-Charles relay identity',port['site']=='v042-marseille-caravan-02');old=ev('__R72_QA.info().old');page.keyboard.press('e');choose('Aiguilleurs ·');check('failed entry restores exact origin',ev('__R72_QA.failEntry()'));choose('Rejoindre le dépôt')
   check('new depot and three native rat actors',ev('__R72_QA.info().local') and len(ev('__R72_QA.info().enemies'))==3)
-  ev('__MISTRAL_DEBUG.v072RatsOpen()');check('field journal visible','Les dents du réseau' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px layout no horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+  ev('__MISTRAL_DEBUG.v072RatsOpen()');check('field journal visible','Les dents du réseau' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px layout no horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
   go('sortie');check('early exit returns to exact retained scene',ev('__LYS_QA.atOrigin()'));ev('__LYS_QA.focusPort()');page.keyboard.press('e');choose('Aiguilleurs ·');choose('Rejoindre le dépôt')
-  ev('__R72_QA.render()');page.screenshot(path=str(a.output/'03-depot-avant.png'));ev('__R72_QA.render("rat")');page.screenshot(path=str(a.output/'04-rat-cable.png'))
+  ev('__R72_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-depot-avant.png'));ev('__R72_QA.render("rat")');page.screenshot(timeout=45_000,path=str(a.output/'04-rat-cable.png'))
   go('djamila','npc:r72:djamila');choose('Examiner « Les dents');choose('Revenir.')
   for id in ['morsures','plan']:go(id);choose('Consigner cette observation');choose('Revenir.')
   start=ev('__R72_QA.snapshot()');check('two observations persisted',len(ev('__R72_QA.info().ledger.notes'))==2)
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
    check('two cabinets actually change appearance',ev('__R72_QA.info().repairs')==2)
    go('tableau');choose('Réarmer les deux');choose('Revenir.');check('six lamps stabilized after restoration',ev('__R72_QA.info().lamps')==6)
    go('djamila','npc:r72:djamila');caps=ev('__R72_QA.info().caps');choose('Faire réceptionner');choose('Revenir.');check('exactly sixty caps at reception',ev('__R72_QA.info().caps')==caps+60)
-  repair_finish();check('nonlethal conclusion reflects actual departures',ev('__R72_QA.info().ledger.outcome')=='refuge');ev('__R72_QA.render()');page.screenshot(path=str(a.output/'05-depot-restaure.png'))
+  repair_finish();check('nonlethal conclusion reflects actual departures',ev('__R72_QA.info().ledger.outcome')=='refuge');ev('__R72_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'05-depot-restaure.png'))
   ev('__R72_QA.reload()');go('djamila','npc:r72:djamila');check('reward unavailable after reload',page.locator('#dialogueChoices button').filter(has_text='Faire réceptionner').count()==0);choose('Revenir.');check('old political and wildlife ledgers preserved',ev('__R72_QA.info().old')==old)
   for n in [1,3]:
    ev('(s)=>__R72_QA.restore(s)',start)
@@ -100,5 +100,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Actual authored depot, native E/dialogues/shooting/hitboxes/collision, rat runtime and game save/load. Scripted positions and aim, synthetic Saint-Charles relay, isolated MemoryStorage and software renderer. No real IGN traversal or human campaign.'}
   (a.output/'RATS_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__R72_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__R72_QA?.info()'),flush=True);raise
  finally:browser.close()
