@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Smoke navigateur : les quatre sorties en mer, barrées au clavier par un pilote automatique.
 La météo est imposée : beau temps, puis mistral pendant l’escorte. Une météo tirée au sort changerait le trajet.
-Coque et carburant sont remis à neuf entre deux trajets : ce test ne juge pas l'équilibrage."""
+Coque et carburant sont remis à neuf entre deux trajets : ce test ne juge pas l'équilibrage.
+Les ennemis du large sont écartés à partir de la remorque : leurs attaques, tirées au sort, arrêtent le bateau."""
 from pathlib import Path
 import math
 import sys
@@ -62,6 +63,8 @@ def main():
         slow = helm(scene['adrift'], 7, 120, fast=False)
         run = helm(scene['adrift'], 7)
         check('pleins gaz : nettement plus vite que la croisière', run['top'] > 5 and slow['top'] < 2.5, [slow['top'], run['top']])
+        # Une morsure stoppe la vedette et détend le bout : la suite se mesure sans ennemis.
+        page.evaluate('()=>__MISTRAL_DEBUG.v021MuteEnemies()')
         page.evaluate('()=>__MISTRAL_DEBUG.v102Use()')
         snap = helm(scene['relay'], 14, 120)
         check('à pleins gaz, la remorque casse', not snap['info']['run']['rope'], snap['info']['run'])
