@@ -21743,7 +21743,7 @@ if(typeof module!=='undefined')module.exports={v080Parse};
 const V080_HUMAN={near:130,fade:.22,
  cast:{resident:[['h_civil_a','h_civil_b','h_civil_c','h_civil_g','h_civil_h','h_civil_k'],['h_civil_d','h_civil_e','h_civil_f','h_civil_i','h_civil_j','h_civil_l']],worker:[['h_worker','h_worker_b'],['h_worker_f','h_civil_e']],guard:[['h_guard'],['h_guard_f']],medic:[['h_medic_m'],['h_medic']],sailor:[['h_sailor','h_sailor_b'],['h_sailor_f']],trader:[['h_trader','h_civil_h'],['h_trader_f','h_civil_f']],archivist:[['h_archivist_m'],['h_archivist']],raider:[['h_raider'],['h_raider_f']],robe:[['h_robe'],['h_robe_f']],ghoul:[['h_ghoul_a'],['h_ghoul_b']],mutant:[['h_mutant'],['h_mutant']],enfant:[['h_enfant_a'],['h_enfant_b']],ancien:[['h_civil_g','h_civil_c'],['h_civil_i','h_civil_f']]}};
 /* Prénom d'usage : seule façon de connaître le modèle à montrer pour un personnage nommé. */
-function v080Woman(n){const f=String(n.name||'').trim().split(/[\s-]+/)[0].toLowerCase();if(/^(luca|moussa|elie|élie|sacha|jean|andrea|noa|baptiste|claude)$/.test(f))return false;return/(a|ette|ine|elle|ise|ène|ie|ée|ane|anne|ude)$|^(colombe|dolorès|fatou|ilse|éléonore|solange|iris|hermance|kelly|maud|dame|madame|mère)$/.test(f)||/infirmière|marchande|sœur|mère|gardienne|ouvrière/i.test(n.role||'');}
+function v080Woman(n){const f=String(n.name||'').trim().split(/[\s-]+/)[0].toLowerCase();if(/^(luca|moussa|elie|élie|sacha|jean|andrea|noa|baptiste|claude|sofiane|yacine|capitaine)$/.test(f))return false;return/(a|ette|ine|elle|ise|ène|ie|ée|ane|anne|ude)$|^(colombe|dolorès|fatou|ilse|éléonore|solange|iris|hermance|kelly|maud|anaïs|claire|docteure|farah|inès|luce|luz|maëlle|maëlys|manon|maren|marion|mireille|nelly|paule|salomé|sarah|sœur|tess|édith|dame|madame|mère)$/.test(f)||/infirmière|marchande|sœur|mère|gardienne|ouvrière/i.test(n.role||'');}
 function v080Cast(n,kind,seed){const text=((n.type||'')+' '+(n.role||'')+' '+(n.name||'')).toLowerCase();let k=kind;if(kind!=='mutant'&&kind!=='ghoul'){if(/\b(dix|onze|douze|treize) ans\b|\benfant\b/.test(text))k='enfant';else if(/raider|pillard|gang|bandit/.test(text))k='raider';else if(k==='resident'&&/doyen|\bancien|vétéran|grand-(père|mère)|retraité|\b[6-9]\d ans\b/.test(text))k='ancien';else if(/moine|prêtre|culte|pénitent|frère|sœur|prieur/.test(text))k='robe';}
  const set=(V080_HUMAN.cast[k]||V080_HUMAN.cast.resident)[v080Woman(n)?1:0];return set[seed%set.length];}
 /* Mathématiques pures des quaternions [x,y,z,w]. */
@@ -24164,6 +24164,27 @@ const V092=(()=>{
 })();
 {const base=buildWorld;buildWorld=function(){return V092.dress(base(...arguments));};}
 if(typeof module!=='undefined')module.exports={V092};
+
+/* Personnages placés dans un bassin : ramenés au point sec et libre le plus proche ; arbres en pleine mer retirés.
+   Appliqué à chaque construction du lieu, sans tirage : la place est la même à chaque visite. */
+const MistralDryFeet=(()=>{
+ const over=(d,x,z,m=0)=>Math.abs(x-d.pos[0])<d.scale[0]/2+m&&Math.abs(z-d.pos[2])<d.scale[2]/2+m,top=d=>d.pos[1]+d.scale[1]/2;
+ /* Dans l'eau : aucun ponton ni quai entre la surface et les pieds. */
+ const wet=(p,pools,solids)=>pools.some(d=>over(d,p[0],p[2])&&Math.abs(p[1]-top(d))<.6&&!solids.some(e=>over(e,p[0],p[2])&&top(e)>=top(d)-.02&&top(e)<p[1]+.5));
+ function find(p,pools,free,reach=30){for(let r=.8;r<=reach;r+=.8)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=p[0]+Math.cos(a)*r,z=p[2]+Math.sin(a)*r;if(!pools.some(d=>over(d,x,z,1.2))&&free(x,z))return[x,z];}return null;}
+ return{wet,find};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralDryFeet;
+if(typeof window!=='undefined'&&typeof buildWorld==='function'){
+ const build=buildWorld;buildWorld=function(...a){const w=build.apply(this,a);if(!w?.npcs||w.v046||w.vehicleMode||w.isShelter)return w;
+  const pools=w.staticDraws.filter(d=>v077Pool(d));if(!pools.length)return w;const solids=w.staticDraws.filter(d=>(d.mesh||'cube')==='cube'&&!pools.includes(d)&&d.scale),b=w.bounds;
+  // Arbres d'habillage semés en pleine mer : retirés, ils n'ont pas de collision.
+  const drowned=new Set(w.staticDraws.map(d=>d.v080).filter(t=>t&&!t.keep&&t.list.every(p=>p.asset.startsWith('tree_')&&MistralDryFeet.wet([p.pos[0],p.pos[1]+.05,p.pos[2]],pools,solids))));if(drowned.size)w.staticDraws=w.staticDraws.filter(d=>!drowned.has(d.v080));
+  for(const n of w.npcs){if(!MistralDryFeet.wet(n.pos,pools,solids))continue;
+   const at=MistralDryFeet.find(n.pos,pools,(x,z)=>(!b||x>b[0]+3&&x<b[1]-3&&z>b[2]+3&&z<b[3]-3)&&Math.abs(detailGround(w,x,z)-n.pos[1])<.7&&!(w.colliders||[]).some(c=>x>c.minX-.7&&x<c.maxX+.7&&z>c.minZ-.7&&z<c.maxZ+.7&&(c.maxY??9)>.3)&&!w.npcs.some(o=>o!==n&&Math.hypot(o.pos[0]-x,o.pos[2]-z)<1.6));
+   if(at){const y=detailGround(w,at[0],at[1]);n.pos=[at[0],y,at[1]];n.home=n.pos.slice();}}
+  return w;};
+}
 
 init();
 v018AfterInit();

@@ -90,3 +90,12 @@ Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur u
   aussi modelés. Bonus, emplacements, noms et sauvegardes inchangés.
 - Captures : `verification/modeles-textures/facades.jpg`, `santons.jpg` (alignés pour la photo) et `embruns_rayons.jpg`
   (embruns figés pour la photo).
+
+## Pieds au sec, pins et prénoms
+
+- `35_dry_feet.js` : dans les lieux d'instance, un personnage placé dans un bassin rejoint le point sec et libre le plus
+  proche, toujours le même. Neuf personnages de sept lieux étaient concernés. Les pins d'habillage semés en pleine mer
+  sont retirés. Dialogues, quêtes et sauvegardes inchangés.
+- `build_trees.py` : le pin a des grappes plus fines, coupées le long des rameaux.
+- `23l_humans.js` : le corps suit mieux le prénom et le titre (Maëlys, Inès, Manon, Docteure… ; Yacine, Sofiane).
+- Capture : `verification/modeles-textures/calanques.jpg`.

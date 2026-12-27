@@ -18,7 +18,7 @@ from build_props import islands, maps, tex  # noqa: E402
 # source, filtre, triangles du tronc, grappes (près, loin), rayon d'une grappe en mètres, hauteur voulue
 T = {
     'tree_olive': ('island_tree_02', None, 3500, (230, 80), .36, 3.6), 'tree_oak': ('island_tree_01', None, 4000, (270, 90), .40, 5.0),
-    'tree_young': ('tree_small_02', None, 3000, (210, 70), .34, 4.8), 'tree_pine': ('pine_sapling_medium', '_c_LOD0', 2500, (340, 120), .40, 7.0),
+    'tree_young': ('tree_small_02', None, 3000, (210, 70), .34, 4.8), 'tree_pine': ('pine_sapling_medium', '_c_LOD0', 2500, (1300, 260), .27, 7.0),
 }
 LEAFY = ('leaf', 'leaves', 'twig', 'needle', 'flower')
 
@@ -35,7 +35,7 @@ def leaf_material(mat):
     return m
 
 
-def shoot(leaves, centre, r, size, path):
+def shoot(leaves, centre, r, size, path, home=None):
     """Photo orthographique d'une grappe : seules les feuilles proches sont rendues."""
     import bmesh
     c = C.copy(leaves)
@@ -43,6 +43,8 @@ def shoot(leaves, centre, r, size, path):
     co = np.empty(len(c.data.vertices) * 3, 'f4')
     c.data.vertices.foreach_get('co', co)
     far = np.linalg.norm(co.reshape(-1, 3) - centre, axis=1) > r * .97
+    if home is not None:  # aiguilles entières : le bord de la photo suit les rameaux, pas un cercle
+        far |= np.linalg.norm(home - centre, axis=1) > r * .66
     bm = bmesh.new()
     bm.from_mesh(c.data)
     bmesh.ops.delete(bm, geom=[v for v, f in zip(bm.verts, far) if f], context='VERTS')
@@ -118,7 +120,7 @@ def build(name, root, out):
         w.hide_render = True
     tmp = Path(bpy.app.tempdir) / 'grappe.png'
     for k, c in enumerate(np.argsort(-dens)[:3]):
-        im, n = shoot(leaves, cen[c], r, 512, tmp)
+        im, n = shoot(leaves, cen[c], r, 512, tmp, mid[label] if name == 'tree_pine' else None)
         A.paste(bleed(im), (k % 2 * 512, k // 2 * 512))
         print('grappe', k, n, round(np.asarray(im)[..., 3].mean() / 255, 2), flush=True)
     cell = 512
