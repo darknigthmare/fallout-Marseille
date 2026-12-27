@@ -55,6 +55,8 @@ jobs:
           node --test tests/expansion/pack_beast.cjs
           node --test tests/expansion/machines.cjs
           node --test tests/expansion/vehicles.cjs
+          node --test tests/expansion/two_eras.cjs
+          node --test tests/expansion/measured_roofs.cjs
           node --test tests/expansion/power_frame.cjs
           node --test tests/expansion/shipyard.cjs
           node --test tests/expansion/skyline.cjs

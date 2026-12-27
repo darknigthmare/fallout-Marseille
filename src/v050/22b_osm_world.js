@@ -103,7 +103,8 @@ if(typeof window!=='undefined'&&typeof v050LocalSourceJSON==='function'){
  const S=V060_OSM,LOAD=820,CELL=MistralOsm.CELL;
  const MATERIAL={metal:[.36,.37,.35],dark:[.13,.14,.14],steel:[.45,.42,.38],glass:[.35,.45,.45],wood:[.36,.26,.17],deck:[.42,.34,.24],stone:[.60,.56,.47],wall:[.55,.51,.43],rust:[.42,.24,.15],red:[.47,.14,.10],amber:[.55,.36,.10],green:[.19,.31,.22],blue:[.16,.27,.40],yellow:[.62,.47,.13],bark:[.42,.37,.30],frond:[.31,.36,.17],'leaf:hedge':[.22,.29,.14]};
  const LEAVES={broad:[[.33,.38,.21],[.37,.40,.23],[.44,.41,.23]],pine:[[.24,.31,.19],[.27,.33,.20],[.30,.33,.19]],olive:[[.38,.42,.29],[.36,.40,.27],[.40,.42,.30]],column:[[.15,.22,.12],[.17,.24,.13],[.16,.23,.12]]};
- const color=name=>{const m=/^leaf:([a-z]+)(\d)$/.exec(name);return m?LEAVES[m[1]][+m[2]]:MATERIAL[name];};
+ // S.before : souvenir de 2077 (42_two_eras.js), feuillages arrosés et métal entretenu.
+ const color=name=>{const m=/^leaf:([a-z]+)(\d)$/.exec(name),c=m?LEAVES[m[1]][+m[2]]:MATERIAL[name];return!S.before?c:m||name==='frond'||name==='leaf:hedge'?[c[0]*.74,c[1]*1.04,c[2]*.70]:name==='rust'?[.62,.40,.16]:c;};
  const enabled=()=>!S.off&&!V046.lab&&['http:','https:'].includes(location.protocol);
  const fail=e=>{if(e?.name==='AbortError')return;S.errors.push(String(e?.message||e));S.errors=S.errors.slice(-10);};
  const project=(lon,lat)=>{const p=v018Lambert93(lat,lon);return[p[0]-V046_ORIGIN[0],V046_ORIGIN[1]-p[1]];};
@@ -128,8 +129,8 @@ if(typeof window!=='undefined'&&typeof v050LocalSourceJSON==='function'){
    if(!near&&!['tree','lamp','tower','crane','mast','lighthouse','pole'].includes(it.kind))continue;
    const head=MistralOsm.prop(kit,it.kind,it.id,it.x,ground(it.x,it.z),it.z,it.props,near);
    // Fiction assumée : un lampadaire sur trois reçoit encore du courant.
-   if(head&&near&&(it.kind==='lighthouse'||MistralOsm.hash(it.id)%3===0))lamps.push(head);}
-  const[cx,cz]=key.split(':').map(Number),b={minX:cx*CELL,maxX:(cx+1)*CELL,minZ:cz*CELL,maxZ:(cz+1)*CELL},tag=near?':near':':far',cell=layer=>({key:'osm:'+key+tag+layer,...b}),leaf=cell(':leaf'),solid=cell(':solid'),pos=[(cx+.5)*CELL,ground((cx+.5)*CELL,(cz+.5)*CELL),(cz+.5)*CELL];
+   if(head&&near&&(it.kind==='lighthouse'||S.before||MistralOsm.hash(it.id)%3===0))lamps.push(head);}
+  const[cx,cz]=key.split(':').map(Number),b={minX:cx*CELL,maxX:(cx+1)*CELL,minZ:cz*CELL,maxZ:(cz+1)*CELL},tag=(S.before?':2077':'')+(near?':near':':far'),cell=layer=>({key:'osm:'+key+tag+layer,...b}),leaf=cell(':leaf'),solid=cell(':solid'),pos=[(cx+.5)*CELL,ground((cx+.5)*CELL,(cz+.5)*CELL),(cz+.5)*CELL];
   const draws=[...kit.parts].sort((a,b)=>/^leaf|frond/.test(a[0])-/^leaf|frond/.test(b[0])).map(([name,p])=>({mesh:'geoSurface',pos,scale:[1,1,1],color:color(name),vertices:p.vertices,faces:p.faces,revision:0,alpha:1,v060Osm:true,v046Tile:'osm:'+key,v059Cell:/^leaf|frond/.test(name)?leaf:solid,geoLayer:/^leaf|frond/.test(name)?'leaf':'osm-prop',v046GeometryId:'osm:'+key+tag+':'+name}));
   for(const p of lamps)draws.push({mesh:'cube',pos:p,scale:[.22,.05,.5],color:[1,.74,.42],rotY:0,emissive:.6,alpha:1,v060Osm:true});
   S.stats.built++;return draws;}

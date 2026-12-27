@@ -47,10 +47,14 @@ vec4 bone(float s,int k){return texelFetch(uBones,ivec2(int(uPart.x+s+.5)*4+k,in
 vec4 pose(inout vec3 p,inout vec3 n){vec4 q=vec4(p,1.),c=vec4(0.);vec3 P=vec3(0.),M=vec3(0.);for(int k=0;k<2;k++){float s=k<1?aColor.x:aColor.y,w=k<1?aColor.z:1.-aColor.z;if(w<.001)continue;vec4 a=bone(s,0),b=bone(s,1),d=bone(s,2),e=bone(s,3);P+=w*vec3(dot(a,q),dot(b,q),dot(d,q));M+=w*vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n));c.rgb+=w*e.rgb;if(k<1)c.a=e.a;}p=P;n=normalize(M);return c;}
 #endif
 `;
- const sceneV=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)&&!defined(ASSET)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read.replace('uniform mediump sampler2DArray uMatA,uMatB,uMatC;uniform float uRelief;','')+'#endif\n#ifdef GRASS\nuniform vec3 uShift;uniform float uReach;\n'+V060_WATER_GLSL.mask+V060_GROUND_GLSL.read+'#endif\n'+attrs+`uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
+ const sceneV=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)&&!defined(ASSET)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read.replace('uniform mediump sampler2DArray uMatA,uMatB,uMatC;uniform float uRelief;','')+'#endif\n#ifdef GRASS\nuniform vec3 uShift;uniform float uReach;\n'+V060_WATER_GLSL.mask+V060_GROUND_GLSL.read+'#endif\n'+attrs+`
+#ifdef MATS
+layout(location=7)in vec4 aWall;out vec4 vWall;
+#endif
+uniform vec3 uDetailCam,uF,uR,uU;uniform float uObject,uTime;uniform vec4 uWet;
 out vec3 vR,vN,vC,vD,vON;out vec4 vX;
 #ifdef MATS
-flat out float vMat,vFront;flat out vec2 vTurn;flat out vec3 vDim;flat out vec2 vOff;
+flat out float vMat,vFront;flat out vec2 vTurn;flat out vec3 vDim;flat out vec2 vOff;flat out vec3 vPane;uniform vec3 uBlast;
 #endif
 #ifdef BEVEL
 flat out float vSmall;
@@ -96,7 +100,7 @@ void main(){
 #endif
  vX=vec4(i2.a,i3.xyz);vD=uObject>.5?l:vR+uDetailCam;
 #ifdef MATS
- vTurn=vec2(i0.w,i1.w);vDim=i1.xyz*uObject;vec3 w=i0.xyz+uDetailCam;vOff=uObject*(w.xz*vec2(.359375,.234375)+w.yx*vec2(.171875,.453125));vFront=step(33.5,i3.w);vMat=i3.w>1.5?i3.w-2.-32.*vFront:matAuto(vC,aNormal);
+ vPane=vR+vec3(uBlast.x,uDetailCam.y,uBlast.y);vWall=aWall*.02;vTurn=vec2(i0.w,i1.w);vDim=i1.xyz*uObject;vec3 w=i0.xyz+uDetailCam;vOff=uObject*(w.xz*vec2(.359375,.234375)+w.yx*vec2(.171875,.453125));vFront=step(33.5,i3.w);vMat=i3.w>1.5?i3.w-2.-32.*vFront:matAuto(vC,aNormal);
 #endif
  gl_Position=uVP*vec4(vR,1.);}`;
  const depthV=head+attrs+`out vec3 vR;out vec2 vU;void main(){vU=vec2(0.);
@@ -131,7 +135,7 @@ float sunShadow(vec3 r,vec3 n,float dither){for(int i=0;i<3;i++){if(float(i)>=uS
 `;
  const sceneF=head+'#if !defined(SKIN)&&!defined(HELD)&&!defined(LEAF)&&!defined(GRASS)&&!defined(ASSET)\n#define MATS 1\n#endif\n#ifdef MATS\n'+MistralMaterials.read+'#endif\n'+common+shadow+drown+`
 #ifdef MATS
-flat in float vMat,vFront;flat in vec2 vTurn;flat in vec3 vDim;flat in vec2 vOff;
+in vec4 vWall;uniform float uLit,uWear;uniform vec3 uBlast;flat in vec3 vPane;flat in float vMat,vFront;flat in vec2 vTurn;flat in vec3 vDim;flat in vec2 vOff;
 vec3 unturn(vec3 p){return vec3(vTurn.x*p.x+vTurn.y*p.z,p.y,-vTurn.y*p.x+vTurn.x*p.z);}
 #endif
 in vec3 vR,vN,vC,vD,vON;in vec4 vX;
@@ -218,7 +222,7 @@ void main(){
 #endif
 #ifdef MATS
  // Matière : repère de la face, relief en parallaxe, puis cartes de pente, d'occlusion et de rugosité.
- float mat=water?0.:floor(vMat+.5),mao=1.,mrough=.85;vec2 mslope=vec2(0.);vec3 mT,mB;
+ float mat=water?0.:floor(vMat+.5),mao=1.,mrough=.85,lit=0.;vec2 mslope=vec2(0.);vec3 mT,mB;
 #ifdef ROAD
  mat=vC.r-vC.b>.085?11.:10.;
 #elif defined(GROUND)
@@ -234,7 +238,11 @@ void main(){
 #endif
   vec4 A=texture(uMatA,vec3(st,mat)),Bm=texture(uMatB,vec3(st,mat));mslope=(A.xy-.5)*3.;mao=A.a;mrough=Bm.g;
   // Deuxième échelle : casse la répétition au loin.
-  float wideT=texture(uDetail,q/23.+vOff*.37).b;vec3 Cm=texture(uMatC,vec3(st,mat)).rgb;float scan=texture(uMatC,vec3(st,mat)).a;base*=mix(vec3((.22+1.68*Bm.r)*mix(.70,1.20,Bm.a)),pow(Cm,vec3(2.2))*4.,scan)*(.80+.44*wideT);
+  float wideT=texture(uDetail,q/23.+vOff*.37).b;vec3 Cm=texture(uMatC,vec3(st,mat)).rgb;float scan=texture(uMatC,vec3(st,mat)).a;bool wall=abs(vWall.y)>1.7&&a.y<.5;
+  // Un enduit s'écaille par plaques, au pied et sous les fuites ; ailleurs il reste lisse.
+  float wear=1.,ruin=0.;if(wall){vec2 bl=(vR.xz+uBlast.xy)/2048.;ruin=uBlast.z*mix(.30,1.,smoothstep(.36,.58,texture(uDetail,bl*11.).b*.55+texture(uDetail,bl*37.).b*.45));float n1=texture(uDetail,q/17.+vWall.yw*.013).b,n2=texture(uDetail,q/5.3).a;wear=uWear*smoothstep(.60-.24*ruin,.78-.24*ruin,n1*.75+n2*.30+.16*(1.-smoothstep(.2,2.2,vWall.z)));mslope*=mix(.14,1.,wear);mao=mix(1.,mao,wear);mrough=mix(.88,mrough,wear);Bm.b*=wear;base=mix(base,vec3(lum(base))*vec3(.92,.86,.76),ruin*.45);base*=1.-ruin*.78*smoothstep(.34,.62,texture(uDetail,vec2(q.x*.21+vOff.x,q.y*.045)).a*.6+n1*.4);}
+  else if(uWear<.5&&(k==1||k==3||k==4)){Bm.b*=.15;mslope*=.4;}
+  base*=mix(vec3(.94+.12*texture(uDetail,q*.9).a),mix(vec3((.22+1.68*Bm.r)*mix(.70,1.20,Bm.a)),pow(Cm,vec3(2.2))*4.,scan),wear)*(.80+.44*wideT);
   if(k==6){vec3 ru=vec3(.150,.062,.026)*(.6+.9*Bm.r);base=mix(base,ru,Bm.b*.80);metal=max(metal,(1.-Bm.b)*.35*step(max(vC.r,vC.b)-min(vC.r,vC.b),.09));shine=.3;}
   else if(k==7){base=mix(base,vec3(.21,.080,.028),.45)*mix(vec3(1.),vec3(1.35,1.05,.7),Bm.b);metal=.25*(1.-Bm.b);}
   else if(k==8){base=mix(base,vec3(.12,.058,.030)*(.5+Bm.r),Bm.b*.55);metal=max(metal,.45*(1.-Bm.b));shine=.3;}
@@ -246,11 +254,19 @@ void main(){
   else if(k==15){base=mix(base*.10,vec3(.20,.18,.14),Bm.b*.18);shine=.0;}
 #ifndef ROAD
 #ifndef GROUND
-  if(vFront>.5&&a.y<.5){float W=a.x>a.z?vDim.z:vDim.x,x=(a.x>a.z?vD.z:vD.x)+W*.5,y=vD.y+vDim.y*.5,n=max(floor(W/2.9),1.),m=max(floor((vDim.y-.5)/3.),1.);vec2 cs=vec2(W/n,(vDim.y-.5)/m),id=floor(vec2(x,y)/cs),f=(vec2(x,y)/cs-id)*cs-vec2(cs.x*.5,1.65);
-   if(id.y<m){vec2 fw=max(fwidth(vec2(x,y)),.004),e=abs(f)-vec2(.52,.78);vec2 is=1.-smoothstep(-fw,fw,e);float in_=is.x*is.y;e-=.13;is=1.-smoothstep(-fw,fw,e);float fr=is.x*is.y;float k=fract(sin(dot(id+floor(vOff*37.)+a.xz*3.,vec2(12.99,78.23)))*43758.5);
+  if((vFront>.5||wall)&&a.y<.5){float W=wall?abs(vWall.y):a.x>a.z?vDim.z:vDim.x,H=wall?abs(vWall.w):vDim.y,x=wall?vWall.x:(a.x>a.z?vD.z:vD.x)+W*.5,y=wall?vWall.z:vD.y+H*.5,n=max(floor(W/2.9),1.),m=max(floor((H-(wall?.1:.5))/(wall?2.7:3.)),1.);vec2 cs=vec2(W/n,(H-(wall?.1:.5))/m),id=floor(vec2(x,y)/cs),f=(vec2(x,y)/cs-id)*cs-vec2(cs.x*.5,wall?min(1.65,cs.y*.56):1.65);
+   // Soubassement, bandeau d'étage et génoise.
+   if(wall){float fy=max(fwidth(y),.004),up=H-y;base*=mix(1.,.70,1.-smoothstep(.55-fy,.55+fy,y));float g=1.-smoothstep(.34-fy,.34+fy,up);base*=mix(1.,.62+.55*step(.5,fract(up*8.8))*(1.-smoothstep(.03,.12,fy)),g);mao*=mix(1.,.72,(1.-smoothstep(.34,.95,up))*(1.-g));base*=1.-.13*(1.-smoothstep(.05,.05+fy*2.,abs(y-cs.y)))*step(1.5,m);}
+   float hw=wall?fract(sin(floor(W*9.)*12.9+floor(H*9.)*7.3)*43758.5):0.;if(wall&&(vWall.y<0.||hw<.16&&W<11.||H<2.1))m=0.;if(wall&&vWall.w<0.&&(id.y<m-1.||mod(id.x,2.)>.5))m=0.;
+   if(id.y<m&&y>=0.){vec2 fw=max(fwidth(vec2(x,y)),.004),e=abs(f)-vec2(.52,.78);vec2 is=1.-smoothstep(-fw,fw,e);float in_=is.x*is.y;e-=.13;is=1.-smoothstep(-fw,fw,e);float fr=is.x*is.y;float k=fract(sin(dot(id+floor(vOff*37.)+a.xz*3.,vec2(12.99,78.23))+hw*61.)*43758.5);bool gone=wall&&fract(k*53.7)<ruin*.8;if(gone){k=.1;base*=1.-.75*smoothstep(1.15,.2,abs(f.x))*smoothstep(-.4,.78,f.y)*smoothstep(1.9,.8,f.y);}
     base=mix(base,base*1.35+.02,fr*(1.-in_));mao*=mix(1.,.80,smoothstep(.45,.0,abs(f.y-.95-.13))*step(abs(f.x),.7)*(1.-fr));
+    // Volets ouverts de part et d'autre, une teinte par immeuble.
+    if(wall&&!gone&&vWall.w>0.&&k<=.42&&cs.x>2.35){float s=abs(f.x)-.55,v=(1.-smoothstep(.46-fw.x,.46+fw.x,s))*smoothstep(-fw.x,fw.x,s)*(1.-smoothstep(.78-fw.y,.78+fw.y,abs(f.y)));float hb=fract(sin(floor(H*50.+.5)*.713)*437.5);vec3 vt=hb<.4?vec3(.10,.15,.12):hb<.6?vec3(.15,.19,.21):hb<.8?vec3(.17,.10,.06):vec3(.24,.23,.19);base=mix(base,vt*mix(1.,.5+.7*fract(f.y*11.),1.-smoothstep(.15,.5,fw.y*11.)),v);mrough=mix(mrough,.7,v);}
     vec3 pane=vec3(.012,.016,.018);float pr=.12;if(k>.80){pane=base*.75;pr=.9;}else if(k>.42){vec3 sh=k>.68?vec3(.10,.15,.12):k>.55?vec3(.15,.19,.21):vec3(.17,.10,.06);float sl=fract(f.y*11.);pane=sh*mix(1.,.45+.75*sl,1.-smoothstep(.15,.5,fw.y*11.))*(.6+.8*wideT);pane*=smoothstep(0.,.02+fw.x,abs(f.x));pr=.75;}else{float bar=max(1.-smoothstep(.02,.02+fw.x,abs(f.x)),1.-smoothstep(.02,.02+fw.y,abs(f.y-.15)));pane=mix(pane,vec3(.20,.18,.15),bar);pr=mix(k<.18?.9:.08,.8,bar);}
-    pane*=1.-.55*smoothstep(.45,.78,f.y);base=mix(base,pane,in_);mrough=mix(mrough,pr,in_);mslope*=1.-in_;metal*=1.-in_;float sill=(1.-smoothstep(.0,.05,abs(f.y+.98)))*step(abs(f.x),.68);base=mix(base,base*.55,sill*.6);}}
+    if(gone){float pl=f.y*4.6+fract(k*7.),b=floor(pl);pane=fract(k*17.3+hw*3.)<.5?vec3(.17,.115,.070)*(.65+.7*fract(sin(b*3.7+hw*31.+id.x)*917.))*step(.07,fract(pl)):vec3(.006);pr=.95;}pane*=1.-.55*smoothstep(.45,.78,f.y);base=mix(base,pane,in_);mrough=mix(mrough,pr,in_);mslope*=1.-in_;metal*=1.-in_;if(wall&&k<=.42&&fract(k*91.7)<uLit){lit=in_*(1.-max(1.-smoothstep(.02,.02+fw.x,abs(f.x)),0.))*(.55+.45*fract(k*37.));base=mix(base,vec3(1.,.62,.28),lit);}float sill=(1.-smoothstep(.0,.05,abs(f.y+.98)))*step(abs(f.x),.68);base=mix(base,base*.55,sill*.6);}}
+  // Vitres modelées de près : allumées le soir, noires là où le bâti a souffert.
+  if(vDim.y<.001&&!wall&&a.y<.3&&vC.b>vC.r*1.3&&vC.b>.17&&vC.b<.31){vec3 c=floor(vPane/vec3(3.2));float k=fract(sin(dot(c,vec3(12.99,41.3,78.23)))*43758.5),hurt=uBlast.z*mix(.30,1.,smoothstep(.36,.58,texture(uDetail,vPane.xz/2048.*11.).b*.55+texture(uDetail,vPane.xz/2048.*37.).b*.45));
+   if(k<uLit){lit=(.35+.45*fract(k*37.))*(.55+.9*wideT);base=mix(base,vec3(1.,.62,.28),lit);}else if(fract(k*53.7)<hurt*.85){float pl=vD.y*4.6,id=floor(pl);bool wood=fract(k*17.3)<.5&&fract(sin(id*7.1+k*91.)*437.5)<.86;base=wood?vec3(.17,.115,.070)*(.65+.7*fract(sin(id*3.7+k*31.)*917.))*step(.07,fract(pl))*(.7+.6*wideT):vec3(.004);mrough=.95;}}
   // Salissures : pied des volumes, coulures sous les arêtes hautes.
   if(vDim.y>.25&&a.y<.6&&k!=15){float hgt=vD.y+vDim.y*.5,top=vDim.y*.5-vD.y,sp=min(vDim.y*.45,.75);float g=texture(uDetail,q*vec2(.9,.35)+vOff).a,str=texture(uDetail,vec2(q.x*1.7+vOff.x,q.y*.10)).a;
    base*=1.-.42*(1.-smoothstep(0.,sp,hgt+(g-.5)*sp*1.2));base*=1.-.30*smoothstep(.48,.66,str)*(1.-smoothstep(0.,min(vDim.y,2.6),top));mao*=mix(.72,1.,smoothstep(0.,.12+sp*.25,hgt));}
@@ -321,7 +337,7 @@ gloss=m.a;
  if(water){vec2 w=vD.xz;float t=uTime;vec2 s=(texture(uDetail,w/16.+vec2(t*.021,t*.013)).xy+texture(uDetail,w.yx/8.-vec2(t*.034,-t*.019)).xy+texture(uDetail,w/2.+vec2(-t*.09,t*.07)).xy*.6-1.3)*uWet.w/(1.+dist*.006);N=normalize(vec3(s.x,1.,s.y));base*=.35;rough=.08;wet=1.;}
  else{
 #ifdef MATS
- float mk=emissive>.05?.25:1.;N=normalize(N-(mT*mslope.x+mB*mslope.y)*mk);rough=mrough;
+ emissive=max(emissive,lit*.26); float mk=emissive>.05?.25:1.;N=normalize(N-(mT*mslope.x+mB*mslope.y)*mk);rough=mrough;
 #elif defined(ASSET)
  N=aN;rough=clamp(orm.g,.05,1.);
 #elif !defined(SKIN)

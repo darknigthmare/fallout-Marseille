@@ -999,7 +999,7 @@ class GLStaticGeometryBatches {
   }
   pack(sources,stamps){
     const chunks=[];let out={positions:[],normals:[],colors:[],indices:[]};
-    const flush=()=>{if(out.indices.length)chunks.push(out);out={positions:[],normals:[],colors:[],indices:[]};};
+    const flush=()=>{if(out.indices.length){if(!out.walls.some(Boolean))delete out.walls;chunks.push(out);}out={positions:[],normals:[],colors:[],indices:[],walls:[]};};flush();
     for(let s=0;s<sources.length;s++){
       const d=sources[s],color=d.color||[1,1,1];
       for(const data of this.data(d,stamps[s])){
@@ -1013,7 +1013,9 @@ class GLStaticGeometryBatches {
             out.indices.push(out.positions.length/3);
             out.positions.push(data.positions[offset],data.positions[offset+1],data.positions[offset+2]);
             out.normals.push(data.normals[offset],data.normals[offset+1],data.normals[offset+2]);
-            out.colors.push(color[0],color[1],color[2]);
+            // Un bâtiment réel a trois teintes : murs, dessus, pignons de toiture.
+            const ny=Math.abs(data.normals[offset+1]),c=d.v104Top&&ny>.5?d.v104Top:d.v104Side&&ny<.2?d.v104Side:color;out.colors.push(c[0],c[1],c[2]);
+            for(let k=0;k<4;k++)out.walls.push(data.walls?data.walls[index*4+k]:0);
           }
         }
       }

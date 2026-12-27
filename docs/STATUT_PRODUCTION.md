@@ -1,5 +1,7 @@
 # Statut de production — poursuite du 2 novembre 2026
 
+> 27 décembre 2026 : la région hors Marseille est livrée avec les mêmes contrôles, et se visite avant ou après les bombes. Voir [région et deux époques](REGION_ET_DEUX_EPOQUES.md).
+
 La base de travail est `c3cd2a3`. Les changements ci-dessous prolongent le programme existant et ses sauvegardes. Les sources mesurées, les créations artistiques et les preuves de validation gardent des périmètres distincts.
 
 | Chantier | Comportement livré et vérifié | Portée et limite |
