@@ -122,4 +122,6 @@ Sept modèles `g_*` meublent l’entrée des sièges : vitrine (`g_vitrine`), ca
 
 L’éolienne municipale (Garlaban, Cassis, La Garde, col du Garlaban) est modelée : mât `g_eolienne` et rotor `g_pales`, qui tourne selon le vent. Capture : `verification/modeles-textures/eolienne_cassis.jpg`.
 
+Pièces murales des sièges : `g_devanture`, `g_devanture_b`, `g_devanture_c` (enseignes inventées), `g_gaine`, `g_service`, `g_incendie`. Capture : `verification/modeles-textures/murs_sieges.jpg`.
+
 Flottille (modèles originaux) : `m_skiff`, `m_vedette`, `m_chaland`, `m_peage`, `m_mine`, `m_colis`, `m_ponton`, `m_epave`. Les sillages sont calculés dans le shader d’eau (six bateaux au plus). Capture : `verification/modeles-textures/operations_mer.jpg`.

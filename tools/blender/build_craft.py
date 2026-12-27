@@ -3874,12 +3874,130 @@ def b_souche():
     box((0, 0, .06), (1.12, .70, .12), 'acier', bevel=.01)
 
 
+def devanture(nom, tole, bandeau, lettre, etat):
+    """Devanture murale, 4,6 x 0,5 x 4 m : piédroits, rideau à lames, caisson de lettres. Enseignes inventées."""
+    F = .12
+    for s_ in (-1, 1):
+        box((s_ * 2.18, .14, 1.42), (.24, .28, 2.84), 'beton', bevel=.02)
+        box((s_ * 2.03, .16, 1.46), (.07, .16, 2.66), 'acier', bevel=.01)
+        box((s_ * 2.18, .15, .16), (.30, .34, .32), 'fonte', bevel=.02)
+    box((0, .16, 2.78), (4.5, .32, .16), 'acier', bevel=.015)
+    cyl((0, .22, 2.62), .15, 3.98, tole, (0, math.pi / 2, 0), n=20)
+    bas = .16 if etat == 'ferme' else 1.28
+    box((0, .03, 1.35), (4.0, .05, 2.6), 'fonte', bevel=0)
+    n = int((2.52 - bas) / .105)
+    for k in range(n):
+        cyl((0, F, bas + (k + .5) * .105), .052, 3.98, tole, (0, math.pi / 2, 0), n=8, bevel=0)
+    box((0, F + .02, bas - .02), (4.0, .09, .10), 'acier', bevel=.015)
+    for s_ in (-1, 1):
+        cyl((s_ * .9, F + .09, bas), .022, .16, 'chrome', (0, math.pi / 2, 0), n=10)
+    if etat != 'ferme':
+        # Vitrine derrière le rideau à mi-hauteur : montants, tablettes et marchandises.
+        for x in (-1.98, -.66, .66, 1.98):
+            box((x, .11, .74), (.06, .08, 1.10), 'acier', bevel=.01)
+        box((0, .11, .18), (4.0, .12, .12), 'acier', bevel=.01)
+        box((0, .075, .74), (3.9, .012, 1.05), 'verre', bevel=0)
+        for k, (x, l, h, m) in enumerate(((-1.6, .5, .46, 'corail'), (-1.05, .34, .30, 'creme'), (-.2, .62, .36, 'bois'), (.38, .3, .52, 'sarcelle'), (1.1, .44, .30, 'safran'), (1.62, .36, .44, 'drap'))):
+            box((x, .14, .25 + h / 2), (l, .10, h), m, bevel=.02)
+    # Caisson lumineux éteint, joues de tôle, équerres.
+    box((0, .24, 3.36), (4.6, .42, .98), 'acier', bevel=.03)
+    box((0, .455, 3.36), (4.44, .03, .84), bandeau, bevel=.01)
+    for z in (2.93, 3.79):
+        box((0, .47, z), (4.6, .05, .05), 'fonte', bevel=.01)
+    for s_ in (-1, 1):
+        tube([(s_ * 1.9, .05, 4.0), (s_ * 1.9, .24, 4.03), (s_ * 1.9, .30, 3.86)], .022, 'fonte')
+        box((s_ * 2.28, .47, 3.36), (.05, .05, .9), 'fonte', bevel=.01)
+    w = max(len(nom), 9)
+    text(nom, (0, .475, 3.36), min(.66, 5.6 / w), lettre, depth=.03)
+    for k, x in enumerate((-1.5, .7, 1.7)):
+        box((x + .1, .474, 2.99 + .02 * k), (.10 + .05 * k, .012, .10), 'rouille', bevel=0)
+
+
+def g_gaine():
+    """Tronçon de gaine de soufflage, 6 m le long de x, axe à z=0 : viroles, brides, bouches, tirants."""
+    a = (0, math.pi / 2, 0)
+    cyl((0, .55, 0), .34, 6.0, 'acier', a, n=28, bevel=0)
+    for k in range(7):
+        ring((-3 + k, .55, 0), .345, .018 if k % 3 else .034, 'acier', a, n=28)
+    for x in (-2, 0, 2):
+        box((x, .90, -.10), (.86, .10, .26), 'fonte', (-.25, 0, 0), bevel=.01)
+        for k in range(4):
+            box((x, .955, -.19 + k * .062), (.78, .03, .012), 'acier', (-.7, 0, 0), bevel=0)
+    for x in (-2.5, .5, 2.5):
+        ring((x, .55, 0), .365, .012, 'fonte', a, n=24)
+        for y in (.18, .92):
+            cyl((x, y, .55), .011, 1.1, 'fonte', n=6, bevel=0)
+        box((x, .10, 0), (.06, .30, .06), 'fonte', bevel=.008)
+
+
+def g_service():
+    """Tableau de service, 2,8 x 1,6 m : planning à fiches, clés, plan de principe, horloge arrêtée."""
+    box((0, .03, .80), (2.8, .06, 1.6), 'bois', bevel=.015)
+    box((-.52, .065, .72), (1.62, .02, 1.30), 'nuit', bevel=.006)
+    text('SERVICE', (-.52, .08, 1.46), .17, 'craie', depth=.008)
+    for r in range(6):
+        z = 1.22 - r * .19
+        box((-.52, .078, z - .085), (1.54, .008, .010), 'craie', bevel=0)
+        for c in range(6):
+            if (r * 5 + c * 3) % 7:
+                box((.14 - c * .255, .084, z), (.21, .012, .125), ('papier', 'creme', 'safran', 'papier', 'corail')[(r * 3 + c) % 5], (0, ((r * c) % 3 - 1) * .03, 0), bevel=0)
+    # Côté droit vu de face : crochets à clés sous l'horloge.
+    box((.86, .07, .50), (.90, .03, .78), 'sarcelle', bevel=.01)
+    for r in range(3):
+        for c in range(5):
+            x, z = 1.20 - c * .17, .78 - r * .23
+            cyl((x, .10, z), .009, .05, 'laiton', (math.pi / 2, 0, 0), n=6, bevel=0)
+            if (r + c * 2) % 5:
+                ring((x, .115, z - .03), .022, .004, 'laiton', (math.pi / 2, 0, 0), n=10)
+                box((x, .115, z - .095), (.020, .006, .085), 'acier', bevel=0)
+    cyl((.86, .09, 1.24), .25, .09, 'fonte', (math.pi / 2, 0, 0), n=32)
+    cyl((.86, .138, 1.24), .22, .012, 'craie', (math.pi / 2, 0, 0), n=32, bevel=0)
+    for k in range(12):
+        t = k * math.pi / 6
+        box((.86 + math.sin(t) * .185, .147, 1.24 + math.cos(t) * .185), (.014, .006, .036), 'gomme', (0, t, 0), bevel=0)
+    for t, l, w in ((-.9, .12, .018), (1.9, .17, .012)):
+        box((.86 + math.sin(t) * l / 2, .152, 1.24 + math.cos(t) * l / 2), (w, .006, l), 'gomme', (0, t, 0), bevel=0)
+
+
+def g_incendie():
+    """Poste incendie mural, 1,5 x 1,9 m : dévidoir, lance, extincteur, seau à sable, panneau."""
+    a = (math.pi / 2, 0, 0)
+    box((-.18, .02, 1.10), (1.0, .04, 1.0), 'corail', bevel=.015)
+    cyl((-.18, .10, 1.10), .06, .22, 'fonte', a, n=16)
+    for y in (.09, .27):
+        ring((-.18, y, 1.10), .36, .020, 'corail', a, n=36)
+        for k in range(5):
+            t = k * 2 * math.pi / 5
+            tube([(-.18, y, 1.10), (-.18 + math.sin(t) * .36, y, 1.10 + math.cos(t) * .36)], .012, 'corail', n=6)
+    for k in range(4):
+        for y in (.13, .18, .23):
+            ring((-.18, y, 1.10), .20 + k * .040, .021, 'gomme', a, n=30)
+    tube([(.15, .20, 1.0), (.20, .26, .70), (.10, .24, .52), (-.05, .20, .60)], .020, 'gomme')
+    cyl((-.08, .20, .66), .026, .26, 'laiton', (0, .5, 0), n=14)
+    tube([(-.18, .06, 1.60), (-.18, .06, 1.90)], .030, 'corail')
+    ring((-.18, .13, 1.70), .075, .012, 'corail', a, n=20)
+    cyl((.58, .15, .52), .095, .52, 'corail', n=24, bevel=.03)
+    ball((.58, .15, .79), (.095, .095, .06), 'corail', n=16)
+    cyl((.58, .15, .88), .028, .10, 'laiton', n=12)
+    box((.58, .20, .94), (.04, .16, .025), 'fonte', bevel=.008)
+    tube([(.62, .15, .88), (.72, .20, .74), (.70, .22, .44)], .014, 'gomme')
+    box((.58, .247, .52), (.12, .006, .18), 'craie', bevel=0)
+    cyl((-.62, .20, .17), .15, .32, 'corail', r2=.19, n=24)
+    cyl((-.62, .20, .32), .165, .02, 'terre', n=24, bevel=0)
+    box((.52, .02, 1.42), (.46, .02, .46), 'corail', bevel=.01)
+    text('FEU', (.52, .035, 1.42), .19, 'craie', depth=.006)
+
+
 CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lambda: goeland(.20, -.16), 1800, 256), 'goeland_c': (lambda: goeland(-.34, -.62), 1800, 256), 'i_santon_s': (i_santon_s, 3600, 512), 'i_santon_p': (i_santon_p, 3600, 512), 'i_santon_e': (i_santon_e, 3600, 512), 'i_santon_c': (i_santon_c, 3600, 512), 'i_santon_i': (i_santon_i, 3600, 512), 'i_santon_a': (i_santon_a, 3600, 512), 'i_santon_l': (i_santon_l, 3600, 512),
          'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
          'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
          'g_vitrine': (g_vitrine, 2200, 512), 'g_caisse': (g_caisse, 2200, 512), 'g_chariot': (g_chariot, 2600, 512), 'g_projecteur': (g_projecteur, 3400, 512),
          'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512), 'g_eolienne': (g_eolienne, 3000, 512),
          'm_skiff': (m_skiff, 9000, 1024), 'm_vedette': (m_vedette, 9000, 1024), 'm_chaland': (m_chaland, 9000, 1024), 'm_peage': (m_peage, 7000, 1024), 'm_mine': (m_mine, 3000, 512), 'm_colis': (m_colis, 3200, 512), 'm_ponton': (m_ponton, 10000, 1024), 'm_epave': (m_epave, 8000, 1024), 'g_pales': (g_pales, 900, 256),
+         'g_devanture': (lambda: devanture('BRICO-CIGALE', 'sarcelle', 'safran', 'gomme', 'ferme'), 6000, 1024),
+         'g_devanture_b': (lambda: devanture('SOMMEIL & FILS', 'creme', 'nuit', 'craie', 'ouvert'), 6000, 1024),
+         'g_devanture_c': (lambda: devanture('TOUT À DIX BALLES', 'corail', 'corail', 'craie', 'ouvert'), 6000, 1024),
+         'g_gaine': (g_gaine, 2600, 512), 'g_service': (g_service, 3000, 1024), 'g_incendie': (g_incendie, 4200, 512),
          's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
          'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),
