@@ -28,9 +28,12 @@ addCafeSetProp=v080Dress(addCafeSetProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,ro
 addACUnitProp=v080Dress(addACUnitProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'aircon',1.5*s)]);
 addHydrantProp=v080Dress(addHydrantProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'hydrant',1.35*s)]);
 addGeneratorProp=v080Dress(addGeneratorProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'compressor',1.45*s,Math.PI/2)]);
-addShelfProp=v080Dress(addShelfProp,(w,at,x,y,z,rot=0,s=1)=>v080Hash(x,z)<.5?[v080At(x,y,z,rot,0,0,0,'shelf',[1.3*s,1.08*s,1.3*s])]:[-1,1].map(k=>v080At(x,y,z,rot,k*.72*s,0,0,'rack',[1.5*s,1.25*s,1.5*s])));
+{// Hauteur des tablettes relevée sur les deux modèles : [côté, hauteur]. Une sur six reste vide.
+ const A=[[-1,.302],[-1,.657],[1,.657],[-1,1.317],[1,1.08],[1,1.75],[-1,2.292],[1,2.292]],B=[.425,.930,1.405,1.885];
+ addShelfProp=v080Dress(addShelfProp,(w,at,x,y,z,rot=0,s=1)=>{const h=v080Hash(x,z),lot=(k,oy,i)=>{const r=v080Hash(x*3.1+i*7.7,z+i);return r<.17?[]:[{...v080At(x,y,z,rot,k,oy,0,r<.58?'z_lot':'z_lot_b',s,r>.8?Math.PI:0),far:60}];};
+  return h<.5?[v080At(x,y,z,rot,0,0,0,'shelf',[1.3*s,1.08*s,1.3*s]),...A.flatMap(([k,o],i)=>lot(k*.76*s,o*1.08*s,i))]:[-1,1].flatMap((k,n)=>[v080At(x,y,z,rot,k*.72*s,0,0,'rack',[1.5*s,1.25*s,1.5*s]),...B.flatMap((o,i)=>lot(k*.72*s,o*1.25*s,i+n*4))]);});}
 addClinicProp=v080Dress(addClinicProp,(w,at,x,y,z,rot=0,s=1)=>({keep:false,list:[v080At(x,y,z,rot,0,0,0,'bed',1.12*s,Math.PI/2),v080At(x,y,z,rot,1.45*s,0,0,'table',.62*s,Math.PI/2),v080At(x,y,z,rot,1.45*s,.34*s,0,'medbox',.9*s,.5)]}));
-addWorkbenchProp=v080Dress(addWorkbenchProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,-1.15*s,1.01*s,0,'toolbox',s,.4),v080At(x,y,z,rot,1.2*s,1.01*s,-.1*s,'drillpress',.8*s)]}));
+addWorkbenchProp=v080Dress(addWorkbenchProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'z_etabli',[s,1,s],Math.PI),v080At(x,y,z,rot,-1.15*s,1.005,0,'toolbox',s,.4),v080At(x,y,z,rot,1.2*s,1.005,-.1*s,'drillpress',.8*s)]);
 addShrubPatchProp=v080Dress(addShrubPatchProp,(w,at,x,y,z,rot=0,s=1)=>{const h=v080Hash(x,z)*TAU;return Array.from({length:7},(_,i)=>{const a=h+i*2.4,r=(.25+i*.19)*s;return v080At(x,y,z,0,Math.sin(a)*r*1.2,-.03,Math.cos(a)*r*.85,i%3===2?'weed':'shrub',(i%3===2?3:.55+.12*(i%2))*s,a);});});
 addStoneWallProp=v080Dress(addStoneWallProp,(w,at,x,y,z,rot=0,s=1)=>Array.from({length:7},(_,i)=>v080At(x,y,z,rot,(i-3)*.75*s,-.06,(v080Hash(x+i,z)-.5)*.14*s,i%2?'boulder':'boulder_flat',i%2?[.36*s,.36*s,.27*s]:[.36*s,.78*s,.5*s],i*2.3)));
 addCampProp=v080Dress(addCampProp,(w,at,x,y,z,rot=0,s=1)=>({keep:true,list:[v080At(x,y,z,rot,0,0,0,'firepit',.95*s)]}));
@@ -91,7 +94,7 @@ class V080Assets{
  /* Vrai si la pièce doit céder la place à son modèle dans cette image. */
  take(tag,cam,visible,ambient){const F=this.pipe.frame;if(tag.frame!==F||tag.cam!==cam){tag.frame=F;tag.cam=cam;const near=tag.list.some(p=>Math.hypot(p.pos[0]-cam[0],p.pos[2]-cam[2])<260);tag.ok=near&&tag.list.map(p=>this.want(p.asset)).every(Boolean);
    if(tag.ok)for(const p of tag.list)if(!v080Behind(p,cam))this.add(p,cam,visible,ambient);}return tag.ok&&!tag.keep;}
- add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=v080Hinge(a.center.map((v,i)=>v*s[i]),p.pitch||0),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
+ add(p,cam,visible=1,ambient=1){const a=this.want(p.asset);if(!a)return false;if(p.far&&Math.hypot(p.pos[0]-cam[0],p.pos[2]-cam[2])>p.far)return true;const s=p.scale,c=Math.cos(p.rotY||0),n=Math.sin(p.rotY||0),q=v080Hinge(a.center.map((v,i)=>v*s[i]),p.pitch||0),rel=vSub(p.pos,cam);this.items.push({a,p,rel,mid:[rel[0]+c*q[0]+n*q[2],rel[1]+q[1],rel[2]-n*q[0]+c*q[2]],radius:a.radius*Math.max(...s),c,n,visible,ambient});return true;}
  /* depth : passe d'ombre. cut : feuillages et tissus ajourés, à part. */
  draw(items,program,test,px,cut,minPixels=1.5){const gl=this.gl,groups=new Map();let calls=0,tris=0,n=0;for(const it of items){if(it.a.cut!==cut||!test(it.mid,it.radius))continue;const size=it.radius*2*px/Math.max(.1,vLen(it.mid)-it.radius);if(size<minPixels)continue;const m=it.a.lods[size>(cut?230:120)?0:it.a.lods.length-1];let g=groups.get(m);if(!g)groups.set(m,g={a:it.a,list:[]});g.list.push(it);}
   for(const[m,g]of groups){const d=new Float32Array(g.list.length*16);let o=0;for(const it of g.list){const s=it.p.scale,t=it.p.tint||[1,1,1];d.set([it.rel[0],it.rel[1],it.rel[2],it.c,s[0],s[1],s[2],it.n,t[0],t[1],t[2],it.p.emissive||0,it.visible,it.ambient,1,it.p.pitch||0],o);o+=16;}

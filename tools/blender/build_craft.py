@@ -26,7 +26,7 @@ STYLE = {
     'acier': ('metal_plate_02', (.30, .30, .29), 1, .5, 1.2, .42), 'fonte': ('metal_plate_02', (.075, .075, .078), 1, .6, 1.2, .55), 'chrome': ('metal_plate_02', (.62, .61, .58), 1, .2, 2., .18), 'laiton': ('metal_plate_02', (.52, .34, .11), 1, .5, 1.2, .30),
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
     'toile': ('hessian_230', (.42, .34, .20), 0, 0, .5, .95), 'bache': ('caban', (.13, .16, .11), 0, 0, .5, .9), 'bache_r': ('caban', (.36, .075, .045), 0, 0, .5, .9), 'bache_b': ('caban', (.06, .13, .24), 0, 0, .5, .9), 'beton': ('dirty_concrete', None, 0, .4, 2., .9),
-    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
+    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'craie': (None, (.86, .82, .70), 0, 0, 1, .9), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
     'vitre': ('dirty_concrete', (.055, .075, .075), 0, 0, 2., .62), 'brique': ('brick_wall_001', (.30, .15, .095), 0, .2, 1.6, .9), 'tuile': ('clay_roof_tiles_02', None, 0, .1, 1.6, .85),
     'tole': ('corrugated_iron', None, .5, .2, 1.6, .6), 'verre': (None, (.02, .035, .035), 0, 0, 1, .06), 'ecran': (None, (.015, .06, .045), 0, 0, 1, .12), 'lampe': (None, (.85, .62, .28), 0, 0, 1, .3), 'lampe_v': (None, (.22, .75, .55), 0, 0, 1, .3), 'blanc': ('rusty_painted_metal', (.60, .58, .52), 0, .7, 1.6, .5), 'os': ('tiger_rock', (.55, .48, .36), 0, .2, .8, .7),
 }
@@ -2390,7 +2390,146 @@ def z_potence():
     tube([(1.9, 0, 2.15), (1.9, 0, 1.98), (2.0, 0, 1.88), (1.92, 0, 1.78), (1.82, 0, 1.84)], .032, 'fonte', n=8)
 
 
-CRAFT = {'z_atelier': (z_atelier, 3600, 1024), 'z_abri': (z_abri, 2000, 1024), 'z_maison': (z_maison, 4500, 1024), 'z_chaufferie': (z_chaufferie, 5000, 1024), 'z_gardecorps': (z_gardecorps, 420, 256), 'z_rampe': (z_rampe, 300, 256), 'z_potence': (z_potence, 900, 256),
+def z_mur(tole=True):
+    """4 m de mur de salle ouverte, 3,3 m de haut : soubassement, poteaux, bandeau vitré, chemin de câbles à l'intérieur."""
+    box((0, 0, .5), (3.98, .26, 1.0), 'brique' if tole else 'beton', bevel=.015)
+    box((0, 0, 1.03), (4, .34, .07), 'calcaire', bevel=.012)
+    box((0, 0, 1.56), (3.96, .12 if tole else .22, 1.0), 'tole' if tole else 'calcaire', bevel=0)
+    box((0, 0, 3.06), (3.96, .14 if tole else .24, .44), 'tole' if tole else 'calcaire', bevel=0)
+    croisee(0, 0, 2.45, 3.7, .78, 6, 1, 0, 'fonte' if tole else 'planche')
+    for x in (-1.93, 1.93):
+        box((x, 0, 1.65), (.14, .30, 3.3), 'rouille' if tole else 'planche', bevel=.015)
+        for z in (.18, 3.1):
+            box((x, .16, z), (.24, .03, .22), 'fonte', bevel=0)
+    box((0, 0, 3.24), (4, .30, .12), 'rouille' if tole else 'planche', bevel=.015)
+    if tole:
+        box((0, -.13, 1.9), (3.9, .10, .05), 'acier', bevel=0)
+        for k in range(3):
+            cyl((0, -.13, 1.94 + k * .03), .016, 3.9, 'gomme', FLANC, n=6, bevel=0)
+        box((1.2, -.13, 1.45), (.34, .14, .46), 'olive', bevel=.02)
+    else:
+        for x in (-1.2, .5):
+            box((x, -.15, 1.55), (.62, .04, .46), 'bois', bevel=.01)
+            box((x, -.175, 1.55), (.50, .01, .34), 'papier', bevel=0)
+
+
+def z_mur_b():
+    z_mur(False)
+
+
+def z_toit():
+    """4 x 4 m de couverture : tôle, solives et rive. Origine au milieu de l'épaisseur."""
+    box((0, 0, .06), (4, 4, .09), 'tole', bevel=0)
+    for k in range(4):
+        box((-1.5 + k, 0, -.07), (.09, 4, .16), 'planche', bevel=0)
+    for s_ in (-1, 1):
+        box((0, s_ * 1.96, -.04), (4, .08, .24), 'rouille', bevel=0)
+
+
+def z_fresque(b=False):
+    """Palissade de récupération, 3 x 2,4 m, peinte par les habitants. Dessins propres au jeu."""
+    for x in (-1.42, 0, 1.42):
+        box((x, -.10, 1.2), (.12, .12, 2.4), 'planche', bevel=.01)
+    for k in range(10):
+        box((-1.35 + k * .30, 0, 1.28 + .03 * ((k * 7) % 3 - 1)), (.285, .05, 2.16), 'bois' if k % 4 else 'planche', (0, 0, 0), bevel=.008)
+    for z in (.55, 2.0):
+        box((0, -.045, z), (2.95, .05, .14), 'planche', bevel=.008)
+    y = .034
+    if b:  # pin parasol et goutte : l'eau partagée
+        tube([(-.75, y, .45), (-.70, y, .95), (-.78, y, 1.45)], .05, 'corail', n=6)
+        for x, z, w in ((-.75, 1.60, 1.25), (-.95, 1.80, .75), (-.50, 1.84, .80)):
+            ball((x, y, z), (w, .03, .32), 'email', n=20)
+        cyl((.62, y, 1.20), .30, .02, 'bache_b', FACE, n=28, bevel=0)
+        cyl((.62, y, 1.60), .235, .02, 'bache_b', (0, 0, 0), n=3, bevel=0).scale = (1, .05, 1)
+        poutre([(.40, y, 1.34), (.62, y, 1.86), (.84, y, 1.34)], .05, 'bache_b')
+        text("L'EAU EST A TOUS", (0, y, .60), .30, 'craie', depth=.006)
+    else:  # soleil et vagues
+        cyl((.55, y, 1.62), .30, .02, 'safran', FACE, n=30, bevel=0)
+        for k in range(9):
+            a = k * math.pi / 8
+            box((.55 + math.cos(a) * .47, y, 1.62 + math.sin(a) * .47), (.20, .02, .05), 'safran', (0, -a, 0), bevel=0)
+        for j, m in enumerate(('sarcelle', 'bache_b', 'sarcelle')):
+            tube([(-1.35 + k * .30, y, 1.24 - j * .13 + (.05 if k % 2 else -.05)) for k in range(10)], .035, m, n=6)
+        text('LE VENT RESTE', (0, y, .58), .34, 'craie', depth=.006)
+
+
+def z_fresque_b():
+    z_fresque(True)
+
+
+def z_etabli():
+    """Établi de 3,6 m : plateau de madriers, tiroirs, étau, râtelier garni et lampe d'atelier."""
+    for k in range(5):
+        box((0, -.56 + k * .28, .96), (3.6, .272, .09), 'bois' if k % 2 else 'planche', bevel=.010)
+    for x in (-1.66, 1.66):
+        for y in (-.60, .60):
+            box((x, y, .455), (.09, .09, .91), 'olive', bevel=.012)
+        box((x, 0, .16), (.06, 1.16, .06), 'olive', bevel=.008)
+    for y in (-.60, .60):
+        box((0, y, .87), (3.3, .05, .09), 'olive', bevel=.008)
+    box((-.55, 0, .20), (2.1, 1.1, .035), 'tole', bevel=0)
+    for x, w, h, m in ((-1.25, .52, .34, 'bois'), (-.62, .46, .26, 'sarcelle'), (.05, .56, .38, 'planche')):
+        box((x, .05, .22 + h / 2), (w, .60, h), m, bevel=.015)
+    box((1.12, .05, .47), (.86, 1.05, .74), 'sarcelle', bevel=.018)
+    for k in range(3):
+        box((1.12, .585, .24 + k * .235), (.78, .03, .205), 'sarcelle', bevel=.010)
+        tube([(.98, .60, .27 + k * .235), (.98, .635, .27 + k * .235), (1.26, .635, .27 + k * .235), (1.26, .60, .27 + k * .235)], .010, 'chrome', n=6)
+    box((.35, .52, 1.06), (.24, .26, .11), 'fonte', bevel=.02)  # étau
+    for y in (.50, .72):
+        box((.35, y, 1.17), (.26, .07, .15), 'fonte', bevel=.015)
+    cyl((.35, .82, 1.13), .022, .30, 'chrome', FACE, n=12)
+    cyl((.35, .95, 1.13), .010, .26, 'chrome', FLANC, n=8, bevel=0)
+    box((0, -.62, 1.86), (3.45, .04, 1.55), 'sarcelle', bevel=.010)  # râtelier
+    for z in (1.08, 2.64):
+        box((0, -.62, z), (3.5, .08, .06), 'olive', bevel=.010)
+    for x in (-1.72, 1.72):
+        box((x, -.62, 1.80), (.07, .08, 1.70), 'olive', bevel=.010)
+    y = -.585
+    for i in range(6):
+        x, h = -1.52 + i * .15, .52 - i * .05
+        box((x, y, 2.45 - h / 2), (.038, .016, h), 'chrome', bevel=.005)
+        for z in (2.45, 2.45 - h):
+            ring((x, y, z), .036, .013, 'chrome', FACE, n=12)
+    for i, m in enumerate(('acier', 'gomme', 'fonte')):
+        x = -.40 + i * .30
+        cyl((x, y, 2.12), .018, .56, 'bois', n=10, bevel=0)
+        cyl((x, y, 2.42), .040, .20, m, FLANC, n=12)
+    box((.95, y, 2.34), (.50, .010, .13), 'chrome', (0, -.15, 0), bevel=.002)
+    box((.66, y, 2.39), (.14, .035, .17), 'bois', (0, -.15, 0), bevel=.025)
+    ring((1.42, y, 2.24), .20, .026, 'corail', FACE)
+    ring((1.42, y + .03, 2.24), .17, .026, 'corail', FACE)
+    box((-.75, -.50, 1.62), (1.7, .22, .035), 'planche', bevel=.006)
+    for k in range(8):
+        cyl((-1.48 + k * .21, -.50, 1.71), .055, .15, ('email_j', 'chrome', 'corail', 'sarcelle')[k % 4], n=14, bevel=.006)
+    tube([(.85, -.60, 1.75), (.85, -.42, 2.02), (.85, -.10, 1.94)], .014, 'fonte', n=6)
+    cyl((.85, -.06, 1.86), .13, .13, 'olive', r2=.05, n=20)
+
+
+def z_lot(b=False):
+    """Rangée de denrées et de pièces pour une tablette de 1,3 m."""
+    if b:
+        for k in range(5):
+            cyl((-.55 + k * .17, .02 * (-1) ** k, .13), .070, .26, ('terre', 'calcaire', 'email')[k % 3], n=14)
+            cyl((-.55 + k * .17, .02 * (-1) ** k, .275), .055, .03, 'planche', n=12)
+        box((.42, 0, .12), (.40, .40, .24), 'bois', bevel=.012)
+        for k in range(4):
+            box((.42, 0, .265 + k * .012), (.34 - k * .02, .32, .012), 'papier', bevel=0)
+        return
+    box((-.44, 0, .15), (.42, .42, .30), 'planche', bevel=.012)
+    box((-.44, .215, .16), (.20, .01, .12), 'papier', bevel=0)
+    for k in range(6):
+        cyl((-.10 + (k % 3) * .125, -.08 + (k // 3) * .16, .09), .055, .18, ('corail', 'chrome', 'email_j')[(k * 2 + k // 3) % 3], n=14, bevel=.006)
+    for k in range(3):
+        box((.46, 0, .04 + k * .075), (.32, .36, .07), ('drap', 'bache_b', 'corail')[k], bevel=.025)
+
+
+def z_lot_b():
+    z_lot(True)
+
+
+CRAFT = {'z_etabli': (z_etabli, 3600, 1024), 'z_lot': (z_lot, 700, 512), 'z_lot_b': (z_lot_b, 700, 512),
+         'z_mur': (z_mur, 1500, 512), 'z_mur_b': (z_mur_b, 1500, 512), 'z_toit': (z_toit, 200, 512), 'z_fresque': (z_fresque, 2200, 512), 'z_fresque_b': (z_fresque_b, 2200, 512),
+         'z_atelier': (z_atelier, 3600, 1024), 'z_abri': (z_abri, 2000, 1024), 'z_maison': (z_maison, 4500, 1024), 'z_chaufferie': (z_chaufferie, 5000, 1024), 'z_gardecorps': (z_gardecorps, 420, 256), 'z_rampe': (z_rampe, 300, 256), 'z_potence': (z_potence, 900, 256),
          'y_mat': (y_mat, 1500, 512), 'y_socle': (y_socle, 900, 512), 'y_fleche': (y_fleche, 7000, 1024), 'y_moufle': (y_moufle, 1500, 256), 'y_cable': (y_cable, 60, 64), 'y_tranche': (y_tranche, 6500, 1024), 'y_membrures': (y_membrures, 6000, 1024), 'y_proue': (y_proue, 6000, 1024), 'y_poupe': (y_poupe, 6000, 1024), 'y_chateau': (y_chateau, 9000, 1024), 'y_echafaud': (y_echafaud, 3500, 512),
          'p_cadre': (p_cadre, 8000, 1024), 'p_torse': (p_torse, 4500, 512), 'p_casque': (p_casque, 4200, 512), 'p_lueur': (p_lueur, 400, 64), 'p_bras': (p_bras, 1400, 256),
          'p_epaule': (p_epaule, 2800, 512), 'p_avant': (p_avant, 2000, 512), 'p_brassard': (p_brassard, 1600, 256), 'p_cuisse': (p_cuisse, 1300, 256), 'p_cuissard': (p_cuissard, 1900, 512),

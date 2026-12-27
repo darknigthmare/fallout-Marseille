@@ -15,10 +15,14 @@ const V091=(()=>{
  const deck=(w,at,x,z,W,L,h,c,o={})=>o.railing?{spare:[0],list:[-1,1].flatMap(e=>[...rail(w,x+e*(W/2-.15),h,z,L,HALF),...rail(w,x,h,z+e*(L/2-.15),W,0)])}:null;
  /* Escalier : les marches restent, seules les deux parois changent. */
  const stairs=(w,at,x,z,W,L,h,axis='z',reverse=false,o={})=>{if(o.rails===false)return null;const n=w.staticDraws.length-at,base=o.baseHeight||0,rot=(axis==='z'?Math.PI:-HALF)+(reverse?Math.PI:0);return{spare:Array.from({length:n-2},(_,i)=>i),list:[-1,1].map(e=>{const k=e*(W/2-.18);return{asset:'z_rampe',pos:axis==='z'?[x+k,base,z]:[x,base,z+k],rotY:rot,scale:[1,h/3.4,L/13]};})};};
- return{facing,block,edges,deck,stairs,tag};
+ /* Salle ouverte de 16 x 12 m : trois murs et la couverture ; le sol, l'enseigne et les meubles restent. */
+ const room=(x,y,z,rot,asset)=>{const at=(ox,oy,oz,a,turn=0)=>v080At(x,y,z,rot,ox,oy,oz,a,1,turn),l=[];for(const k of[-6,-2,2,6])l.push(at(k,0,-5.8,asset));for(const e of[-1,1])for(const k of[-4,0,4])l.push(at(e*7.8,0,k,asset,-e*HALF));for(const i of[-6,-2,2,6])for(const j of[-4,0,4])l.push(at(i,3.4,j,'z_toit'));return l;};
+ return{facing,block,edges,deck,stairs,tag,room};
 })();
 addTerrace=v080Dress(addTerrace,V091.deck);addStairRun=v080Dress(addStairRun,V091.stairs);
 {const loop=cohesionVerticalLoop;cohesionVerticalLoop=function(w){const at=w.staticDraws.length,r=loop(...arguments),D=w.staticDraws;for(let i=at;i<D.length-1;i++){const d=D[i],b=D[i+1];if(d.scale[0]===.25&&d.scale[1]===4.4&&b.scale[0]===5){const t={list:[{asset:'z_potence',pos:[d.pos[0],d.pos[1]-2.2,d.pos[2]],rotY:0,scale:[1,1,1]}],keep:false,frame:-1,ok:false};d.v080=t;b.v080=t;}}return r;};}
+{const base=cohesionRoom;cohesionRoom=function(w,anchor,theme){const at=w.staticDraws.length,r=base(...arguments);if(r&&w.id!=='mer'&&!w.isShelter&&!w.env?.indoor){const t={list:V091.room(r.x,r.y,r.z,anchor.rot||0,['industrial','ceramic','fire','maritime','rail'].includes(theme)?'z_mur':'z_mur_b'),keep:false,frame:-1,ok:false};for(let i=1;i<5;i++)w.staticDraws[at+i].v080=t;}return r;};}
+addGraffitiProp=v080Dress(addGraffitiProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,v080Hash(x,z)<.5?'z_fresque':'z_fresque_b',s,Math.PI)]);
 {const pass=applyWorldCohesionPass;applyWorldCohesionPass=function(w){const at=w.staticDraws.length,r=pass(...arguments);V091.edges(w,at);return r;};}
 {const far=ldContinuation;ldContinuation=function(w){const at=w.staticDraws.length,r=far(...arguments);V091.edges(w,at);return r;};}
 if(typeof module!=='undefined')module.exports={V091};

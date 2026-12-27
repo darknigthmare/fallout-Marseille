@@ -57,3 +57,5 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 `23p_skyline.js` habille les blocs posés par les passes communes : ateliers et hangars dans les zones industrielles, maisons dans les zones urbaines, chaufferie-repère, garde-corps des terrasses, rampes d'escalier et potence (`z_*`). Chaque modèle reprend l'emprise du bloc et tourne sa façade vers la zone. Collisions, planchers et marches sont inchangés. Les cartes géographiques relevées ne passent pas par ce code.
 
 Le shader des modèles remplace une normale nulle par celle du triangle. Sans cela, 27 modèles simplifiés affichaient au loin des taches blanches éblouissantes.
+
+Les salles ouvertes de 16 × 12 m reçoivent trois murs et une couverture modelés (`z_mur` en zone industrielle, `z_mur_b` ailleurs, `z_toit`) ; le sol et l'entrée ne bougent pas. Les panneaux de graffitis deviennent des palissades peintes (`z_fresque`, `z_fresque_b`), les établis un poste complet (`z_etabli`) et les étagères portent des denrées (`z_lot`, `z_lot_b`) à la hauteur mesurée de leurs tablettes.
