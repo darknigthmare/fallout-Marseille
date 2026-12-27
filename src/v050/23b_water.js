@@ -83,7 +83,7 @@ void main(){vec3 p;if(uGrid>.5&&uGrid<1.5){p=vec3(aPosition.x,-uMaskAt.w,aPositi
  else{p=turn(aPosition*i1.xyz)+i0.xyz;vG=aNormal;vO=.12;vS=p.xz;}
  vR=p;gl_Position=uVP*vec4(p,1.);}`,
  fragment:(head,common,shadow)=>head+common+shadow+mask+waves+`in vec3 vR,vG;in vec2 vS;in float vO;layout(location=0)out vec4 o;
-uniform sampler2D uDetail,uBack,uBackZ;uniform vec3 uDetailCam,uF,uR,uU,uTint;uniform vec2 uTan,uNF,uEdge;uniform float uRain,uWind,uFlat,uFlatY;uniform vec4 uPool;uniform sampler2D uFlatC,uFlatZ;uniform mat4 uVP;
+uniform sampler2D uDetail,uBack,uBackZ;uniform vec3 uDetailCam,uF,uR,uU,uTint;uniform vec2 uTan,uNF,uEdge;uniform float uRain,uWind,uFlat,uFlatY;uniform vec4 uPool;uniform sampler2D uFlatC,uFlatZ;uniform mat4 uVP;uniform vec4 uWake[6];uniform vec2 uHull[6];
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec2 rip(vec2 p){return texture(uDetail,p).xy-.5;}
 void main(){
@@ -94,6 +94,9 @@ void main(){
  vec2 w=vR.xz+uDetailCam.xz;float t=uTime,near=1./(1.+px*5.),amp=(.055+.10*min(uWind/16.,1.))*mix(.55,1.,vO)*uOpen;
  g+=(rip(w/16.+vec2(t*.017,t*.011))*.8+rip(w.yx/8.-vec2(t*.028,-t*.019))*.7+rip(w/4.+vec2(-t*.05,t*.043))*.6*near+rip(w.yx*.75+vec2(t*.11,-t*.08))*.4*near*near)*amp;
  if(uRain>.01&&dist<40.)for(int j=0;j<2;j++){vec2 c=w*(2.+float(j)*1.7)+float(j)*.37,f=fract(c)-.5;float h=fract(sin(dot(floor(c),vec2(12.99,78.23)))*43758.5),q=fract(t*1.2+h),l=length(f);g+=f/max(l,.02)*sin((l-q*.5)*40.)*smoothstep(.1,0.,abs(l-q*.5))*(1.-q)*uRain*.45*(1.-dist/40.);}
+ // Sillages : bourrelet contre la coque, deux moustaches, remous d'hélice.
+ float wake=0.;for(int i=0;i<6;i++){vec2 q=uHull[i];if(q.x<=0.)continue;vec4 k=uWake[i];vec2 d=vR.xz-k.xy,f=vec2(sin(k.z),-cos(k.z)),r=vec2(-f.y,f.x);float v=abs(k.w),b=-dot(d,f),c=dot(d,r),e=length(vec2(b/q.x,c/q.y)),a=b+q.x,s=clamp(v*.4,0.,1.);
+  wake+=smoothstep(1.32,1.02,e)*(.22+.5*s);if(a>0.&&v>.3){float j=q.y*.55+a*.27,h=exp(-pow((abs(c)-j)/(.22+a*.045),2.))*exp(-a/(3.+v*3.2))*s,u=step(q.x*.7,b)*exp(-(b-q.x)/(2.5+v*2.4))*smoothstep(q.y*.75+b*.05,q.y*.2,abs(c))*s;wake+=h*.62+u*.85;g+=r*sign(c)*h*.32+vec2(sin(b*3.+t*6.),cos(c*4.-t*5.))*u*.10;}}
  vec3 N=normalize(vec3(-g.x,1.,-g.y));float nv=max(dot(N,V),.02),rough=clamp(.045+sqrt(lost)*.7+.16*amp*(1.-near),.045,.4);
  // Rivage : moyennes du masque ; ni profondeur mesurée ni fond inventé.
  float s2=textureLod(uMask,mu,2.3).r,s4=textureLod(uMask,mu,4.6).r,s7=textureLod(uMask,mu,7.).b;if(pool){s2=s4=1.;s7=.15;}float shallow=1.-smoothstep(.55,1.,s4);
@@ -124,7 +127,7 @@ void main(){
  // Rouleaux : lignes parallèles au rivage, qui avancent vers lui.
  float roll=pow(max(sin(s4*30.+t*.85+n1.b*2.6),0.),10.)*smoothstep(.52,.64,s4)*(1.-smoothstep(.80,.98,s4))*smoothstep(.30,.85,vO)*uOpen;
  float torn=smoothstep(.62-.55*cap,.90-.38*cap,n1.a*.55+n2.a*.60);
- float foam=clamp(edge*lace*1.2+cap*torn+roll*lace*.9,0.,1.)*(uGrid>.5?1.:.35);col=mix(col,vec3(.62,.66,.66)*light*.32,foam*.85);
+ float foam=clamp(edge*lace*1.2+cap*torn+roll*lace*.9+wake*(.30+lace*.95),0.,1.)*(uGrid>.5?1.:.35);col=mix(col,vec3(.62,.66,.66)*light*.32,foam*.85);
  vec3 dir=vR/max(dist,1e-4),hz=sky(normalize(vec3(dir.x,max(dir.y,.015),dir.z)));col=mix(col,hz*.82,1.-exp(-dist*uAir.x));col=mix(col,hz,smoothstep(uEdge.x,uEdge.y,length(vR.xz)));
  o=vec4(min(col,vec3(400.)),0.);}`};
 })();

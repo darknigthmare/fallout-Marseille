@@ -121,3 +121,5 @@ Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur u
 Sept modèles `g_*` meublent l’entrée des sièges : vitrine (`g_vitrine`), caisse à tapis (`g_caisse`), chariot (`g_chariot`), projecteur de cinéma (`g_projecteur`), paravent (`g_paravent`), but rapiécé (`g_but`) et tambour de tribune (`g_tambour`). Créations originales de `tools/blender/build_craft.py`. Captures : `verification/modeles-textures/sieges_meubles.jpg`.
 
 L’éolienne municipale (Garlaban, Cassis, La Garde, col du Garlaban) est modelée : mât `g_eolienne` et rotor `g_pales`, qui tourne selon le vent. Capture : `verification/modeles-textures/eolienne_cassis.jpg`.
+
+Flottille (modèles originaux) : `m_skiff`, `m_vedette`, `m_chaland`, `m_peage`, `m_mine`, `m_colis`, `m_ponton`, `m_epave`. Les sillages sont calculés dans le shader d’eau (six bateaux au plus). Capture : `verification/modeles-textures/operations_mer.jpg`.

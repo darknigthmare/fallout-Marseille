@@ -49,6 +49,15 @@ Cinq registres séparés, `b26` à `b30`, chacun avec sa migration. Une ancienne
 
 Captures du jeu : `verification/bible/`.
 
+## Opérations en mer
+
+Au Relais des Secours de la baie de La Ciotat, quatre sorties en skiff : remorquer un pointu sans casser le bout, hisser trois colis, escorter un chaland en désamorçant trois mines, rattraper un péage flottant. Le joueur règle ensuite le sort du percepteur, écoute l’Amirauté et les Francs du Large, puis choisit le pavillon de la flottille : les bateaux annoncés comme navigants patrouillent réellement, les autres restent amarrés.
+
+- Maj en marche avant : pleins gaz, consommation proportionnelle. L’allure de croisière n’a pas changé.
+- Les épaves et pontons du large sont devenus solides ; les bouées de chenal sont espacées d’au moins 24 m.
+- La flottille existe seulement dans cette baie d’instance, inventée. Ni port, ni navire, ni route réels ne sont décrits. Les pleins gaz n’ont pas encore de touche tactile ou manette.
+- Fichier : `src/v050/40_sea_operations.js`. Tests : `tests/expansion/sea_operations.cjs` et `sea_operations_browser.py` (pilote automatique au clavier ; coque et carburant remis à neuf, donc aucun avis sur l’équilibrage).
+
 ## Lieux stables
 
 Chaque lieu garde ses passants (nom, métier, place), ses arbres et ses rochers d’une visite et d’une partie à l’autre : le hasard de construction part du nom du lieu. Combats et butin ne changent pas. Fichier : `src/v050/39_stable_places.js`.
@@ -68,7 +77,7 @@ Fichier : `src/v050/38_network_war.js`. Contrôles : `tests/expansion/network_wa
 
 - Les dix sièges sont meublés de l’entrée au fond (barque sur socle au Musée, projecteur et salon à la Friche, caisses et rayons aux Enseignes, tambours et but aux Virages…). Un contrôle vérifie que chaque personnage et la sortie restent atteignables à pied.
 - Les dix sièges de délégations se visitent (Virages, Musée-citadelle, Friche Libre, Enseignes, Maquis des Treize Vents, Cohorte Viénot, Confrérie du Vœu, Félibres de Cendre, Brigade 13, Cour du Lys) : trois voix à écouter, une décision, une conséquence construite dans la salle. Leur architecture est inventée et ne reproduit aucun bâtiment réel, même celui dont la porte donne au Château d’If. La décision ne change que la salle, la réputation et l’inventaire. L’acte III est désormais jouable (voir ci-dessous) ; une campagne propre à chaque faction reste à écrire.
-- La succession du Lys se joue en un dossier. Les opérations maritimes, la flotte et les trains ne sont pas simulés.
+- La succession du Lys se joue en un dossier. Les trains ne sont pas simulés ; la mer se joue en une baie (voir « Opérations en mer »).
 - L’écologie n’existe que dans les lieux instanciés et aux nids de la grande carte : pas de migrations ni de chaîne alimentaire.
 - Pas de doublage, pas d’animation de métier ou de repas.
 - Trois véhicules terrestres se conduisent, dans leur zone seulement ; ils reprennent leur place au rechargement de la zone.

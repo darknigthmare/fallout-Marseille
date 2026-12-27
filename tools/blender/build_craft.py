@@ -12,6 +12,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -3117,6 +3118,354 @@ def g_pales():
         put(o, 'blanc', 50)
 
 
+def coque(st, mat, pont, z_pont=None):
+    """Coque à bouchain, proue vers +Y. Stations : (y, demi-livet, z livet, demi-bouchain, z bouchain, z quille)."""
+    V, F = [], []
+    for y, a, za, c, zc, zq in st:
+        V += [(a, y, za), (c, y, zc), (0, y, zq), (-c, y, zc), (-a, y, za)]
+    for i in range(len(st) - 1):
+        for j in range(4):
+            F.append((i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j))
+        F.append((i * 5 + 4, i * 5, i * 5 + 5, i * 5 + 9))
+    n = len(V) - 5
+    F += [(0, 1, 2, 3, 4), (n + 4, n + 3, n + 2, n + 1, n)]
+    me = bpy.data.meshes.new('coque')
+    me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('coque', me)
+    bpy.context.collection.objects.link(o)
+    C.only([o])
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    put(o, mat, 28)
+    for s_ in (-1, 1):
+        tube([(s_ * a, y, za + .02) for y, a, za, *_ in st], .055, 'gomme', n=8)
+    # Pavois ouvert : pont légèrement au-dessus de la fermeture.
+    V = [(e * (a - .05), y, za + .015) for y, a, za, *_ in st for e in (1, -1)]
+    me = bpy.data.meshes.new('pont')
+    me.from_pydata(V, [], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(st) - 1)])
+    o = bpy.data.objects.new('pont', me)
+    bpy.context.collection.objects.link(o)
+    put(o, pont, 28)
+
+
+def garde(points, h=.75):
+    """Main courante sur chandeliers."""
+    tube([(x, y, z + h) for x, y, z in points], .018, 'chrome', n=6)
+    for x, y, z in points:
+        cyl((x, y, z + h / 2), .014, h, 'chrome', n=8, bevel=0)
+
+
+def m_skiff():
+    """Skiff de secours M-12, 6,3 m : coque rigide, boudins, console, arceau, moteur. Flottaison à z=0."""
+    coque([(-2.75, .82, .42, .80, .02, -.18), (-1.2, .88, .44, .84, .02, -.24), (.6, .84, .50, .74, .06, -.26), (1.9, .56, .62, .42, .18, -.18), (2.7, .20, .76, .12, .42, .10), (2.95, .04, .82, .02, .62, .44)], 'nuit', 'bois')
+    for s_ in (-1, 1):
+        tube([(s_ * .98, -3.0, .46), (s_ * 1.04, -1.4, .47), (s_ * .99, .5, .54), (s_ * .72, 1.9, .68), (s_ * .26, 2.85, .84), (0, 3.08, .88)], .235, 'safran', n=16)
+        for y, x in ((-2.2, 1.02), (-.9, 1.03), (.4, 1.0)):
+            ring((x * s_, y, .49), .238, .012, 'gomme', FACE, n=20)
+        tube([(s_ * 1.26, -2.2, .56), (s_ * 1.31, -1.55, .44), (s_ * 1.27, -.9, .56), (s_ * 1.30, -.25, .46), (s_ * 1.23, .4, .60)], .013, 'corde', n=6)
+        ball((s_ * .98, -3.0, .46), (.45, .30, .45), 'gomme', n=16)
+        box((s_ * .62, -.9, .66), (.42, 1.1, .34), 'creme', bevel=.04)
+    # Console et pare-brise
+    box((0, .25, .86), (.78, .62, .80), 'creme', bevel=.05)
+    box((0, .02, 1.30), (.70, .30, .16), 'fonte', (-.45, 0, 0), bevel=.02)
+    for k, m in enumerate(('ecran', 'lampe_v', 'lampe')):
+        cyl((-.20 + k * .20, -.05, 1.38), .055, .02, m, (-.45, 0, 0), n=16, bevel=0)
+    ring((0, -.20, 1.14), .17, .018, 'gomme', (1.1, 0, 0), n=20)
+    for a in range(3):
+        t = a * math.tau / 3
+        tube([(0, -.20, 1.14), (math.cos(t) * .16, -.20 - math.sin(t) * .07, 1.14 + math.sin(t) * .145)], .012, 'chrome', n=6)
+    box((0, .52, 1.52), (.80, .03, .48), 'verre', (.38, 0, 0), bevel=.01)
+    tube([(-.42, .60, 1.24), (-.42, .44, 1.78), (.42, .44, 1.78), (.42, .60, 1.24)], .022, 'chrome', n=8)
+    # Banc de pilotage
+    box((0, -.75, .82), (.66, .44, .66), 'creme', bevel=.05)
+    box((0, -.75, 1.19), (.68, .46, .12), 'cuir', bevel=.05)
+    box((0, -.98, 1.42), (.68, .10, .40), 'cuir', bevel=.045)
+    # Arceau arrière, feu et antenne
+    tube([(-.86, -2.25, .50), (-.80, -2.15, 1.70), (-.55, -2.10, 2.05), (.55, -2.10, 2.05), (.80, -2.15, 1.70), (.86, -2.25, .50)], .045, 'acier', n=10)
+    tube([(-.82, -2.62, .50), (-.76, -2.16, 1.45)], .030, 'acier', n=8)
+    tube([(.82, -2.62, .50), (.76, -2.16, 1.45)], .030, 'acier', n=8)
+    cyl((0, -2.10, 2.16), .09, .16, 'lampe', n=16)
+    tube([(.42, -2.10, 2.05), (.46, -2.18, 3.25)], .010, 'gomme', n=6)
+    for x in (-.38, .30):
+        ball((x, -1.98, 2.06), (.16, .16, .16), 'chrome', n=14)
+        cyl((x, -1.90, 2.06), .065, .02, 'lampe', FACE, n=14, bevel=0)
+    ring((-.86, -2.02, 1.18), .21, .055, 'corail', FLANC, n=24)
+    # Moteur hors-bord et réservoirs
+    box((0, -3.02, .62), (.56, .16, .44), 'acier', bevel=.02)
+    loft([(-3.52, 1.05, .10, .14), (-3.44, 1.06, .20, .24), (-3.12, 1.08, .22, .27), (-2.98, 1.06, .16, .20)], 'fonte', axis='y', power=3)
+    box((0, -3.24, .99), (.455, .36, .05), 'corail', bevel=.01)
+    box((0, -3.22, .30), (.13, .24, 1.10), 'fonte', bevel=.03)
+    cyl((0, -3.42, -.22), .13, .05, 'laiton', FACE, n=16)
+    for x in (-.40, .40):
+        box((x, -2.62, .62), (.34, .26, .34), 'bache_r', bevel=.05)
+    # Étrave : bitte, bout lové, plaque
+    cyl((0, 2.25, .86), .05, .24, 'chrome', n=12)
+    for k in range(3):
+        ring((0, 1.62, .66 + k * .045), .20 - k * .02, .024, 'corde', n=22)
+    for s_ in (-1, 1):
+        text('M-12', (s_ * 1.235, .15, .57), .24, 'craie', (math.pi / 2, 0, s_ * math.pi / 2), .006)
+
+
+def m_vedette():
+    """Vedette de port, 11 m : coque grise, timonerie vitrée, mât, projecteur. Flottaison à z=0."""
+    coque([(-5.4, 1.55, .85, 1.45, .05, -.40), (-2.5, 1.70, .88, 1.55, .05, -.55), (1.0, 1.60, 1.02, 1.35, .15, -.60), (3.4, 1.10, 1.28, .75, .45, -.45), (4.9, .42, 1.55, .20, .95, .15), (5.5, .05, 1.70, .03, 1.35, 1.0)], 'acier', 'bois')
+    for s_ in (-1, 1):
+        tube([(s_ * 1.64, -5.4, .50), (s_ * 1.76, -2.5, .52), (s_ * 1.62, 1.0, .66), (s_ * 1.08, 3.4, .95), (s_ * .42, 4.9, 1.28)], .07, 'corail', n=8)
+        garde([(s_ * 1.50, 1.1, 1.02), (s_ * 1.32, 2.3, 1.12), (s_ * 1.0, 3.4, 1.28), (s_ * .62, 4.3, 1.42), (s_ * .10, 5.2, 1.60)], .62)
+        garde([(s_ * 1.46, -5.2, .86), (s_ * 1.58, -4.2, .87), (s_ * 1.62, -3.2, .88)], .72)
+        for k in range(3):
+            ring((s_ * 1.80, -4.4 + k * 1.9, .42), .20, .07, 'gomme', FLANC, n=20)
+    box((0, -.35, 1.95), (2.30, 2.9, 2.0), 'blanc', bevel=.07)
+    box((0, -.35, 3.00), (2.62, 3.3, .10), 'nuit', bevel=.03)
+    box((0, 1.12, 2.42), (1.95, .05, .62), 'verre', (.10, 0, 0), bevel=.01)
+    for x in (-.33, .33):
+        box((x, 1.16, 2.42), (.06, .05, .66), 'blanc', (.10, 0, 0), bevel=.008)
+    for s_ in (-1, 1):
+        for y in (.45, -.50):
+            box((s_ * 1.16, y, 2.42), (.04, .74, .58), 'verre', bevel=.01)
+        box((s_ * 1.165, -1.38, 1.92), (.05, .62, 1.55), 'nuit', bevel=.02)
+        cyl((s_ * 1.20, -1.18, 1.90), .035, .05, 'laiton', FLANC, n=12)
+        ring((s_ * 1.19, .0, 1.55), .24, .06, 'corail', FLANC, n=24)
+    cyl((0, -.9, 3.95), .055, 1.9, 'blanc', n=14, r2=.035, bevel=0)
+    box((0, -.9, 4.15), (1.10, .05, .05), 'blanc', bevel=.01)
+    box((0, -.72, 3.55), (.95, .14, .12), 'craie', (0, 0, .5), bevel=.03)
+    cyl((0, -.72, 3.42), .10, .16, 'fonte', n=16)
+    cyl((0, -.9, 4.95), .06, .14, 'lampe', n=14)
+    cyl((-.7, .75, 3.20), .05, .30, 'fonte', n=12)
+    cyl((-.7, .86, 3.42), .17, .26, 'chrome', FACE, n=20)
+    cyl((-.7, 1.00, 3.42), .14, .02, 'lampe', FACE, n=20, bevel=0)
+    # Pont arrière : treuil et croc de remorque
+    box((0, -2.75, 1.15), (.95, .55, .55), 'olive', bevel=.04)
+    cyl((0, -3.25, 1.20), .22, .75, 'corde', FLANC, n=22)
+    for x in (-.42, .42):
+        cyl((x, -3.25, 1.20), .32, .05, 'fonte', FLANC, n=22)
+    tube([(0, -4.3, .88), (0, -4.4, 1.35), (0, -4.62, 1.42), (0, -4.7, 1.22)], .045, 'fonte', n=10)
+    cyl((0, 3.7, 1.55), .10, .45, 'fonte', n=14)
+    box((0, 3.7, 1.72), (.42, .10, .08), 'fonte', bevel=.02)
+
+
+def m_chaland():
+    """Chaland de soins, 13 m : caisson plat, tente, civières, citerne, lanterne. Flottaison à z=0."""
+    coque([(-6.3, 2.35, .80, 2.30, .10, -.35), (-5.6, 2.40, .80, 2.35, -.20, -.50), (4.6, 2.40, .80, 2.35, -.20, -.50), (6.2, 2.25, 1.10, 2.10, .60, .45)], 'email', 'planche')
+    for s_ in (-1, 1):
+        for k in range(5):
+            ring((s_ * 2.50, -4.8 + k * 2.3, .45), .27, .095, 'gomme', FLANC, n=20)
+        garde([(s_ * 2.25, -6.1, .82), (s_ * 2.25, -4.2, .82), (s_ * 2.25, -2.2, .82)], .95)
+    # Tente sur arceaux
+    V, F, N = [], [], 12
+    for y in (-1.9, -.6, .7, 2.0, 3.3):
+        for k in range(N + 1):
+            a = k / N * math.pi
+            V.append((math.cos(a) * 1.92, y, .84 + math.sin(a) ** .8 * 2.05))
+        tube([(math.cos(k / 8 * math.pi) * 1.95, y, .84 + max(0, math.sin(k / 8 * math.pi)) ** .8 * 2.09) for k in range(9)], .028, 'acier', n=6)
+    for i in range(4):
+        for k in range(N):
+            q = i * (N + 1) + k
+            F.append((q, q + 1, q + N + 2, q + N + 1))
+    me = bpy.data.meshes.new('tente')
+    me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('tente', me)
+    bpy.context.collection.objects.link(o)
+    C.only([o])
+    m = o.modifiers.new('e', 'SOLIDIFY')
+    m.thickness = .03
+    bpy.ops.object.modifier_apply(modifier='e')
+    put(o, 'drap', 60)
+    for s_ in (-1, 1):
+        box((s_ * 1.52, .7, 2.12), (.03, 1.15, .26), 'sarcelle', (0, s_ * -.72, 0), bevel=0)
+        box((s_ * 1.52, .7, 2.12), (.035, .26, 1.0), 'sarcelle', (0, s_ * -.72, 0), bevel=0)
+    for x in (-.95, .95):
+        for y in (-.9, 1.2):
+            box((x, y, 1.18), (.70, 1.75, .08), 'toile', bevel=.03)
+            box((x, y - .62, 1.27), (.52, .34, .12), 'drap', bevel=.05)
+            box((x, y + .25, 1.24), (.66, 1.05, .07), 'bache_b', bevel=.03)
+            for e in (-1, 1):
+                tube([(x + e * .36, y - 1.0, 1.18), (x + e * .36, y + 1.0, 1.18)], .022, 'bois', n=6)
+                box((x, y + e * .66, .98), (.62, .05, .34), 'fonte', bevel=.01)
+    # Arrière : cabine, citerne, caisses
+    box((0, -5.05, 1.75), (1.75, 1.45, 1.9), 'blanc', bevel=.06)
+    box((0, -5.05, 2.75), (2.05, 1.80, .09), 'sarcelle', bevel=.03)
+    box((0, -4.31, 2.05), (1.30, .04, .60), 'verre', bevel=.01)
+    for s_ in (-1, 1):
+        box((s_ * .89, -5.05, 2.05), (.04, .85, .60), 'verre', bevel=.01)
+    cyl((-1.35, -3.1, 1.28), .42, 1.25, 'acier', FACE, n=24)
+    for y in (-3.5, -2.7):
+        ring((-1.35, y, 1.28), .425, .02, 'fonte', FACE, n=24)
+        box((-1.35, y, .92), (.70, .10, .20), 'bois', bevel=.01)
+    for x, y, z, k in ((1.35, -3.3, 1.12, .60), (1.45, -2.55, 1.07, .50), (1.35, -3.25, 1.68, .48)):
+        box((x, y, z), (k * 1.2, k, k), 'planche', bevel=.02)
+        box((x, y, z), (k * 1.23, .07, k * 1.03), 'sarcelle', bevel=.005)
+    cyl((0, -5.6, 3.65), .045, 1.8, 'blanc', n=12, bevel=0)
+    cyl((0, -5.6, 4.60), .09, .18, 'lampe', n=14)
+    # Avant : lanterne, bittes et chaînes de porte
+    for s_ in (-1, 1):
+        cyl((s_ * 1.7, 5.2, 1.18), .11, .50, 'fonte', n=16)
+        cyl((s_ * 1.7, 5.2, 1.42), .15, .06, 'fonte', n=16)
+    poutre([(0, 5.0, .9), (0, 5.0, 2.6), (0, 5.5, 2.6)], .06, 'acier')
+    cyl((0, 5.5, 2.42), .10, .22, 'lampe', n=14)
+
+
+def m_peage():
+    """Péage flottant : une guérite d'autoroute et sa barrière sur une coque rapiécée. Flottaison à z=0."""
+    coque([(-3.6, 1.35, .62, 1.30, .05, -.25), (-1.2, 1.45, .64, 1.36, .02, -.35), (1.4, 1.28, .74, 1.05, .10, -.35), (3.0, .70, .92, .45, .35, -.10), (3.9, .06, 1.10, .04, .80, .55)], 'rouille', 'tole')
+    for s_ in (-1, 1):
+        for y, z, k in ((-2.4, .34, .8), (-.3, .32, .9), (1.4, .40, .6)):
+            box((s_ * (1.37 if y < 1 else 1.22), y, z), (.03, k, .36), 'tole', (0, 0, s_ * (.10 if y > 1 else 0)), bevel=.006)
+        for k in range(3):
+            ring((s_ * 1.50, -2.8 + k * 1.5, .40), .23, .085, 'gomme', FLANC, n=18)
+    box((-.30, -.75, 1.65), (1.35, 1.30, 1.95), 'safran', bevel=.05)
+    box((-.30, -.75, 2.70), (1.70, 1.65, .14), 'creme', bevel=.04)
+    box((-.30, -.07, 1.95), (1.05, .05, .75), 'verre', bevel=.01)
+    for s_ in (-1, 1):
+        box((-.30 + s_ * .69, -.75, 1.95), (.04, .90, .75), 'verre', bevel=.01)
+    box((-.30, -.02, 1.45), (1.15, .30, .06), 'acier', bevel=.01)
+    box((-.30, .06, 2.92), (1.30, .08, .34), 'nuit', bevel=.02)
+    text('PÉAGE', (-.30, .115, 2.92), .27, 'craie', (math.pi / 2, 0, math.pi), .008)
+    # Barrière levée de biais
+    box((.95, .35, 1.10), (.34, .34, .95), 'creme', bevel=.04)
+    cyl((.95, .35, 1.45), .10, .50, 'fonte', FLANC, n=16)
+    for k in range(7):
+        t = .25 + k * .50
+        box((1.02, .35 + t * .86, 1.45 + t * .50), (.07, .58, .13), 'corail' if k % 2 else 'blanc', (.527, 0, 0), bevel=.01)
+    box((.95, -.15, 1.32), (.26, .55, .30), 'fonte', (.52, 0, 0), bevel=.03)
+    # Projecteurs, caisse et moteur bricolé
+    for x in (-.85, .25):
+        cyl((x, -.02, 3.02), .11, .16, 'chrome', FACE, n=18)
+        cyl((x, .07, 3.02), .09, .02, 'lampe', FACE, n=18, bevel=0)
+    box((.55, -2.35, .98), (.75, .85, .62), 'olive', bevel=.04)
+    cyl((.55, -2.35, 1.42), .26, .30, 'fonte', n=20)
+    tube([(.75, -2.2, 1.3), (.95, -2.3, 1.9), (.98, -2.6, 2.35)], .07, 'rouille', n=10)
+    for x, y in ((-.75, -2.3), (-.25, -2.7)):
+        cyl((x, y, 1.02), .27, .78, 'sarcelle' if x < -.5 else 'rouille', n=22)
+        for z in (.85, 1.18):
+            ring((x, y, z), .272, .014, 'fonte', n=22)
+    box((0, -3.72, .20), (.22, .30, 1.05), 'fonte', bevel=.03)
+    cyl((0, 2.9, 1.10), .06, .40, 'fonte', n=12)
+
+
+def m_mine():
+    """Mine dérivante : sphère rivetée, cornes de verre, anneau de levage. Flottaison à z=0."""
+    ball((0, 0, .05), (1.24, 1.24, 1.24), 'rouille', n=32)
+    ring((0, 0, .05), .625, .030, 'fonte', n=36)
+    for k in range(14):
+        a = k * math.tau / 14
+        ball((math.cos(a) * .635, math.sin(a) * .635, .12), (.05, .05, .05), 'chrome', n=8)
+    for el, n_, o_ in ((1.05, 4, 0), (.42, 6, .3), (-.45, 5, .1)):
+        for k in range(n_):
+            a = k * math.tau / n_ + o_
+            d = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el))
+            tube([tuple(v * .60 + (.05 if i == 2 else 0) for i, v in enumerate(d)), tuple(v * .73 + (.05 if i == 2 else 0) for i, v in enumerate(d))], .060, 'fonte', n=12)
+            ball(tuple(v * .77 + (.05 if i == 2 else 0) for i, v in enumerate(d)), (.095, .095, .095), 'corail', n=12)
+    ring((0, 0, .76), .095, .022, 'fonte', FACE, n=20)
+    box((.40, -.40, .43), (.26, .20, .02), 'blanc', (.55, .55, -.78), bevel=.004)
+
+
+def m_colis():
+    """Colis de secours à la dérive : caisse sous filet entre quatre bidons, fanion. Flottaison à z=0."""
+    for x in (-.62, .62):
+        for y in (-.42, .42):
+            cyl((x, y, .02), .23, .80, 'sarcelle' if x * y > 0 else 'corail', FACE, n=20)
+    for y in (-.55, 0, .55):
+        box((0, y, .27), (1.75, .16, .05), 'planche', bevel=.01)
+    box((0, 0, .62), (1.05, .95, .64), 'bache', bevel=.09, seg=3)
+    box((0, 0, .95), (.70, .62, .10), 'bache', bevel=.05)
+    for k in range(5):
+        t = -.44 + k * .22
+        tube([(t, -.52, .30), (t, -.50, .90), (t * .9, 0, 1.03), (t, .50, .90), (t, .52, .30)], .014, 'corde', n=6)
+        tube([(-.56, t * .95, .30), (-.55, t * .95, .90), (0, t * .8, 1.03), (.55, t * .95, .90), (.56, t * .95, .30)], .014, 'corde', n=6)
+    tube([(.70, .40, .28), (.72, .42, 1.95)], .020, 'bois', n=6)
+    box((.72, .16, 1.76), (.015, .50, .32), 'safran', bevel=0)
+    cyl((.72, .42, 2.0), .05, .10, 'lampe', n=12)
+
+
+def m_epave():
+    """Chalutier échoué, 13 m, donnant de la bande : coque percée, portique, timonerie vide. Flottaison à z=0."""
+    first = set(bpy.data.objects)
+    coque([(-6.2, 2.0, 1.5, 1.7, .1, -.9), (-3.0, 2.35, 1.4, 2.0, -.1, -1.3), (1.5, 2.2, 1.6, 1.6, 0, -1.3), (4.6, 1.2, 2.1, .7, .7, -.6), (6.3, .10, 2.7, .05, 1.9, 1.0)], 'rouille', 'planche')
+    for s_ in (-1, 1):
+        for i, (a, b) in enumerate((((-6.1, 1.95, 1.5), (-3.0, 2.3, 1.4)), ((-1.2, 2.3, 1.5), (1.5, 2.15, 1.6)), ((1.5, 2.15, 1.6), (4.6, 1.15, 2.1)))):
+            if s_ > 0 and i == 1:
+                continue
+            poutre([(s_ * a[1], a[0], a[2] + .35), (s_ * b[1], b[0], b[2] + .35)], .09, 'rouille')
+        for k in range(3):
+            box((s_ * 2.22, -4.6 + k * 2.1, .85), (.03, 1.1, .62), 'tole' if k % 2 else 'nuit', (0, s_ * .14, 0), bevel=.006)
+    for y, z, a, b in ((-1.9, .75, .55, .42), (-.7, .55, .42, .60), (2.1, .95, .5, .36)):
+        ball((2.12 - max(0, y) * .16, y, z), (.10, a, b), 'fonte', n=14)
+    box((0, 2.3, 2.75), (2.3, 2.0, 2.0), 'creme', bevel=.05)
+    box((0, 2.3, 3.82), (2.6, 2.4, .10), 'rouille', bevel=.02)
+    for x in (-.72, 0, .72):
+        box((x, 3.31, 3.0), (.56, .03, .60), 'fonte', bevel=.01)
+    for s_ in (-1, 1):
+        box((s_ * 1.16, 2.5, 3.0), (.03, .9, .60), 'fonte', bevel=.01)
+    poutre([(-1.7, -4.6, 1.4), (-1.5, -4.7, 4.6), (1.5, -4.7, 4.6), (1.7, -4.6, 1.4)], .16, 'corail')
+    poutre([(0, 1.3, 3.8), (.2, 1.2, 6.2)], .10, 'fonte')
+    tube([(.2, 1.2, 6.1), (.1, -1.8, 4.7), (0, -4.7, 4.6)], .014, 'fonte', n=6)
+    cyl((0, -1.6, 1.85), .42, 1.5, 'rouille', FLANC, n=22)
+    for x in (-.8, .8):
+        cyl((x, -1.6, 1.85), .58, .06, 'fonte', FLANC, n=22)
+    for k in range(5):
+        tube([(-1.5 + k * .7, -4.7, 4.5), (-1.3 + k * .6, -5.0 - k * .1, 3.0), (-1.5 + k * .75, -6.0, 1.7)], .035, 'corde', n=6)
+    for o in set(bpy.data.objects) - first:
+        o.matrix_world = Matrix.Rotation(.20, 4, 'Y') @ Matrix.Rotation(.05, 4, 'X') @ Matrix.Translation((0, 0, -.45)) @ o.matrix_world
+
+
+def m_ponton():
+    """Relais flottant, 12 × 7 m : tabliers sur flotteurs, abri, pompe, bittes, échelle. Flottaison à z=0."""
+    for x in (-4.5, -1.5, 1.5, 4.5):
+        for y in (-2.4, 2.4):
+            cyl((x, y, -.02), .52, 2.6, 'acier' if x * y > 0 else 'rouille', FLANC, n=24)
+            for e in (-.9, .9):
+                ring((x + e, y, -.02), .525, .022, 'fonte', FLANC, n=24)
+    for y in (-2.9, 0, 2.9):
+        poutre([(-6, y, .52), (6, y, .52)], .14, 'fonte')
+    rng = np.random.default_rng(7)
+    for k in range(40):
+        box((-5.85 + k * .30, 0, .66 + rng.uniform(-.006, .006)), (.27, 7.0 + rng.uniform(-.06, .06), .07), 'planche' if k % 5 else 'bois', bevel=.012)
+    for x in (-5.4, 5.4):
+        for y in (-3.1, 3.1):
+            cyl((x, y, .92), .13, .46, 'fonte', n=18)
+            cyl((x, y, 1.13), .20, .07, 'fonte', n=18)
+            ring((x, y, .78), .19, .035, 'corde', n=22)
+    # Abri
+    box((-2.9, 1.6, 1.95), (3.5, 2.4, 2.5), 'creme', bevel=.05)
+    box((-2.9, 1.6, 3.28), (4.1, 3.0, .12), 'tole', (.06, 0, 0), bevel=.02)
+    box((-2.0, .38, 1.70), (.95, .05, 1.95), 'sarcelle', bevel=.02)
+    cyl((-1.68, .34, 1.70), .04, .05, 'laiton', FACE, n=12)
+    box((-3.6, .38, 2.10), (1.35, .05, .80), 'verre', bevel=.01)
+    for x in (-4.3, -3.6, -2.9):
+        box((x, .35, 2.10), (.07, .07, .86), 'sarcelle', bevel=.01)
+    box((-3.6, .28, 1.64), (1.6, .32, .07), 'bois', bevel=.01)
+    box((-2.9, .30, 3.02), (3.0, .08, .36), 'nuit', bevel=.02)
+    text('RELAIS DES SECOURS', (-2.9, .25, 3.02), .25, 'craie', (math.pi / 2, 0, 0), .008)
+    # Pompe à carburant et tuyau
+    box((1.6, 2.3, 1.45), (.62, .50, 1.50), 'corail', bevel=.06)
+    cyl((1.6, 2.02, 1.80), .20, .04, 'craie', FACE, n=24)
+    box((1.6, 2.02, 1.30), (.36, .03, .22), 'fonte', bevel=.01)
+    tube([(1.92, 2.2, 1.5), (2.35, 2.1, .95), (2.9, 1.6, .74), (3.3, 2.2, .74), (2.7, 2.6, .74)], .035, 'gomme', n=8)
+    for x, y, m in ((4.2, 2.3, 'sarcelle'), (4.8, 2.0, 'rouille'), (4.5, 1.4, 'olive')):
+        cyl((x, y, 1.14), .28, .88, m, n=22)
+        for z in (.95, 1.33):
+            ring((x, y, z), .283, .014, 'fonte', n=22)
+    # Mât, lanterne, bouées et tauds
+    cyl((4.9, -2.7, 2.6), .07, 3.8, 'blanc', n=16, r2=.045, bevel=0)
+    cyl((4.9, -2.7, 4.60), .13, .24, 'lampe', n=16)
+    for x in (-4.9, -4.35):
+        ring((x, .36, 1.35), .25, .065, 'corail', FACE, n=24)
+    for k, x in enumerate((.1, .9)):
+        box((x, -2.6, 1.0), (.70, .58, .56), 'planche', bevel=.02)
+        box((x, -2.6, 1.0), (.72, .10, .58), 'fonte', bevel=.005)
+    for k in range(4):
+        ring((-1.0, -2.6, .74 + k * .055), .34 - k * .03, .030, 'corde', n=26)
+    for s_ in (-1, 1):
+        for x in (-3.4, 0, 3.4):
+            ring((x, s_ * 3.62, .42), .26, .09, 'gomme', FACE, n=20)
+        tube([(5.98, s_ * .25, -.6), (6.02, s_ * .25, 1.35), (5.7, s_ * .25, 1.45)], .025, 'chrome', n=8)
+    for k in range(5):
+        cyl((6.0, 0, -.4 + k * .28), .016, .5, 'chrome', FACE, n=8, bevel=0)
+
+
 def n_pupitre():
     """Pupitre de réglage : colonne de fonte, volant à cinq rayons, cadran incliné."""
     cyl((0, 0, .03), .30, .06, 'fonte', n=24, bevel=.01)
@@ -3529,7 +3878,8 @@ CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lamb
          'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
          'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
          'g_vitrine': (g_vitrine, 2200, 512), 'g_caisse': (g_caisse, 2200, 512), 'g_chariot': (g_chariot, 2600, 512), 'g_projecteur': (g_projecteur, 3400, 512),
-         'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512), 'g_eolienne': (g_eolienne, 3000, 512), 'g_pales': (g_pales, 900, 256),
+         'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512), 'g_eolienne': (g_eolienne, 3000, 512),
+         'm_skiff': (m_skiff, 9000, 1024), 'm_vedette': (m_vedette, 9000, 1024), 'm_chaland': (m_chaland, 9000, 1024), 'm_peage': (m_peage, 7000, 1024), 'm_mine': (m_mine, 3000, 512), 'm_colis': (m_colis, 3200, 512), 'm_ponton': (m_ponton, 10000, 1024), 'm_epave': (m_epave, 8000, 1024), 'g_pales': (g_pales, 900, 256),
          's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
          'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),
