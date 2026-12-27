@@ -21000,7 +21000,7 @@ if(typeof module!=='undefined')module.exports={v080Parse};
 const V080_HUMAN={near:130,fade:.22,
  cast:{resident:[['h_civil_a','h_civil_b','h_civil_c','h_civil_g','h_civil_h','h_civil_k'],['h_civil_d','h_civil_e','h_civil_f','h_civil_i','h_civil_j','h_civil_l']],worker:[['h_worker','h_worker_b'],['h_worker_f','h_civil_e']],guard:[['h_guard'],['h_guard_f']],medic:[['h_medic_m'],['h_medic']],sailor:[['h_sailor','h_sailor_b'],['h_sailor_f']],trader:[['h_trader','h_civil_h'],['h_trader_f','h_civil_f']],archivist:[['h_archivist_m'],['h_archivist']],raider:[['h_raider'],['h_raider_f']],robe:[['h_robe'],['h_robe_f']],ghoul:[['h_ghoul_a'],['h_ghoul_b']],mutant:[['h_mutant'],['h_mutant']],enfant:[['h_enfant_a'],['h_enfant_b']],ancien:[['h_civil_g','h_civil_c'],['h_civil_i','h_civil_f']]}};
 /* Prénom d'usage : seule façon de connaître le modèle à montrer pour un personnage nommé. */
-function v080Woman(n){const f=String(n.name||'').trim().split(/[\s-]+/)[0].toLowerCase();if(/^(luca|moussa|elie|élie|sacha|jean|andrea|noa|baptiste|claude|sofiane|yacine|capitaine)$/.test(f))return false;return/(a|ette|ine|elle|ise|ène|ie|ée|ane|anne|ude)$|^(colombe|dolorès|fatou|ilse|éléonore|solange|iris|hermance|kelly|maud|anaïs|claire|docteure|farah|inès|luce|luz|maëlle|maëlys|manon|maren|marion|mireille|nelly|paule|salomé|sarah|sœur|tess|édith|dame|madame|mère)$/.test(f)||/infirmière|marchande|sœur|mère|gardienne|ouvrière/i.test(n.role||'');}
+function v080Woman(n){const f=String(n.name||'').trim().split(/[\s-]+/)[0].toLowerCase();if(/^(luca|moussa|elie|élie|sacha|jean|andrea|noa|baptiste|claude|sofiane|yacine|capitaine)$/.test(f))return false;return/(a|ette|ine|elle|ise|ène|ie|ée|ane|anne|ude)$|^(colombe|dolorès|fatou|ilse|éléonore|solange|iris|hermance|kelly|maud|anaïs|claire|docteure|farah|inès|luce|luz|maëlle|maëlys|manon|maren|marion|mireille|nelly|paule|salomé|sarah|sœur|tess|édith|zoé|amel|nour|dame|madame|mère)$/.test(f)||/infirmière|marchande|sœur|mère|gardienne|ouvrière/i.test(n.role||'');}
 function v080Cast(n,kind,seed){const text=((n.type||'')+' '+(n.role||'')+' '+(n.name||'')).toLowerCase();let k=kind;if(kind!=='mutant'&&kind!=='ghoul'){if(/\b(dix|onze|douze|treize) ans\b|\benfant\b/.test(text))k='enfant';else if(/raider|pillard|gang|bandit/.test(text))k='raider';else if(k==='resident'&&/doyen|\bancien|vétéran|grand-(père|mère)|retraité|\b[6-9]\d ans\b/.test(text))k='ancien';else if(/moine|prêtre|culte|pénitent|frère|sœur|prieur/.test(text))k='robe';}
  const set=(V080_HUMAN.cast[k]||V080_HUMAN.cast.resident)[v080Woman(n)?1:0];return set[seed%set.length];}
 /* Mathématiques pures des quaternions [x,y,z,w]. */
@@ -23654,6 +23654,22 @@ if(typeof window!=='undefined'&&typeof baseState==='function'){
   if(list.length)list.push({id:'v100:bilan',name:'GUERRE DES INFRASTRUCTURES'+(t.title?' · '+t.title.toUpperCase():''),stage:t.all?'done':'active',active:false,text:t.text,zone:null,steps:M.IDS.map(id=>[M.NETS[id].network+' · '+M.NETS[id].name+' ('+v018ZoneName(M.NETS[id].zone)+')',stage(id)==='done']),source:'Acte III',badge:t.done+'/7',hint:'Sept lieux'});return rows(...arguments).concat(list);};
  const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v100Info:()=>{const h=here();return{ledger:JSON.parse(JSON.stringify(W())),zone:world?.id,net:h?.id||null,pos:h?.pos||null,stage:h?stage(h.id):null,op:h?op(h.id)?.kind||null:null,parts:h?.parts.length||0,dials:h&&op(h.id)?.kind==='dials'?M.dialsOf(W(),h.id):null,hold:R.hold?{t:R.hold.t,wave:R.hold.wave,away:R.hold.away}:null,foes:(world?.enemies||[]).filter(e=>String(e.id).startsWith('v100-')).map(e=>({id:e.id,name:e.name,alive:e.alive,pos:e.pos.slice()})),npcs:(world?.npcs||[]).filter(n=>n.id.startsWith('v100:')).map(n=>n.pos.slice())};},v100Use:key=>{const i=world.interactables.find(i=>i.id==='v100:'+key);return i&&(!i.condition||i.condition())?(i.onInteract(),true):false;},v100Talk:key=>talk(key),v100Tick:dt=>tick(dt)});};
 }
+
+/* Un lieu garde ses arbres, ses rochers et ses passants d'une visite à l'autre : le hasard de sa construction
+   part toujours du même point. Combats et butin n'en dépendent pas. Même procédé que les sites régionaux (v049). */
+const MistralPlaces=(()=>{
+ const PAIRS=[['HABITANT','HABITANTE'],['ARTISAN','ARTISANE'],['MARCHAND','MARCHANDE'],['CLIENT','CLIENTE'],['ÉTUDIANT','ÉTUDIANTE'],['PATIENT','PATIENTE'],['CHEMINOT','CHEMINOTE'],['CULTIVATEUR','CULTIVATRICE'],['SPECTATEUR','SPECTATRICE'],['PORTEUR','PORTEUSE'],['PORTEUR D’EAU','PORTEUSE D’EAU'],['PÊCHEUR','PÊCHEUSE'],['VENDEUR','VENDEUSE'],['SOUDEUR','SOUDEUSE'],['VOYAGEUR','VOYAGEUSE'],['VEILLEUR','VEILLEUSE'],['MÉCANICIEN','MÉCANICIENNE'],['TECHNICIEN','TECHNICIENNE'],['VIGNERON','VIGNERONNE'],['OUVRIER','OUVRIÈRE'],['MESSAGER','MESSAGÈRE'],['BERGER','BERGÈRE'],['CHARPENTIER','CHARPENTIÈRE'],['JARDINIER','JARDINIÈRE'],['POTIER','POTIÈRE'],['FOURNIER','FOURNIÈRE'],['RÉFUGIÉ','RÉFUGIÉE'],['RETRAITÉ','RETRAITÉE'],['ÉVACUÉ','ÉVACUÉE'],['APPRENTI','APPRENTIE'],['MAÇON','MAÇONNE']];
+ const agree=(role,woman)=>{const p=PAIRS.find(q=>q.includes(role));return p?p[woman?1:0]:role;};
+ return{PAIRS,agree};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralPlaces;
+if(typeof window!=='undefined'&&typeof buildWorld==='function'){
+ const build=buildWorld;buildWorld=function(id){const old=Math.random;let w;try{Math.random=detailRng('lieu:'+id);w=build(...arguments);}finally{Math.random=old;}
+  // Passants tirés au sort (« lieu-cit-3 ») : le métier s'accorde avec la personne.
+  for(const n of w?.npcs||[])if(/-\d+$/.test(n.id))n.role=MistralPlaces.agree(n.role,v080Woman({name:n.name}));
+  return w;};
+}
+if(typeof window!=='undefined'){const after=globalThis.v055OrdnanceAfterInit;globalThis.v055OrdnanceAfterInit=function(){after?.();Object.assign(window.__MISTRAL_DEBUG,{v101Build:id=>{const w=buildWorld(id);return{people:w.npcs.map(n=>[n.id,n.name,n.role,...n.pos]),draws:w.staticDraws.map(d=>[d.mesh,...d.pos])};}});};}
 
 init();
 v018AfterInit();

@@ -49,6 +49,10 @@ Cinq registres séparés, `b26` à `b30`, chacun avec sa migration. Une ancienne
 
 Captures du jeu : `verification/bible/`.
 
+## Lieux stables
+
+Chaque lieu garde ses passants (nom, métier, place), ses arbres et ses rochers d’une visite et d’une partie à l’autre : le hasard de construction part du nom du lieu. Combats et butin ne changent pas. Fichier : `src/v050/39_stable_places.js`.
+
 ## Acte III — Guerre des infrastructures
 
 Sept réseaux arrêtés, un par lieu (Huveaune, Longchamp, Saint-Charles, La Penne, Garlaban, port de La Ciotat, Panier), et deux prétendants par réseau, soit quatorze camps.
