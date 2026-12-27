@@ -124,4 +124,6 @@ L’éolienne municipale (Garlaban, Cassis, La Garde, col du Garlaban) est model
 
 Pièces murales des sièges : `g_devanture`, `g_devanture_b`, `g_devanture_c` (enseignes inventées), `g_gaine`, `g_service`, `g_incendie`. Capture : `verification/modeles-textures/murs_sieges.jpg`.
 
+Ligne de la Ceinture (modèles originaux) : `r_autorail`, `r_voie` (toutes les voies du jeu), `r_heurtoir`, `r_levier`, `r_horloge`, `r_trotteuse`, `r_guichet`, `r_voute`, `r_descente`. Capture : `verification/modeles-textures/trains.jpg`.
+
 Flottille (modèles originaux) : `m_skiff`, `m_vedette`, `m_chaland`, `m_peage`, `m_mine`, `m_colis`, `m_ponton`, `m_epave`. Les sillages sont calculés dans le shader d’eau (six bateaux au plus). Capture : `verification/modeles-textures/operations_mer.jpg`.

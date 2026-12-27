@@ -16,6 +16,8 @@ const MistralMaterials=(()=>{
   if(d.v061Kind==='rock'||round&&l>.5&&['tan','grey','earth','cloth','pale'].includes(k))return ID.rock;
   // Même règle que le couvert végétal : l'herbe ne pousse pas sur un carrelage.
   if(slab&&c[0]-c[2]>.10&&c[0]-c[1]<.15&&c[1]>c[2]&&c[0]<.78&&Math.min(s[0],s[2])>=5)return ID.dirt;
+  // Chemins et chaussées sombres posés au sol : bitume, pas tôle.
+  if(slab&&k==='dark'&&s[1]<=.16&&Math.abs(d.pos?.[1]??9)<.3)return ID.asphalt;
   if(slab)return k==='earth'||k==='cloth'||k==='green'?ID.dirt:k==='grey'||k==='metal'?(c[0]<.40?ID.asphalt:ID.concrete):k==='dark'?ID.panel:k==='tan'||k==='pale'?ID.floor:k==='glass'?ID.glass:k==='rust'||k==='red'?ID.tile:ID.wood;
   switch(k){
    case'glass':return a<.35?ID.glass:ID.paint;

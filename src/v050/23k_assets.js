@@ -70,6 +70,7 @@ addControlConsoleProp=v080Dress(addControlConsoleProp,(w,at,x,y,z,rot=0,s=1)=>({
 addBollardLineProp=v080Dress(addBollardLineProp,(w,at,x,y,z,rot=0,s=1)=>[-1.5,-.5,.5,1.5].map((k,i)=>v080At(x,y,z,rot,k*s,0,0,'bitte',s,i*1.3)));
 addFishingGearProp=v080Dress(addFishingGearProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'peche',s,Math.PI)]);
 // Feux, eau et flammes gardent leur pièce lumineuse d'origine ou un modèle émissif.
+addRail=v080Dress(addRail,(w,at,x,z,length=80,rot=0)=>{const n=Math.max(1,Math.round(length/6)),k=length/n;return Array.from({length:n},(_,i)=>v080At(x,0,z,rot,0,0,(i-(n-1)/2)*k,'r_voie',[1,1,k/6]));});
 addRailSignalProp=v080Dress(addRailSignalProp,(w,at,x,y,z,rot=0,s=1)=>({list:[v080At(x,y,z,rot,0,0,0,'signal',s,Math.PI)],spare:[2,3,4]}));
 addWaterTroughProp=v080Dress(addWaterTroughProp,(w,at,x,y,z,rot=0,s=1)=>({list:[v080At(x,y,z,rot,0,0,0,'abreuvoir',s,Math.PI)],spare:[1]}));
 addMemorialProp=v080Dress(addMemorialProp,(w,at,x,y,z,rot=0,s=1)=>[v080At(x,y,z,rot,0,0,0,'memorial',s,Math.PI),...[-1.2,0,1.2].map((k,i)=>({...v080At(x,y,z,rot,k*s,.20*s,.55*s,'bougies',s,i*2),emissive:.3}))]);

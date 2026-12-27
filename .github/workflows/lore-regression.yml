@@ -63,6 +63,7 @@ jobs:
           node --test tests/expansion/network_war.cjs
           node --test tests/expansion/stable_places.cjs
           node --test tests/expansion/sea_operations.cjs
+          node --test tests/expansion/rail_line.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py
           python tests/expansion/materials_finishes_browser.py
@@ -74,6 +75,7 @@ jobs:
           python tests/expansion/network_war_browser.py
           python tests/expansion/stable_places_browser.py
           python tests/expansion/sea_operations_browser.py
+          python tests/expansion/rail_line_browser.py
 
       - name: Rapports et captures y compris en cas d echec
         if: always()
