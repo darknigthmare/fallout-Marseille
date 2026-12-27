@@ -292,7 +292,9 @@ void main(){
    float rim=sqrt(d2_)-sqrt(d1_),w=min(length(fwidth(q)),1.),far=1.-smoothstep(.35,1.,w);
    if(scale){float cell=smoothstep(0.,.40+w,rim);e=cell*(kind>9.1?.0042:.0016)*far;base*=mix(1.,(.60+.45*cell)*(.86+.28*tone),far*.9);shine=.8;}
    else{float seg=abs(fract(vD.z/.105+.08*sin(vD.x*9.))-.5)*2.,g=smoothstep(.0,.16+fwidth(vD.z)*12.,1.-seg),pit=texture(uDetail,vec2(side,vD.z)*9.).a;e=(g*.004+pit*.0004)*far;
-    base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;}}
+    base*=(.50+.55*g)*(.84+.32*tone*far)*(.80+.36*pit);float fr=pow(1.-max(dot(N,V),0.),3.);base+=base*fr*vec3(.25,.75,.65);shine=1.3;
+    // Carapace marine : mate, tachée de calcaire et d'algues, humide seulement dans les creux.
+    if(kind>10.1){float al=texture(uDetail,vec2(side,vD.z)*1.7+vD.y*.6).a,ca=smoothstep(.60,.80,texture(uDetail,vec2(side*3.1,vD.z*3.1)+vD.y).b);base=mix(base*mix(vec3(.72,.82,.62),vec3(1.12,1.05,.98),al),vec3(.50,.47,.40),ca*.45*g);e+=ca*.0012*far;shine=.28+.45*(1.-g);}}}
   else{ // plumage : rangs imbriqués, rachis et liseré clair
    vec2 q=vec2(side,vD.z)/vec2(.040,.052);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 f=vec2(fract(q.x)-.5,fract(q.y));float edge=f.y-(1.-1.6*f.x*f.x),w=fwidth(q.y)+1e-4,far=1.-smoothstep(.3,.9,w),tip=smoothstep(-.20,-.02,edge)*(1.-smoothstep(0.,w,edge)),shade=smoothstep(0.,w+.02,edge),barb=texture(uDetail,vec2(f.x*2.+f.y*1.4*sign(f.x),f.y*.5)+row*.37).a,tone=fract(sin(dot(vec2(floor(q.x),row),vec2(12.99,78.23)))*43758.5);
    e=sin(f.y*3.1416)*.0016*far;base*=mix(1.,(.70+.45*barb)*(.86+.28*tone)*(1.-.22*shade)*(1.+.22*tip)*(1.-.16*(1.-smoothstep(.02,.08+w,abs(f.x)))),far);shine=.55;}

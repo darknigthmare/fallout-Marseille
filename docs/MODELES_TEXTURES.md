@@ -109,3 +109,11 @@ Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur u
   d'intérêt, personnages et ennemis restent accessibles. Le relief relevé par l'IGN n'est pas concerné.
 - `37_gulls.js`, modèles `goeland_a/b/c` : cinq goélands planent et battent des ailes, à la place de pavés blancs.
 - Captures : `verification/modeles-textures/relief_quais.jpg`, `goelands.jpg`.
+
+## Front de ville et carapaces
+
+- `z_immeuble`, `z_tour` : immeuble à persiennes et barre d'après-guerre. `23p_skyline.js` les pose à la place des blocs
+  lisses du pourtour et des maisons de lisière des lieux urbains (décor d'instance, pas des bâtiments relevés). Emprise,
+  hauteur et collisions inchangées.
+- Fangeux de saumure : carapace mate tachée de calcaire, humide seulement dans les creux.
+- Capture : `verification/modeles-textures/immeubles.jpg`.

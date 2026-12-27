@@ -2364,6 +2364,102 @@ def z_maison():
     tube([(3.3, 2.82, 4.5), (3.3, 2.78, 2.4), (3.3, 2.78, .1)], .05, 'fonte')
 
 
+def z_immeuble():
+    """Immeuble de ville, 11 x 9 m, 11 m : commerce muré, trois étages, persiennes, corniche et toit de tuiles bas."""
+    box((0, 0, 5.1), (10.8, 8.8, 10.2), 'calcaire', bevel=0)
+    box((0, 0, 1.45), (10.95, 8.95, 2.9), 'beton', bevel=0)
+    box((0, 0, 2.95), (11.1, 9.1, .20), 'calcaire', bevel=0)
+    for z in (5.35, 7.75):
+        box((0, 0, z), (10.95, 8.95, .12), 'calcaire', bevel=0)
+    for k, (d, h) in enumerate(((.12, .16), (.26, .14), (.40, .12))):
+        box((0, 0, 9.98 + k * .14), (10.85 + d, 8.85 + d, h), 'calcaire', bevel=0)
+    for s_ in (-1, 1):
+        box((0, s_ * 2.28, 10.72), (11.3, 4.68, .12), 'tuile', (s_ * -.15, 0, 0), bevel=0)
+        me = bpy.data.meshes.new('p')
+        me.from_pydata([(s_ * 5.38, -4.4, 10.3), (s_ * 5.38, 4.4, 10.3), (s_ * 5.38, 0, 11.0)], [], [(0, 1, 2)])
+        o = bpy.data.objects.new('p', me)
+        bpy.context.collection.objects.link(o)
+        o.modifiers.new('e', 'SOLIDIFY').thickness = .08
+        C.only([o])
+        bpy.ops.object.modifier_apply(modifier='e')
+        put(o, 'calcaire')
+    cyl((0, 0, 11.08), .11, 11.3, 'terre', FLANC, n=12)
+    for x, y in ((3.2, 1.2), (-3.6, -1.4)):
+        box((x, y, 11.1), (1.3, .6, 1.3), 'brique', bevel=0)
+        for k in (-.4, 0, .4):
+            cyl((x + k, y, 11.9), .11, .4, 'terre', n=10)
+    for s_ in (-1, 1):
+        for i, x in enumerate((-3.9, -1.3, 1.3, 3.9)):
+            for r, z in enumerate((4.15, 6.55, 8.85)):
+                croisee(x, s_ * 4.42, z, .95, 1.55, 2, 3, 0, 'creme')
+                box((x, s_ * 4.47, z - .86), (1.3, .20, .10), 'calcaire', bevel=0)
+                if (i + r * 2 + (s_ > 0)) % 5:
+                    for e in (-1, 1):
+                        box((x + e * .82, s_ * 4.47, z), (.52, .05, 1.62), 'sarcelle', bevel=0)
+                else:  # persiennes fermées
+                    box((x, s_ * 4.50, z), (1.04, .05, 1.62), 'sarcelle', bevel=0)
+        for x in (-3.6, 3.6):
+            box((x, s_ * 4.50, 1.35), (2.5, .07, 2.1), 'tole', bevel=0)
+            box((x, s_ * 4.56, 2.55), (2.8, .18, .22), 'planche', bevel=0)
+        box((0, s_ * 4.50, 1.15), (1.25, .10, 2.3), 'planche', bevel=0)
+        tube([(5.2, s_ * 4.52, 10.0), (5.2, s_ * 4.52, 5), (5.2, s_ * 4.52, .1)], .06, 'fonte')
+        for y in (-2.4, .1, 2.6):
+            for z in (4.15, 6.55, 8.85):
+                croisee(s_ * 5.42, y, z, .85, 1.45, 2, 3, 1, 'creme')
+    # Balcons filants au premier.
+    for s_ in (-1, 1):
+        box((0, s_ * 4.85, 3.12), (6.6, .95, .12), 'calcaire', bevel=0)
+        for z in (3.62, 4.05):
+            box((0, s_ * 5.28, z), (6.5, .04, .04), 'fonte', bevel=0)
+        for k in range(23):
+            box((-3.2 + k * .29, s_ * 5.28, 3.62), (.025, .025, .88), 'fonte', bevel=0)
+
+
+def z_tour():
+    """Barre d'après-guerre, 11 x 9 m, 19 m : ossature de béton, loggias, vitrages en partie murés, édicule et antennes."""
+    box((0, 0, 9.1), (10.4, 8.3, 18.2), 'beton', bevel=0)
+    for x in (-5.3, -1.77, 1.77, 5.3):
+        for s_ in (-1, 1):
+            box((x, s_ * 4.28, 9.2), (.34, .42, 18.4), 'beton', bevel=0)
+    for r in range(8):
+        z = 2.75 + r * 2.2
+        box((0, 0, z), (10.95, 9.0, .22), 'beton', bevel=0)
+        if r == 7:
+            break
+        for s_ in (-1, 1):
+            for c, x in enumerate((-3.53, 0, 3.53)):
+                h = (r * 3 + c * 5 + (s_ > 0) * 2) % 11
+                if h == 3:
+                    box((x, s_ * 4.18, z + 1.1), (3.1, .08, 1.9), 'brique', bevel=0)
+                elif h == 7:
+                    box((x, s_ * 4.2, z + 1.1), (3.1, .06, 1.9), 'tole', bevel=0)
+                else:
+                    croisee(x - .72, s_ * 4.17, z + 1.2, 1.25, 1.45, 2, 1, 0, 'creme')
+                    croisee(x + .72, s_ * 4.17, z + 1.2, 1.25, 1.45, 2, 1, 0, 'creme')
+                box((x, s_ * 4.42, z + .52), (3.16, .06, .78), ('email', 'email_j', 'blanc')[(r + c) % 3] if h % 2 else 'blanc', bevel=0)
+                if h == 5:
+                    box((x + .9, s_ * 4.42, z + 1.25), (.75, .4, .5), 'blanc', bevel=0)
+                if h == 9:
+                    box((x, s_ * 4.46, z + 1.35), (2.6, .03, 1.0), 'bache_r', (.10 * s_, 0, 0), bevel=0)
+            for y in (-2.0, 1.6):
+                croisee(s_ * 5.22, y, z + 1.2, .9, 1.1, 1, 2, 1, 'creme')
+    for s_ in (-1, 1):
+        for x in (-3.53, 3.53):
+            box((x, s_ * 4.2, 1.35), (3.0, .08, 2.5), 'tole', bevel=0)
+        box((0, s_ * 4.2, 1.25), (1.8, .1, 2.4), 'fonte', bevel=0)
+        box((0, s_ * 4.7, 2.62), (3.4, 1.3, .16), 'beton', bevel=0)
+        box((0, s_ * 4.42, 18.62), (10.95, .16, .7), 'beton', bevel=0)
+        box((s_ * 5.42, 0, 18.62), (.16, 9.0, .7), 'beton', bevel=0)
+    box((1.4, -.4, 19.3), (3.4, 3.0, 2.2), 'beton', bevel=0)
+    box((1.4, -.4, 20.45), (3.7, 3.3, .14), 'fonte', bevel=0)
+    cyl((-2.6, .8, 19.1), .95, 1.7, 'rouille', n=20)
+    for x, y, h in ((-4.2, -2.6, 3.2), (.4, .4, 4.2), (3.9, 2.4, 2.4)):
+        cyl((x, y, 18.4 + h / 2), .035, h, 'fonte', n=8)
+        for k in range(4):
+            box((x, y, 18.2 + h - k * .22), (1.0 - k * .16, .025, .025), 'fonte', bevel=0)
+    tube([(-1.77, 4.55, 18.3), (-1.77, 4.55, 9), (-1.77, 4.55, .1)], .07, 'fonte')
+
+
 def z_chaufferie():
     """Chaufferie de brique, 7 x 5 x 5,6 m, conduite et cheminée de 9 m à droite."""
     box((0, 0, 2.55), (6.9, 4.9, 5.1), 'brique', bevel=.02)
@@ -3091,7 +3187,7 @@ CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lamb
          'f_lys': (f_lys, 2200, 512),
          'z_etabli': (z_etabli, 3600, 1024), 'z_lot': (z_lot, 700, 512), 'z_lot_b': (z_lot_b, 700, 512),
          'z_mur': (z_mur, 1500, 512), 'z_mur_b': (z_mur_b, 1500, 512), 'z_toit': (z_toit, 200, 512), 'z_fresque': (z_fresque, 2200, 512), 'z_fresque_b': (z_fresque_b, 2200, 512),
-         'z_atelier': (z_atelier, 3600, 1024), 'z_abri': (z_abri, 2000, 1024), 'z_maison': (z_maison, 4500, 1024), 'z_chaufferie': (z_chaufferie, 5000, 1024), 'z_gardecorps': (z_gardecorps, 420, 256), 'z_rampe': (z_rampe, 300, 256), 'z_potence': (z_potence, 900, 256),
+         'z_atelier': (z_atelier, 3600, 1024), 'z_abri': (z_abri, 2000, 1024), 'z_maison': (z_maison, 4500, 1024), 'z_immeuble': (z_immeuble, 9500, 1024), 'z_tour': (z_tour, 11000, 1024), 'z_chaufferie': (z_chaufferie, 5000, 1024), 'z_gardecorps': (z_gardecorps, 420, 256), 'z_rampe': (z_rampe, 300, 256), 'z_potence': (z_potence, 900, 256),
          'y_mat': (y_mat, 1500, 512), 'y_socle': (y_socle, 900, 512), 'y_fleche': (y_fleche, 7000, 1024), 'y_moufle': (y_moufle, 1500, 256), 'y_cable': (y_cable, 60, 64), 'y_tranche': (y_tranche, 6500, 1024), 'y_membrures': (y_membrures, 6000, 1024), 'y_proue': (y_proue, 6000, 1024), 'y_poupe': (y_poupe, 6000, 1024), 'y_chateau': (y_chateau, 9000, 1024), 'y_echafaud': (y_echafaud, 3500, 512),
          'p_cadre': (p_cadre, 8000, 1024), 'p_torse': (p_torse, 4500, 512), 'p_casque': (p_casque, 4200, 512), 'p_lueur': (p_lueur, 400, 64), 'p_bras': (p_bras, 1400, 256),
          'p_epaule': (p_epaule, 2800, 512), 'p_avant': (p_avant, 2000, 512), 'p_brassard': (p_brassard, 1600, 256), 'p_cuisse': (p_cuisse, 1300, 256), 'p_cuissard': (p_cuissard, 1900, 512),
