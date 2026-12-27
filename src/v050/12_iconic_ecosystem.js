@@ -127,7 +127,10 @@ if(typeof window!=='undefined'&&typeof baseState==='function'){
    for(const[x,z]of M.candidates(at,object.id)){if(used.some(p=>Math.hypot(p[0]-x,p[2]-z)<1.25))continue;const p=free(x,z);if(!p)continue;if(!lineOfSight([at[0],at[1]+playerEyeHeight(),at[2]],[x,p[1]+1.0,z]))continue;pos=p;break;}if(!pos)continue;used.push(pos);
    const interaction=[pos[0],pos[1]+(object.kind==='figurine'?1.1:object.kind==='magazine'?.82:.95),pos[2]],record={object,world,pos,interaction};runtime.entries.push(record);
    const collider=addCollider(world,pos[0],pos[2],.68,.60,{id:'iconic-stand:'+object.id,minY:pos[1],maxY:pos[1]+.715});collider.v053Iconic=object.id;collider.v053IconicTop=pos[1]+.72;runtime.stands.push(collider);
-   const temporary={staticDraws:[]};for(const[p,part]of M.model(object).entries()){const center=[pos[0]+part.pos[0],pos[1]+part.pos[1],pos[2]+part.pos[2]],draw=addPart(temporary,part.mesh,center,part.size,part.color,0,{id:'iconic:'+object.id+':'+p,emissive:part.emissive});draw.v053Iconic={id:object.id,kind:object.kind,provenance:'authored-game-content'};}runtime.draws.push(...temporary.staticDraws);
+   const temporary={staticDraws:[]};for(const[p,part]of M.model(object).entries()){const center=[pos[0]+part.pos[0],pos[1]+part.pos[1],pos[2]+part.pos[2]],draw=addPart(temporary,part.mesh,center,part.size,part.color,0,{id:'iconic:'+object.id+':'+p,emissive:part.emissive});draw.v053Iconic={id:object.id,kind:object.kind,provenance:'authored-game-content'};}
+   if(typeof v080Tag==='function'){const at=(asset,oy,s,tint,emissive)=>({asset,pos:[pos[0],pos[1]+oy,pos[2]],rotY:Math.atan2(pos[0]-at0[0],pos[2]-at0[2]),scale:[s,s,s],tint,emissive}),at0=anchor(object)||pos,d=M.DRINKS[object.item],b=M.BOOKS[object.item];
+    v080Tag(temporary,0,[at('i_socle',0,1),object.kind==='figurine'?at('i_santon_'+object.stat.toLowerCase(),.716,1):b?at('i_revue',.716,1,b.color.map(v=>v*1.5)):at('i_bouteille',.716,1,d.color.map(v=>v*1.6),object.item==='nukaQuantum'?.3:0)]);}
+   runtime.draws.push(...temporary.staticDraws);
    const item=addInteract(world,'iconic:'+object.id,interaction,(object.kind==='figurine'?'Récupérer · ':'Prendre · ')+object.name,()=>pickup(object.id),{radius:2.6,kind:'loot',priority:5.2});item.v053Iconic=object.id;
   }return runtime.entries.length;
  }

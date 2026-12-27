@@ -440,7 +440,7 @@ void main(){vec2 n=vUV*2.-1.;vec3 d=normalize(uF+uR*n.x*uTan.x+uU*n.y*uTan.y),c=
 float eye(vec2 uv){float z=textureLod(uDepth,uv,0.).r*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x));}
 vec3 at(vec2 uv){float z=eye(uv);vec2 n=(uv*2.-1.)*uTan;return vec3(n*z,z);}
 `;
- const giF=head+common+shadow+view+`in vec2 vUV;layout(location=0)out vec4 o;layout(location=1)out vec4 v;uniform sampler2D uColor;uniform vec2 uPx;uniform float uVol,uCamY,uIndoor;uniform vec3 uFogC,uDetailCam;uniform int uLights;uniform vec4 uLP[12];uniform vec3 uLC[12];
+ const giF=head+common+shadow+view+`in vec2 vUV;layout(location=0)out vec4 o;layout(location=1)out vec4 v;uniform sampler2D uColor,uCloud;uniform vec2 uPx;uniform float uVol,uCamY,uIndoor;uniform vec3 uFogC,uDetailCam;uniform int uLights;uniform vec4 uLP[12];uniform vec3 uLC[12];
 // Densité de brume : nappe basse, volutes portées par le vent.
 float haze(vec3 r){float h=max(r.y+uCamY,0.),n=textureLod(uN3,(r+uDetailCam+vec3(uTime*.35,0.,uTime*.12)).xzy/vec3(32.,32.,16.),0.).r;return uIndoor>.5?.35+1.5*smoothstep(.35,.75,n)*exp(-h*.45):.55+(.25+1.9*smoothstep(.30,.80,n))*exp(-h*.09);}
 void main(){vec3 P=at(vUV);o=vec4(0.,0.,0.,1.);v=vec4(0.);float j=fract(dot(mod(floor(gl_FragCoord.xy),4.),vec2(.25,.0625))+.03125);
@@ -449,10 +449,13 @@ void main(){vec3 P=at(vUV);o=vec4(0.,0.,0.,1.);v=vec4(0.);float j=fract(dot(mod(
    vec3 S=at(uv)-P;float l=length(S),nd=max(dot(N,S)/max(l,1e-3)-.06-P.z*.0006,0.);ao+=nd*smoothstep(2.6,.2,l);gi+=min(textureLod(uColor,uv,0.).rgb,vec3(30.))*nd*smoothstep(7.,.6,l);}
   o=vec4(gi/float(GI_TAPS)*2.2,clamp(1.-ao*3./float(GI_TAPS),.12,1.));}
  if(uVol>.5){float dep=P.z*length(vec3((vUV*2.-1.)*uTan,1.)),far=uIndoor>.5?26.:190.,len=min(dep,far);vec3 d=normalize(uF+uR*(vUV.x*2.-1.)*uTan.x+uU*(vUV.y*2.-1.)*uTan.y),s=vec3(0.);float c=dot(d,uL),sig=uIndoor>.5?.016:uAir.x*.6+.00020,T=1.;
-  float g=.68,ph=(1.-g*g)/(12.566*pow(1.+g*g-2.*g*c,1.5))+.03;vec3 sun=uSunC*ph,fill=uIndoor>.5?uFogC*.35:uAmbS*.045;
-  for(int i=0;i<VOL_STEPS;i++){float a=float(i)+j,t=len*a*a/float(VOL_STEPS*VOL_STEPS),dt=len*(2.*a+1.)/float(VOL_STEPS*VOL_STEPS);vec3 q=d*t;float k=haze(q)*sig;vec3 e=fill;if(uSunC.g>1e-5)e+=sun*mix(sunShadow(q,vec3(0.),j),.65,smoothstep(35.,130.,t));
+  float g=.68,ph=(1.-g*g)/(12.566*pow(1.+g*g-2.*g*c,1.5))+.03;float cl=1.;vec3 sun=uSunC*ph,fill=uIndoor>.5?uFogC*.35:uAmbS*.045;
+  for(int i=0;i<VOL_STEPS;i++){float a=float(i)+j,t=len*a*a/float(VOL_STEPS*VOL_STEPS),dt=len*(2.*a+1.)/float(VOL_STEPS*VOL_STEPS);vec3 q=d*t;float k=haze(q)*sig;vec3 e=fill;if(uSunC.g>1e-5)e+=sun*mix(sunShadow(q,vec3(0.),j),.65,smoothstep(35.,130.,t))*((i&3)==0?cl=cloudShadow(q):cl);
    for(int n=0;n<6;n++){if(n>=uLights)break;vec3 p=uLP[n].xyz-q;float r=uLP[n].w,d2=dot(p,p),f=max(1.-d2*d2/(r*r*r*r),0.);e+=uLC[n]*f*f/(d2+.6)*.16;}
    s+=e*k*dt*T;T*=exp(-k*dt);}
+  // Rayons du soleil : le ciel clair autour du disque, masqué par les toits, les arbres et les nuages.
+  if(uIndoor<.5&&uSunC.g>1e-5){vec3 q=vec3(dot(uL,uR),dot(uL,uU),dot(uL,uF));if(q.z>.15){vec2 to=q.xy/q.z/uTan*.5+.5-vUV;float edge=smoothstep(1.5,.6,length(to+vUV-.5)),near=exp(-dot(to,to)*3.2),r=0.;if(edge*near>.01){for(int i=0;i<16;i++){float k=(float(i)+j)/16.;vec2 u=vUV+to*k;if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))break;if(textureLod(uDepth,u,0.).r>=1.)r+=(1.-k*.55)*textureLod(uCloud,u,0.).a;}
+    s+=uSunC*.014*edge*near*pow(r/11.6,2.)*(1.+uAir.x*60.);}}}
   v=vec4(s,1.-T);}}`;
  const blurF=head+view+`in vec2 vUV;layout(location=0)out vec4 o;layout(location=1)out vec4 v;uniform sampler2D uA,uB;uniform vec2 uPx;
 void main(){float z=eye(vUV),w=0.;o=vec4(0.);v=vec4(0.);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec2 u=vUV+(vec2(x,y)+.5)*uPx;float k=exp(-abs(eye(u)-z)/(z*.02+.02));o+=textureLod(uA,u,0.)*k;v+=textureLod(uB,u,0.)*k;w+=k;}if(w<.001){o=textureLod(uA,vUV,0.);v=textureLod(uB,vUV,0.);}else{o/=w;v/=w;}}`;

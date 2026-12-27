@@ -43,6 +43,8 @@ if(typeof window!=='undefined'&&typeof v048Import==='function'){
   for(const d of record.water){
    d.v060Sea=d.v051Water===true||d.geoProperties?.v051Water===true||MistralCityWater.ocean({props:d.geoProperties});
    if(!d.v060Sea){const level=MistralWater.level(d.rings[0].map(p=>height(p[0],p[1])));if(level!==null){d.pos[1]=level+.03;d.waterLevelBasis='MNT : dixième percentile du contour';}}
+   // Traits de côte pour les embruns : contour source, sans les coupes de tuile.
+   if(d.v060Sea)d.v060Shore=d.rings.flatMap(r=>r.map((p,i)=>{const q=r[(i+1)%r.length];return[p[0],p[1],q[0],q[1],d.pos[1]];}).filter(e=>Math.hypot(e[2]-e[0],e[3]-e[1])>.05&&!cut([(e[0]+e[2])/2,(e[1]+e[3])/2])));
    const b=MistralWater.bank(d.rings,d.pos[1],height,m=>cut(m));await work.checkpoint(4);if(!b.faces.length)continue;
    const q=v017PolyBounds(d.rings);
    record.draws.push({mesh:'geoSurface',pos:[q.cx,d.pos[1],q.cz],scale:[1,1,1],color:cMix(COLORS.limestone,COLORS.concrete,.45),...b,geoTile:key,v046Tile:key,geoLayer:'shore',v046GeometryId:'shore:'+d.v046GeometryId,shoreBasis:'Contour source ; hauteur du MNT',revision:0,alpha:1});

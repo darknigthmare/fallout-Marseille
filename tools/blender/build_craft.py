@@ -26,7 +26,7 @@ STYLE = {
     'acier': ('metal_plate_02', (.30, .30, .29), 1, .5, 1.2, .42), 'fonte': ('metal_plate_02', (.075, .075, .078), 1, .6, 1.2, .55), 'chrome': ('metal_plate_02', (.62, .61, .58), 1, .2, 2., .18), 'laiton': ('metal_plate_02', (.52, .34, .11), 1, .5, 1.2, .30),
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
     'toile': ('hessian_230', (.42, .34, .20), 0, 0, .5, .95), 'bache': ('caban', (.13, .16, .11), 0, 0, .5, .9), 'bache_r': ('caban', (.36, .075, .045), 0, 0, .5, .9), 'bache_b': ('caban', (.06, .13, .24), 0, 0, .5, .9), 'beton': ('dirty_concrete', None, 0, .4, 2., .9),
-    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'craie': (None, (.86, .82, .70), 0, 0, 1, .9), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
+    'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'craie': (None, (.86, .82, .70), 0, 0, 1, .9), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'chair': (None, (.60, .36, .23), 0, 0, 1, .55), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
     'vitre': ('dirty_concrete', (.055, .075, .075), 0, 0, 2., .62), 'brique': ('brick_wall_001', (.30, .15, .095), 0, .2, 1.6, .9), 'tuile': ('clay_roof_tiles_02', None, 0, .1, 1.6, .85),
     'tole': ('corrugated_iron', None, .5, .2, 1.6, .6), 'verre': (None, (.02, .035, .035), 0, 0, 1, .06), 'ecran': (None, (.015, .06, .045), 0, 0, 1, .12), 'lampe': (None, (.85, .62, .28), 0, 0, 1, .3), 'lampe_v': (None, (.22, .75, .55), 0, 0, 1, .3), 'blanc': ('rusty_painted_metal', (.60, .58, .52), 0, .7, 1.6, .5), 'os': ('tiger_rock', (.55, .48, .36), 0, .2, .8, .7),
 }
@@ -2829,7 +2829,212 @@ def s_literie():
         tube([(-.40, -.78 + k * .23, .108), (-.12, -.74 + k * .23, .120), (.16, -.79 + k * .23, .112), (.40, -.75 + k * .23, .106)], .014, 'bache_b', n=6)
 
 
-CRAFT = {'s_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
+def santon(robe, haut, bras, coiffe=None):
+    """Santon d'argile peinte : socle de garrigue, robe ou jambes, buste, tête. Environ 60 cm."""
+    tourne([(.20, 0), (.215, .012), (.215, .034), (.195, .046), (.01, .050)], (0, 0, 0), 'bois', 28)
+    tourne([(.185, .046), (.16, .062), (.09, .070), (.01, .072)], (0, 0, 0), 'olive', 22)
+    for k in range(5):
+        a = k * 1.31 + .4
+        ball((math.cos(a) * .15, math.sin(a) * .14, .066), (.05, .042, .032), 'calcaire', n=8)
+    if robe == 'jupe':
+        tourne([(.128, .066), (.134, .080), (.112, .18), (.074, .285), (.062, .31), (.01, .312)], (0, 0, 0), 'terre', 26)
+        for k in range(11):
+            a = k * 2 * math.pi / 11
+            tube([(math.cos(a) * .131, math.sin(a) * .131, .075), (math.cos(a) * .108, math.sin(a) * .108, .19), (math.cos(a) * .072, math.sin(a) * .072, .285)], .009, 'terre', n=6)
+        box((0, .122, .165), (.120, .030, .17), 'papier', (.30, 0, 0), bevel=.010)
+    else:
+        for s_ in (-1, 1):
+            tube([(s_ * .046, .012, .08), (s_ * .050, .008, .18), (s_ * .040, 0, .30)], .040, 'cuir', n=14)
+            ball((s_ * .050, .034, .078), (.066, .112, .046), 'gomme', n=14)
+    tourne([(.066, .285), (.080, .33), (.088, .39), (.080, .43), (.044, .455), (.026, .475), (.01, .478)], (0, 0, 0), haut, 24)
+    ring((0, 0, .305), .068, .012, 'bache_r', n=24)
+    for pts in bras:
+        tube(pts, .024, haut, n=12)
+        ball(pts[-1], (.046, .046, .046), 'chair', n=12)
+    ball((0, .004, .520), (.104, .108, .124), 'chair', n=24)
+    f = .066 if coiffe == 'coiffe' else .050
+    ball((0, f + .010, .513), (.026, .034, .032), 'chair', n=12)
+    for s_ in (-1, 1):
+        ball((s_ * .024, f - .002, .533), (.017, .014, .019), 'gomme', n=10)
+        box((s_ * .024, f - .003, .549), (.024, .010, .005), 'cuir', (0, s_ * .15, 0), bevel=.002)
+        ball((s_ * .034, f - .010, .507), (.028, .018, .020), 'terre', n=10)
+    ball((0, f - .004, .491), (.034, .012, .010), 'bache_r', n=10)
+    if coiffe == 'feutre':
+        tourne([(.115, .562), (.120, .567), (.066, .574), (.062, .615), (.045, .630), (.01, .632)], (0, 0, 0), 'gomme', 26)
+    elif coiffe == 'beret':
+        ball((.012, 0, .582), (.150, .150, .046), 'bache_b', n=22)
+        ball((.012, 0, .606), (.012, .012, .016), 'bache_b', n=8)
+    elif coiffe == 'coiffe':
+        ball((0, -.012, .540), (.124, .118, .118), 'papier', n=20)
+        ball((0, .020, .518), (.106, .098, .118), 'chair', n=20)
+        ball((0, -.050, .585), (.058, .058, .050), 'papier', n=14)
+    elif coiffe == 'bonnet':
+        tourne([(.061, .550), (.066, .556), (.060, .580), (.044, .612), (.01, .622)], (0, 0, 0), 'bache_r', 22)
+        ball((.032, -.010, .624), (.046, .046, .046), 'papier', n=12)
+    else:
+        ball((0, -.010, .556), (.112, .112, .080), 'cuir', n=20)
+
+
+def i_santon_s():
+    """Force : le portefaix et son sac de blé."""
+    santon('jambes', 'toile', [[(-.085, 0, .42), (-.135, .02, .47), (-.075, .01, .60)], [(.085, 0, .42), (.140, .02, .46), (.085, .01, .60)]])
+    ball((0, -.01, .645), (.30, .17, .130), 'corde', n=22)
+    for s_ in (-1, 1):
+        ball((s_ * .155, -.01, .650), (.050, .060, .060), 'corde', n=10)
+        ring((s_ * .132, -.01, .648), .036, .007, 'cuir', (0, math.pi / 2, 0), n=16)
+
+
+def i_santon_p():
+    """Perception : le guetteur et sa longue-vue."""
+    santon('jambes', 'bache_b', [[(-.085, 0, .42), (-.125, .07, .44), (-.040, .140, .520)], [(.085, 0, .42), (.130, .03, .36), (.080, .06, .32)]], 'beret')
+    for y, r in ((.105, .017), (.165, .021), (.230, .026)):
+        cyl((-.024, y, .532 + (y - .1) * .10), r, .075, 'laiton', (math.pi / 2 - .10, 0, 0), n=18, bevel=.002)
+    cyl((-.024, .268, .549), .022, .004, 'verre', (math.pi / 2 - .10, 0, 0), n=18, bevel=0)
+
+
+def i_santon_e():
+    """Endurance : le berger, sa cape et son bâton."""
+    santon('jambes', 'drap', [[(-.085, 0, .42), (-.125, .05, .39), (-.150, .10, .41)], [(.085, 0, .42), (.115, .05, .36), (.050, .085, .35)]], 'feutre')
+    tourne([(.150, .13), (.156, .14), (.128, .26), (.104, .38), (.060, .452), (.01, .458)], (0, -.030, 0), 'cuir', 26)
+    tube([(-.150, .10, .07), (-.152, .10, .40), (-.150, .10, .60), (-.120, .10, .655), (-.085, .10, .62)], .010, 'bois', n=10)
+    ball((.115, .10, .115), (.130, .075, .080), 'papier', n=16)
+    ball((.060, .125, .150), (.050, .050, .055), 'gomme', n=12)
+
+
+def i_santon_c():
+    """Charisme : le tambourinaire, tambour long et galoubet."""
+    santon('jambes', 'papier', [[(-.085, 0, .42), (-.130, .07, .40), (-.055, .115, .43)], [(.085, 0, .42), (.135, .05, .40), (.100, .125, .36)]], 'feutre')
+    cyl((-.115, .060, .270), .058, .200, 'bois', n=24, bevel=.004)
+    for z in (.175, .365):
+        ring((-.115, .060, z), .059, .007, 'laiton', n=24)
+    cyl((-.115, .060, .372), .054, .004, 'papier', n=24, bevel=0)
+    cyl((-.030, .112, .462), .008, .120, 'bois', (.75, .3, 0), n=10, bevel=0)
+    tube([(.100, .125, .36), (.020, .115, .40), (-.075, .075, .385)], .006, 'bois', n=8)
+
+
+def i_santon_i():
+    """Intelligence : la liseuse et son grand livre."""
+    santon('jupe', 'bache_b', [[(-.085, 0, .42), (-.115, .06, .36), (-.050, .115, .385)], [(.085, 0, .42), (.115, .06, .36), (.050, .115, .385)]], 'coiffe')
+    for s_ in (-1, 1):
+        box((s_ * .046, .125, .418), (.092, .105, .010), 'bache_r', (.60, s_ * .22, 0), bevel=.002)
+        box((s_ * .044, .122, .427), (.082, .094, .012), 'papier', (.60, s_ * .22, 0), bevel=.002)
+
+
+def i_santon_a():
+    """Agilité : la danseuse de farandole, bras levés."""
+    santon('jupe', 'bache_r', [[(-.085, 0, .42), (-.150, .02, .49), (-.120, .02, .62)], [(.085, 0, .42), (.165, .04, .42), (.235, .05, .47)]], 'coiffe')
+    box((.238, .055, .405), (.105, .009, .125), 'papier', (0, .18, 0), bevel=.004)
+
+
+def i_santon_l():
+    """Chance : le pêcheur et sa prise."""
+    santon('jambes', 'bache_b', [[(-.085, 0, .42), (-.135, .06, .42), (-.120, .125, .50)], [(.085, 0, .42), (.125, .04, .35), (.095, .08, .29)]], 'bonnet')
+    ball((-.120, .130, .400), (.034, .060, .170), 'chrome', n=18)
+    box((-.120, .130, .305), (.010, .070, .040), 'chrome', bevel=.004)
+    tourne([(.040, 0), (.052, .05), (.056, .055), (.044, .055), (.036, .008)], (.105, .085, .225), 'corde', 20)
+    tube([(.052, .085, .28), (.105, .085, .33), (.158, .085, .28)], .005, 'corde', n=8)
+
+
+def i_socle():
+    """Caisse de présentation des trésors, plateau de bois ciré."""
+    for k in range(5):
+        for s_ in (-1, 1):
+            box((0, s_ * .28, .075 + k * .128), (.64, .030, .118), 'planche', bevel=.006)
+            box((s_ * .32, 0, .075 + k * .128), (.030, .56, .118), 'planche', bevel=.006)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box((x * .315, y * .275, .34), (.060, .060, .68), 'bois', bevel=.008)
+    box((0, 0, .698), (.72, .64, .036), 'bois', bevel=.010)
+    for s_ in (-1, 1):
+        box((s_ * .10, 0, .700), (.004, .62, .036), 'gomme', bevel=0)
+
+
+def i_revue():
+    """Fascicule d'atelier posé à plat ; la teinte vient du titre."""
+    box((0, 0, .008), (.292, .386, .014), 'papier', bevel=.002)
+    box((0, 0, .018), (.300, .394, .005), 'craie', (.012, .010, 0), bevel=.002)
+    box((0, .125, .0225), (.240, .070, .003), 'fonte', bevel=0)
+    ring((0, -.045, .022), .072, .008, 'fonte', n=24)
+    for k in range(8):
+        a = k * math.pi / 4
+        box((math.cos(a) * .088, -.045 + math.sin(a) * .088, .0225), (.022, .018, .003), 'fonte', (0, 0, a), bevel=0)
+    box((0, -.165, .0225), (.200, .014, .003), 'fonte', bevel=0)
+
+
+def i_bouteille():
+    """Bouteille de verre côtelée, étiquette nue ; la teinte vient de la boisson."""
+    tourne([(.060, 0), (.074, .008), (.078, .03), (.078, .19), (.070, .235), (.040, .290), (.030, .330), (.030, .375), (.036, .380), (.036, .392), (.01, .394)], (0, 0, 0), 'lentille', 32)
+    for k in range(14):
+        a = k * 2 * math.pi / 14
+        tube([(math.cos(a) * .074, math.sin(a) * .074, .195), (math.cos(a) * .060, math.sin(a) * .060, .258), (math.cos(a) * .034, math.sin(a) * .034, .315)], .0065, 'lentille', n=6)
+    cyl((0, 0, .112), .0795, .105, 'papier', n=32, bevel=0)
+    for z in (.066, .158):
+        ring((0, 0, z), .0795, .003, 'laiton', n=32)
+    cyl((0, 0, .402), .040, .022, 'laiton', n=24, bevel=.004)
+
+
+def b_socle():
+    """Soubassement de façade : deux assises de pierre et larmier, module de deux mètres."""
+    for row in range(2):
+        for k in range(3):
+            w = (.62, .74, .60)[(k + row) % 3]
+            x = -1 + sum((.62, .74, .60)[(i + row) % 3] + .013 for i in range(k)) + w / 2 + .007
+            box((x, .035, .155 + row * .30), (w, .11 + .012 * ((k + row) % 2), .288), 'calcaire', bevel=.016)
+    box((0, .030, .30), (2, .085, .60), 'beton', bevel=0)
+    box((0, .055, .635), (2, .17, .07), 'calcaire', bevel=.014)
+
+
+def b_chaine():
+    """Chaîne d'angle : quatre pierres harpées, module de deux mètres. L'angle du mur est à l'origine."""
+    for k in range(4):
+        a, b = (.62, .36) if k % 2 else (.36, .62)
+        box((-a / 2 + .045, -b / 2 + .045, .25 + k * .5), (a, b, .486), 'calcaire', bevel=.018)
+
+
+def b_bandeau():
+    """Bandeau d'étage mouluré, module de deux mètres."""
+    box((0, .045, 0), (2, .13, .10), 'calcaire', bevel=.012)
+    box((0, .070, .070), (2, .19, .045), 'calcaire', bevel=.012)
+    box((0, .030, -.075), (2, .08, .05), 'calcaire', bevel=.010)
+
+
+def b_balcon():
+    """Balcon de fer forgé, module de deux mètres : dalle, consoles, garde-corps à volutes."""
+    box((0, .33, 0), (2, .70, .10), 'calcaire', bevel=.018)
+    for s_ in (-1, 1):
+        x = s_ * .72
+        tube([(x, .02, -.42), (x, .16, -.36), (x, .34, -.16), (x, .56, -.07)], .030, 'fonte', n=10)
+        ring((x, .13, -.17), .070, .014, 'fonte', FLANC, n=18)
+    for z, r in ((.14, .013), (.92, .022)):
+        cyl((0, .62, z), r, 2, 'fonte', FLANC, n=12, bevel=0)
+    for k in range(13):
+        x = -.96 + k * .16
+        cyl((x, .62, .51), .009, .84, 'fonte', n=8, bevel=0)
+        if k % 3 == 1:
+            for z, e in ((.36, 1), (.68, -1)):
+                ring((x + e * .034, .62, z), .046, .008, 'fonte', FACE, n=16)
+        elif k % 3 == 0:
+            ball((x, .62, .53), (.042, .042, .066), 'fonte', n=10)
+    for s_ in (-1, 1):
+        cyl((s_ * .985, .32, .92), .018, .62, 'fonte', FACE, n=10, bevel=0)
+        for k in range(4):
+            cyl((s_ * .985, .10 + k * .15, .50), .008, .86, 'fonte', n=8, bevel=0)
+
+
+def b_souche():
+    """Souche de cheminée : enduit, couronne de briques et deux mitrons de terre cuite."""
+    box((0, 0, .75), (1.05, .62, 1.5), 'beton', bevel=.02)
+    for k, w in enumerate((1.14, 1.22)):
+        box((0, 0, 1.52 + k * .075), (w, .70 + k * .08, .07), 'brique', bevel=.012)
+    for s_ in (-1, 1):
+        tourne([(.13, 0), (.14, .03), (.105, .10), (.100, .34), (.125, .37), (.125, .40), (.095, .40), (.085, .30), (.01, .28)], (s_ * .25, 0, 1.62), 'terre', 22)
+    box((0, 0, .06), (1.12, .70, .12), 'acier', bevel=.01)
+
+
+CRAFT = {'i_santon_s': (i_santon_s, 3600, 512), 'i_santon_p': (i_santon_p, 3600, 512), 'i_santon_e': (i_santon_e, 3600, 512), 'i_santon_c': (i_santon_c, 3600, 512), 'i_santon_i': (i_santon_i, 3600, 512), 'i_santon_a': (i_santon_a, 3600, 512), 'i_santon_l': (i_santon_l, 3600, 512),
+         'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
+         'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
+         's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
          'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),
          'f_gilets': (f_gilets, 2200, 512),

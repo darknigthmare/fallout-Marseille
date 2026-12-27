@@ -79,3 +79,14 @@ Captures du jeu : `verification/bible/sieges.jpg` (arrivée dans neuf salles, do
 Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur une jambe, pieds posés au sol, respiration, et six postures (bras le long du corps, mains jointes, une ou deux mains aux hanches, mains dans le dos, bras croisés). La posture dépend de l'identité du personnage et ne change pas d'un chargement à l'autre. Le combat, la marche et le travail gardent leurs gestes. Aucune règle de jeu n'est modifiée.
 
 `personnages_postures.jpg` aligne des corps pour la photo : cette rangée n'existe pas en jeu.
+
+## Façades et trésors
+
+- **Immeubles d'instance** (`23k_assets.js`) : soubassement de pierre, chaînes d'angle, bandeaux d'étage, balcons de fer
+  forgé et souches de cheminée. Les coursives urbaines deviennent des balcons filants. Murs, vitrages et collisions
+  d'origine restent ; les bâtiments de métal et le bâti relevé de la carte ne changent pas. Les balcons n'ont pas de collision.
+- **Trésors du Wasteland** (`12_iconic_ecosystem.js`) : les sept figurines sont des santons d'argile propres au jeu
+  (portefaix, guetteur, berger, tambourinaire, liseuse, danseuse, pêcheur). Fascicules, bouteilles et présentoir sont
+  aussi modelés. Bonus, emplacements, noms et sauvegardes inchangés.
+- Captures : `verification/modeles-textures/facades.jpg`, `santons.jpg` (alignés pour la photo) et `embruns_rayons.jpg`
+  (embruns figés pour la photo).
