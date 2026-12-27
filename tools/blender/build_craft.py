@@ -2842,6 +2842,155 @@ def f_lys():
         box((-.30 + k * .20, 0, 2.37), (.10, EP, .10), 'nuit', bevel=0)
 
 
+def f_sociale():
+    """La Sociale : une main ouverte sous un toit de soin."""
+    etendard('creme', 'sarcelle')
+    barre((-.40, Z0 + .22), (0, Z0 + .50), .08, 'sarcelle')
+    barre((0, Z0 + .50), (.40, Z0 + .22), .08, 'sarcelle')
+    box((0, 0, Z0 - .16), (.34, EP, .26), 'corail', bevel=.04)
+    for k, h in enumerate((.20, .27, .27, .20)):
+        box((-.125 + k * .083, 0, Z0 - .04 + h / 2), (.062, EP, h), 'corail', bevel=.02)
+    barre((.15, Z0 - .20), (.28, Z0 - .02), .07, 'corail')
+    for k in range(3):
+        barre((-.30 + k * .10, 2.42 - k * .11), (.30 - k * .10, 2.42 - k * .11), .045, 'sarcelle')
+
+
+def f_commissariat():
+    """Commissariat des Atomes : une cuve, trois barres, une demi-vie."""
+    etendard('email', 'safran')
+    anneau(0, Z0 + .08, .36, .045, 'safran')
+    for k in range(3):
+        barre((-.15 + k * .15, Z0 - .12), (-.15 + k * .15, Z0 + (.30, .20, .06)[k]), .07, 'craie')
+    disque(0, 2.36, .17, 'safran')
+    box((.085, 0, 2.36), (.18, EP + .03, .36), 'email', bevel=0)
+    anneau(0, 2.36, .17, .020, 'safran')
+
+
+def f_amiraute():
+    """Amirauté du Levant : une passerelle, un soleil bas, trois galons."""
+    etendard('nuit', 'laiton')
+    disque(0, Z0 + .30, .17, 'laiton')
+    box((0, 0, Z0 + .10), (.90, EP + .03, .20), 'nuit', bevel=0)
+    barre((-.42, Z0 + .10), (.42, Z0 + .10), .045, 'craie')
+    barre((-.30, Z0 - .10), (.30, Z0 - .10), .10, 'craie')
+    barre((-.42, Z0 - .02), (-.30, Z0 - .13), .06, 'craie')
+    barre((.42, Z0 - .02), (.30, Z0 - .13), .06, 'craie')
+    barre((0, Z0 - .06), (0, Z0 + .22), .05, 'craie')
+    for k in range(3):
+        barre((-.34, 2.50 - k * .12), (.34, 2.50 - k * .12), .05, 'laiton')
+
+
+def f_concorde():
+    """Direction de la Continuité : une fiche perforée, un tampon."""
+    etendard('drap', 'gomme')
+    box((0, 0, Z0 + .10), (.62, EP, .74), 'craie', bevel=.01)
+    for j in range(4):
+        for k in range(5):
+            if (j * 3 + k * 2) % 4:
+                box((-.22 + k * .11, 0, Z0 + .34 - j * .13), (.055, EP + .03, .085), 'gomme', bevel=0)
+    anneau(.14, Z0 - .20, .13, .025, 'corail')
+    barre((.05, Z0 - .20), (.23, Z0 - .20), .04, 'corail', EP + .03)
+    barre((-.36, 2.34), (.36, 2.34), .07, 'gomme')
+
+
+def f_sansdossier():
+    """Sans-Dossier : une empreinte de main vide et un nom que l'on trace soi-même."""
+    etendard('gomme', 'craie')
+    for r in (.12, .21, .30, .39):
+        tube([(math.cos(a) * r, 0, Z0 + .06 + math.sin(a) * r * 1.2) for a in [math.pi * (-.15 + k * .13) for k in range(int(6 + r * 12))]], .022, 'craie', n=6)
+    tube([(-.40, 0, 2.38), (-.28, 0, 2.50), (-.20, 0, 2.32), (-.08, 0, 2.48), (.02, 0, 2.34), (.14, 0, 2.46), (.40, 0, 2.36)], .026, 'corail', n=6)
+
+
+def f_charte():
+    """Charte commune : sept anneaux liés, aucun au centre."""
+    etendard('craie', 'sarcelle')
+    for k, m in enumerate(('sarcelle', 'corail', 'safran', 'nuit', 'olive', 'terre', 'sarcelle')):
+        a = k * math.tau / 7 + math.pi / 2
+        anneau(math.cos(a) * .27, Z0 + .04 + math.sin(a) * .27, .145, .026, m)
+    for k in range(3):
+        barre((-.30, 2.44 - k * .10), (.30 - k * .14, 2.44 - k * .10), .035, 'nuit')
+
+
+def n_pupitre():
+    """Pupitre de réglage : colonne de fonte, volant à cinq rayons, cadran incliné."""
+    cyl((0, 0, .03), .30, .06, 'fonte', n=24, bevel=.01)
+    for k in range(6):
+        a = k * math.pi / 3
+        cyl((math.cos(a) * .24, math.sin(a) * .24, .07), .022, .03, 'chrome', n=6, bevel=.004)
+    cyl((0, 0, .46), .085, .84, 'olive', n=20, bevel=.01)
+    cyl((0, 0, .14), .13, .16, 'fonte', n=20, bevel=.02)
+    box((0, 0, 1.00), (.42, .26, .34), 'olive', bevel=.03)
+    cyl((0, .16, 1.00), .17, .05, 'laiton', FACE, n=28, bevel=.008)
+    cyl((0, .182, 1.00), .145, .02, 'craie', FACE, n=28, bevel=0)
+    for k in range(9):
+        a = math.radians(215 - k * 31)
+        box((math.cos(a) * .115, .195, 1.00 + math.sin(a) * .115), (.030, .006, .010), 'nuit' if k < 6 else 'corail', (0, -a, 0), bevel=0)
+    box((.035, .198, 1.035), (.115, .006, .012), 'corail', (0, -math.radians(45), 0), bevel=0)
+    cyl((0, 0, 1.22), .030, .14, 'chrome', n=14, bevel=.004)
+    ring((0, 0, 1.30), .22, .020, 'corail', (0, 0, 0), n=32)
+    ball((0, 0, 1.30), (.09, .09, .06), 'chrome', n=14)
+    for k in range(5):
+        a = k * math.tau / 5
+        tube([(math.cos(a) * .03, math.sin(a) * .03, 1.30), (math.cos(a) * .21, math.sin(a) * .21, 1.30)], .012, 'corail', n=8)
+    tube([(.20, -.05, .96), (.34, -.08, .80), (.30, -.06, .30), (.22, -.02, .06)], .024, 'gomme', n=8)
+    box((0, .135, .72), (.20, .012, .09), 'laiton', bevel=.003)
+
+
+def n_abri():
+    """Abri technique de réseau, 7,6 x 3,4 x 3,5 m : auvent de tôle, claire-voie, bâche, lampes et chemin de câbles."""
+    box((0, 0, .05), (7.5, 3.3, .10), 'beton', bevel=.02)
+    for s_ in (-1, 1):
+        for y, h in ((-1.45, 2.75), (1.45, 3.25)):
+            box((s_ * 3.55, y, h / 2), (.13, .13, h), 'rouille', bevel=.012)
+            box((s_ * 3.55, y, .11), (.30, .30, .03), 'fonte', bevel=.006)
+            for a in (-.10, .10):
+                cyl((s_ * 3.55 + a, y + a, .14), .018, .03, 'chrome', n=6, bevel=0)
+        poutre([(s_ * 3.55, -1.62, 2.72), (s_ * 3.55, 1.72, 3.30)], .14, 'rouille')
+        poutre([(s_ * 3.55, -1.40, 1.75), (s_ * 3.55, -.35, 2.88)], .07, 'fonte')
+        poutre([(s_ * 3.55, 1.40, 2.10), (s_ * 3.55, .55, 3.04)], .07, 'fonte')
+    for k in range(5):
+        y = -1.50 + k * .77
+        box((0, y, 2.83 + k * .134), (7.3, .07, .10), 'bois', bevel=.006)
+    for k in range(7):
+        box((-3.27 + k * 1.09, .06, 3.155 + (k % 2) * .014), (1.13, 3.62, .035), ('tole', 'tole', 'rouille', 'tole', 'sarcelle', 'tole', 'rouille')[k], (.174, 0, 0), bevel=0)
+    tube([(-3.75, -1.80, 2.78), (3.75, -1.80, 2.74)], .055, 'tole', n=10)
+    tube([(3.70, -1.80, 2.74), (3.70, -1.62, 2.40), (3.70, -1.60, .12)], .04, 'tole', n=10)
+    for k in range(11):
+        box((-3.30 + k * .66, -1.52, .72), (.50, .035, 1.24 + (k * 7 % 3) * .05), ('planche', 'bois', 'planche')[k % 3], bevel=.004)
+    for z in (.45, 1.15):
+        box((0, -1.49, z), (7.0, .05, .09), 'bois', bevel=.004)
+    grid = 12
+    V, F = [], []
+    for j in range(7):
+        for i in range(grid + 1):
+            u, v = i / grid, j / 6
+            V.append((-3.45 + u * 3.3, -1.50 + math.sin(u * 14) * .045 * (.3 + v) + math.sin(v * 5 + u * 3) * .03, 2.68 - v * 1.32 - math.sin(u * math.pi * 3) * .03))
+    for j in range(6):
+        for i in range(grid):
+            a = j * (grid + 1) + i
+            F.append((a, a + 1, a + grid + 2, a + grid + 1))
+    me = bpy.data.meshes.new('b')
+    me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('b', me)
+    bpy.context.collection.objects.link(o)
+    C.only([o])
+    q = o.modifiers.new('s', 'SOLIDIFY')
+    q.thickness, q.offset = .01, 0
+    bpy.ops.object.modifier_apply(modifier='s')
+    put(o, 'bache')
+    box((0, 1.30, 3.08), (7.0, .16, .04), 'fonte', bevel=0)
+    for k in range(3):
+        tube([(-3.5 + j * .7, 1.24 + k * .05, 3.12 + .012 * math.sin(j * 2 + k)) for j in range(11)], .018, ('gomme', 'corail', 'gomme')[k], n=6)
+    for x in (-1.9, 1.9):
+        tube([(x, 1.30, 3.05), (x, 1.32, 2.86)], .010, 'gomme', n=6)
+        cyl((x, 1.32, 2.80), .17, .10, 'email', n=20, r2=.05, bevel=.006)
+        ball((x, 1.32, 2.74), (.09, .09, .10), 'lampe', n=12)
+    box((3.42, 1.30, 1.45), (.16, .34, .46), 'olive', bevel=.015)
+    tube([(3.42, 1.30, 1.70), (3.46, 1.32, 2.40), (3.40, 1.30, 3.05)], .022, 'gomme', n=8)
+    for k in range(5):
+        ball((-3.15 + (k % 3) * .42 + (k // 3) * .2, 1.52, .19 + (k // 3) * .19), (.46, .28, .21), 'toile', n=12)
+
+
 def s_presse():
     """Duplicateur clandestin du Maquis : tambour à manivelle, encre et tracts, sur table pliante."""
     box((0, 0, .80), (1.7, .80, .06), 'planche', bevel=.012)
@@ -3185,6 +3334,13 @@ CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lamb
          'f_francs': (f_francs, 2200, 512),
          'f_convention': (f_convention, 2200, 512),
          'f_lys': (f_lys, 2200, 512),
+         'f_sociale': (f_sociale, 2200, 512),
+         'f_commissariat': (f_commissariat, 2200, 512),
+         'f_amiraute': (f_amiraute, 2200, 512),
+         'f_concorde': (f_concorde, 2200, 512),
+         'f_sansdossier': (f_sansdossier, 2200, 512),
+         'f_charte': (f_charte, 2200, 512),
+         'n_pupitre': (n_pupitre, 5200, 512), 'n_abri': (n_abri, 8000, 1024),
          'z_etabli': (z_etabli, 3600, 1024), 'z_lot': (z_lot, 700, 512), 'z_lot_b': (z_lot_b, 700, 512),
          'z_mur': (z_mur, 1500, 512), 'z_mur_b': (z_mur_b, 1500, 512), 'z_toit': (z_toit, 200, 512), 'z_fresque': (z_fresque, 2200, 512), 'z_fresque_b': (z_fresque_b, 2200, 512),
          'z_atelier': (z_atelier, 3600, 1024), 'z_abri': (z_abri, 2000, 1024), 'z_maison': (z_maison, 4500, 1024), 'z_immeuble': (z_immeuble, 9500, 1024), 'z_tour': (z_tour, 11000, 1024), 'z_chaufferie': (z_chaufferie, 5000, 1024), 'z_gardecorps': (z_gardecorps, 420, 256), 'z_rampe': (z_rampe, 300, 256), 'z_potence': (z_potence, 900, 256),

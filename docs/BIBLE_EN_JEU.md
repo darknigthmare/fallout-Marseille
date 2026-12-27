@@ -49,9 +49,20 @@ Cinq registres séparés, `b26` à `b30`, chacun avec sa migration. Une ancienne
 
 Captures du jeu : `verification/bible/`.
 
+## Acte III — Guerre des infrastructures
+
+Sept réseaux arrêtés, un par lieu (Huveaune, Longchamp, Saint-Charles, La Penne, Garlaban, port de La Ciotat, Panier), et deux prétendants par réseau, soit quatorze camps.
+
+- Trois interventions sur place, dans un ordre propre à chaque réseau : dégager les abords, retrouver et remonter trois pièces, régler trois pupitres couplés, tenir pendant l’essai (48 s, deux vagues ; s’éloigner suspend sans rien perdre).
+- Le partage se tranche à l’installation : un camp, l’autre, ou une règle commune, ouverte seulement après avoir demandé à chacun ce qu’il céderait. L’étendard change sur place, la réputation aussi, et une petite part se retire une fois par jour.
+- Au septième réseau, un bilan s’affiche dans le journal. Il ne modifie pas les votes des États généraux.
+- Les installations et leur emplacement sont inventés. Aucune patrouille ne reprend un réseau attribué et la région ne change pas ailleurs.
+
+Fichier : `src/v050/38_network_war.js`. Contrôles : `tests/expansion/network_war.cjs`, `network_war_browser.py`. Capture : `verification/modeles-textures/guerre_infrastructures.jpg`.
+
 ## Ce qui manque encore
 
-- Les dix sièges de délégations se visitent (Virages, Musée-citadelle, Friche Libre, Enseignes, Maquis des Treize Vents, Cohorte Viénot, Confrérie du Vœu, Félibres de Cendre, Brigade 13, Cour du Lys) : trois voix à écouter, une décision, une conséquence construite dans la salle. Leur architecture est inventée et ne reproduit aucun bâtiment réel, même celui dont la porte donne au Château d’If. La décision ne change que la salle, la réputation et l’inventaire. Les campagnes complètes restent à écrire.
+- Les dix sièges de délégations se visitent (Virages, Musée-citadelle, Friche Libre, Enseignes, Maquis des Treize Vents, Cohorte Viénot, Confrérie du Vœu, Félibres de Cendre, Brigade 13, Cour du Lys) : trois voix à écouter, une décision, une conséquence construite dans la salle. Leur architecture est inventée et ne reproduit aucun bâtiment réel, même celui dont la porte donne au Château d’If. La décision ne change que la salle, la réputation et l’inventaire. L’acte III est désormais jouable (voir ci-dessous) ; une campagne propre à chaque faction reste à écrire.
 - La succession du Lys se joue en un dossier. Les opérations maritimes, la flotte et les trains ne sont pas simulés.
 - L’écologie n’existe que dans les lieux instanciés et aux nids de la grande carte : pas de migrations ni de chaîne alimentaire.
 - Pas de doublage, pas d’animation de métier ou de repas.
