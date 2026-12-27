@@ -160,4 +160,4 @@ L’inventaire détaille 49 concepts d’armes et 98 désignations de bestiaire 
 
 Les [modules 26 à 30](BIBLE_EN_JEU.md) ferment plusieurs lignes ouvertes ci-dessus : armes et espèces nommées sans entrée, compagnons non recrutables, Général Biset, Roi des Égouts, Midi-Zéro et nymphes, factions de la priorité 3 sans aucune scène, badges d’holobandes.
 
-**Reste ouvert :** sièges et campagnes complètes des factions, opérations maritimes et trains, écologie régionale, animations de métiers et de repas, doublage, conduite d’autres véhicules, accès réels sur les données IGN et test humain de l’équilibrage.
+**Reste ouvert :** campagnes complètes des factions, opérations maritimes et trains, écologie régionale, animations de métiers et de repas, doublage, conduite d’autres véhicules, accès réels sur les données IGN et test humain de l’équilibrage.

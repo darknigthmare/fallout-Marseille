@@ -12,7 +12,10 @@ from qa_support import chromium_path
 from playwright.sync_api import sync_playwright
 
 SEATS = {'siege_virages': ('canebiere', 'nord sud petite', 'Sceller', 'fontaine'), 'siege_musee': ('panier', 'reserve atelier visiteur', 'Garder la Réserve', 'copies'),
-         'siege_friche': ('longchamp', 'image caisse figurant', 'Projeter le vrai', 'debat'), 'siege_enseignes': ('huveaune', 'stock zero securite', 'Un socle', 'bancs')}
+         'siege_friche': ('longchamp', 'image caisse figurant', 'Projeter le vrai', 'debat'), 'siege_enseignes': ('huveaune', 'stock zero securite', 'Un socle', 'bancs'),
+         'siege_maquis': ('garlaban', 'garde soin presse', 'Rendre les caisses', 'retour'), 'siege_cohorte': ('aubagne', 'homme ancien recrue', 'Une fois', 'tablee'),
+         'siege_voeu': ('latreille', 'veilleur fille meca', 'Coucher', 'lits'), 'siege_felibres': ('fontdemai', 'maitre enfant conteuse', 'Ouvrir le dixième', 'cahier'),
+         'siege_brigade': ('gemenos', 'chauffeur mere prisonnier', 'Le fourgon', 'ambulance'), 'siege_lys': ('chateauif', 'cuisine page comtesse', 'Condamner', 'table_cour')}
 
 
 def main():
@@ -48,13 +51,14 @@ def main():
             debug('v082Talk', f'v082:{seat}:chef')
             check(f'{seat} : conséquence construite dans la salle', click(choice) and info()['built'] == built, info())
             click('Regarder')
+            check(f'{seat} : arrivée et personnages hors du mobilier', not info()['stuck'], info()['stuck'])
             debug('v082Use', 'v082:out')
             pos = debug('getState')['player']['pos']
             check(f'{seat} : sortie dans le lieu de départ', info()['zone'] == zone and all(isinstance(v, (int, float)) for v in pos), [info()['zone'], pos])
         before = info()['ledger']
-        debug('v082Use', 'v082:door:siege_enseignes')
+        debug('v082Use', 'v082:door:siege_lys')
         debug('b30SaveReload')
-        check('sauvegarde faite dans un siège relue à l’identique', info()['ledger'] == before and debug('getState')['player']['zone'] == 'siege_enseignes', debug('getState')['player']['zone'])
+        check('sauvegarde faite dans un siège relue à l’identique', info()['ledger'] == before and debug('getState')['player']['zone'] == 'siege_lys', debug('getState')['player']['zone'])
         page.reload()
         page.wait_for_function('()=>window.__MISTRAL_DEBUG?.v082Info', timeout=60000)
         check('aucune erreur de page', not errors, errors)

@@ -2703,7 +2703,134 @@ def f_lys():
         box((-.30 + k * .20, 0, 2.37), (.10, EP, .10), 'nuit', bevel=0)
 
 
-CRAFT = {'f_communes': (f_communes, 2200, 512),
+def s_presse():
+    """Duplicateur clandestin du Maquis : tambour à manivelle, encre et tracts, sur table pliante."""
+    box((0, 0, .80), (1.7, .80, .06), 'planche', bevel=.012)
+    for x in (-.72, .72):
+        for s_ in (-1, 1):
+            poutre([(x, s_ * .34, 0), (x, -s_ * .28, .78)], .05, 'bois')
+        box((x, 0, .40), (.05, .5, .05), 'bois', bevel=0)
+    box((0, 0, .90), (.80, .50, .14), 'fonte', bevel=.025)
+    for x in (-.36, .36):
+        box((x, 0, 1.14), (.05, .40, .42), 'olive', bevel=.03)
+    cyl((0, 0, 1.18), .19, .66, 'chrome', FLANC, n=30)
+    cyl((0, .03, .98), .05, .64, 'gomme', FLANC, n=16)
+    tube([(.40, 0, 1.18), (.50, 0, 1.18), (.50, .16, 1.32), (.60, .16, 1.32)], .016, 'acier')
+    cyl((.63, .16, 1.32), .026, .12, 'corail', FLANC, n=12)
+    box((0, .38, .94), (.46, .32, .02), 'papier', (.18, 0, 0), bevel=0)
+    for k in range(7):
+        box((-.62 + .004 * (k % 3), .14, .84 + k * .014), (.30, .21, .012), 'papier', (0, 0, .03 * (k % 3 - 1)), bevel=0)
+    for k, m in enumerate(('gomme', 'corail')):
+        cyl((.62, -.18 + k * .17, .90), .055, .14, m, n=14, bevel=.008)
+    box((-.45, 0, .16), (.55, .42, .30), 'bois', bevel=.015)
+
+
+def s_grille():
+    """Grille des noms déposés, Cohorte Viénot : plaques pendues entre deux piles."""
+    for x in (-1.75, 1.75):
+        box((x, 0, 1.45), (.46, .46, 2.9), 'brique', bevel=.02)
+        box((x, 0, 2.95), (.58, .58, .12), 'calcaire', bevel=.02)
+        ball((x, 0, 3.14), (.28, .28, .28), 'fonte', n=18)
+    for z in (.18, 1.30, 2.42):
+        box((0, 0, z), (3.06, .06, .07), 'fonte', bevel=.008)
+    for k in range(13):
+        x = -1.44 + k * .24
+        cyl((x, 0, 1.40), .015, 2.60, 'fonte', n=8, bevel=0)
+        cyl((x, 0, 2.76), .032, .14, 'laiton', r2=.004, n=8, bevel=0)
+    for j, z in enumerate((2.16, 1.62, .98)):
+        for k in range(11):
+            x = -1.32 + k * .264 + .02 * ((k * 7 + j) % 3 - 1)
+            if (k * 5 + j * 3) % 9 == 0:
+                continue  # noms repris
+            tube([(x, .035, z + .17), (x, .06, z + .08)], .006, 'chrome', n=4)
+            box((x, .062, z), (.13, .012, .17), ('laiton', 'chrome', 'acier')[(k + j) % 3], (0, .10 * math.sin(k * 3 + j), 0), bevel=.004)
+
+
+def s_respirateur():
+    """Poumon de fer de la Confrérie du Vœu : cuve, hublots, soufflet et ex-voto."""
+    for x in (-.80, .80):
+        for y in (-.34, .34):
+            tube([(x, y * .6, .62), (x, y, .10)], .030, 'acier')
+            ring((x, y, .07), .055, .020, 'gomme', FLANC, n=14)
+    cyl((0, 0, .98), .46, 1.90, 'creme', FLANC, n=36, bevel=.05)
+    for x in (-.70, 0, .70):
+        ring((x, 0, .98), .465, .022, 'chrome', FLANC, n=36)
+    for x in (-.35, .35):
+        ring((x, .44, 1.10), .13, .022, 'laiton', FACE, n=24)
+        cyl((x, .435, 1.10), .12, .03, 'vitre', FACE, n=24, bevel=0)
+    for k in range(6):
+        ring((-1.02 - k * .055, 0, .98), .34 - (k % 2) * .035, .030, 'cuir', FLANC, n=24)
+    cyl((-1.36, 0, .98), .33, .05, 'fonte', FLANC, n=24)
+    cyl((.98, 0, .98), .20, .10, 'gomme', FLANC, n=24)
+    box((1.30, 0, .84), (.52, .42, .06), 'drap', bevel=.02)
+    ball((1.28, 0, .93), (.40, .34, .15), 'drap', n=18)
+    tube([(1.06, .18, .82), (1.10, .18, .30)], .02, 'acier')
+    for x in (-.14, .14):
+        cyl((x, .10, 1.50), .085, .05, 'laiton', FACE, n=20)
+        cyl((x, .128, 1.50), .070, .01, 'papier', FACE, n=20, bevel=0)
+        cyl((x, .08, 1.44), .018, .14, 'chrome', n=8, bevel=0)
+    for k in range(4):
+        box((-.30 + k * .20, .475, .74), (.14, .012, .10), 'laiton' if k % 2 else 'papier', bevel=.003)
+
+
+def s_lutrin():
+    """Pupitre des Félibres : grand livre ouvert et pavillon d'écoute."""
+    box((0, 0, .06), (.92, .72, .12), 'planche', bevel=.02)
+    box((-.10, 0, .60), (.30, .26, 1.0), 'bois', bevel=.03)
+    box((-.10, .02, 1.14), (.86, .60, .05), 'planche', (.42, 0, 0), bevel=.012)
+    box((-.10, .27, 1.05), (.86, .04, .07), 'planche', (.42, 0, 0), bevel=.008)
+    for s_ in (-1, 1):
+        box((-.10 + s_ * .17, .02, 1.19), (.32, .44, .05), 'papier', (.42, s_ * .09, 0), bevel=.010)
+        for k in range(6):
+            box((-.10 + s_ * .17, -.10 + k * .055, 1.265 - k * .025), (.22, .010, .004), 'gomme', (.42, s_ * .09, 0), bevel=0)
+    box((.42, -.12, .58), (.40, .40, .30), 'bois', bevel=.02)
+    box((.42, -.12, .28), (.32, .32, .34), 'planche', bevel=.015)
+    cyl((.42, -.12, .745), .17, .025, 'gomme', n=28)
+    tube([(.42, -.30, .74), (.42, -.38, .92), (.44, -.32, 1.12), (.50, -.12, 1.26)], .024, 'laiton', taper=[.8, .9, 1.1, 1.6])
+    for r1, r2, d, h in ((.045, .10, .06, .12), (.10, .19, .16, .10), (.19, .33, .25, .08)):
+        cyl((.50 + d * .35, -.12 + d * .8, 1.26 + d * .5), r1, h * 1.25, 'laiton', (-.95, .35, 0), r2=r2, n=26, bevel=0)
+
+
+def s_trone():
+    """Siège du système LOUIS-27 : estrade, chaire d'école, écran et couronne d'antennes."""
+    for k, (w, d) in enumerate(((2.8, 2.2), (2.2, 1.7))):
+        box((0, 0, .09 + k * .18), (w, d, .18), 'planche' if k else 'bois', bevel=.02)
+    box((0, -.10, .72), (1.0, .80, .72), 'bois', bevel=.03)
+    box((0, .05, 1.12), (.92, .66, .12), 'bache_b', bevel=.05)
+    for s_ in (-1, 1):
+        box((s_ * .56, 0, 1.00), (.14, .84, 1.28), 'bois', bevel=.03)
+        ball((s_ * .56, .40, 1.68), (.20, .20, .20), 'laiton', n=16)
+        cyl((s_ * .60, -.44, 1.90), .055, 3.0, 'laiton', n=14)
+    box((0, -.46, 1.95), (1.16, .14, 2.3), 'bois', bevel=.03)
+    box((0, -.37, 1.72), (.90, .06, .92), 'bache_b', bevel=.03)
+    box((0, -.40, 2.66), (.98, .34, .74), 'creme', bevel=.06)
+    box((0, -.215, 2.66), (.78, .03, .54), 'ecran', bevel=.02)
+    for s_ in (-1, 1):
+        box((s_ * .17, -.195, 2.74), (.12, .01, .05), 'lampe_v', bevel=0)
+    box((0, -.195, 2.54), (.30, .01, .025), 'lampe_v', bevel=0)
+    ring((0, -.40, 3.09), .34, .035, 'laiton', (0, 0, 0), n=28)
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + math.pi / 2
+        x, y = math.cos(a) * .34, -.40 + math.sin(a) * .34
+        tube([(x, y, 3.10), (x * 1.12, -.40 + (y + .40) * 1.12, 3.36)], .014, 'laiton', n=6)
+        ball((x * 1.14, -.40 + (y + .40) * 1.14, 3.39), (.06, .06, .06), 'corail' if k % 2 else 'chrome', n=10)
+    tube([(.50, -.50, 2.4), (.86, -.50, 1.4), (.92, -.60, .4), (1.10, -.70, .04)], .025, 'gomme')
+
+
+def s_literie():
+    """Matelas, oreiller et couverture repliée : habille les sommiers nus des sièges."""
+    box((0, 0, 0), (.84, 1.86, .15), 'drap', bevel=.055)
+    ball((0, .70, .13), (.60, .36, .15), 'papier', n=18)
+    box((0, -.22, .055), (.90, 1.26, .10), 'bache_b', bevel=.035)
+    box((0, .36, .10), (.90, .20, .055), 'drap', bevel=.025)
+    for s_ in (-1, 1):
+        box((s_ * .445, -.22, -.06), (.03, 1.24, .20), 'bache_b', (0, s_ * .08, 0), bevel=.012)
+    for k in range(5):
+        tube([(-.40, -.78 + k * .23, .108), (-.12, -.74 + k * .23, .120), (.16, -.79 + k * .23, .112), (.40, -.75 + k * .23, .106)], .014, 'bache_b', n=6)
+
+
+CRAFT = {'s_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
+         'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),
          'f_gilets': (f_gilets, 2200, 512),
          'f_syndicat': (f_syndicat, 2200, 512),

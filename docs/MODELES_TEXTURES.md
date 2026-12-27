@@ -65,3 +65,9 @@ Les salles ouvertes de 16 × 12 m reçoivent trois murs et une couverture model�
 `34_banners.js` plante onze étendards (`f_*`) à l'entrée des zones et près des figures de chaque camp : Communes, Rade, Gilets de Cendre, Syndicat Perpétuel, Vigies, Insulaires, Aiguilleurs, Arsenal, Francs du Large, Convention des Cendres et Cour du Lys. La répartition suit la bible (§10 à §26). Les emblèmes sont des créations du jeu. Un étendard n'est posé que si le sol et la hauteur sont libres ; il ne bloque rien et ne change aucune réputation.
 
 `etendards_planche.png` aligne les onze étendards pour la photo : cette rangée n’existe pas en jeu.
+
+## Sièges des délégations
+
+Six modèles `s_*` meublent les nouveaux sièges de `32_sieges.js` : duplicateur du Maquis (`s_presse`), grille des noms de la Cohorte (`s_grille`), poumon de fer du Vœu (`s_respirateur`), pupitre d'écoute des Félibres (`s_lutrin`), trône de LOUIS‑27 (`s_trone`) et literie (`s_literie`). Ce sont des créations du jeu, faites par `tools/blender/build_craft.py`. Les salles reçoivent plinthes, corniches, pilastres, poutres, fenêtres encadrées et suspensions ; les trois intérieurs déjà en place reçoivent plinthes, corniches et pilastres.
+
+Captures du jeu : `verification/bible/sieges.jpg` (arrivée dans neuf salles, dont les trois intérieurs plus anciens) et `verification/bible/sieges_decisions.jpg` (en haut les pièces maîtresses, en bas une conséquence par nouvelle salle). La décision y est posée par script, pas par une partie jouée.
