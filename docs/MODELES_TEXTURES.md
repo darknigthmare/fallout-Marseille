@@ -59,3 +59,9 @@ Les vêtements portant un logo et les armures inspirées de films ont été éca
 Le shader des modèles remplace une normale nulle par celle du triangle. Sans cela, 27 modèles simplifiés affichaient au loin des taches blanches éblouissantes.
 
 Les salles ouvertes de 16 × 12 m reçoivent trois murs et une couverture modelés (`z_mur` en zone industrielle, `z_mur_b` ailleurs, `z_toit`) ; le sol et l'entrée ne bougent pas. Les panneaux de graffitis deviennent des palissades peintes (`z_fresque`, `z_fresque_b`), les établis un poste complet (`z_etabli`) et les étagères portent des denrées (`z_lot`, `z_lot_b`) à la hauteur mesurée de leurs tablettes.
+
+## Étendards des factions
+
+`34_banners.js` plante onze étendards (`f_*`) à l'entrée des zones et près des figures de chaque camp : Communes, Rade, Gilets de Cendre, Syndicat Perpétuel, Vigies, Insulaires, Aiguilleurs, Arsenal, Francs du Large, Convention des Cendres et Cour du Lys. La répartition suit la bible (§10 à §26). Les emblèmes sont des créations du jeu. Un étendard n'est posé que si le sol et la hauteur sont libres ; il ne bloque rien et ne change aucune réputation.
+
+`etendards_planche.png` aligne les onze étendards pour la photo : cette rangée n’existe pas en jeu.
