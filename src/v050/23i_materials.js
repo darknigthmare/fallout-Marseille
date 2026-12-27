@@ -11,7 +11,7 @@ const MistralMaterials=(()=>{
   if(v<.24)return'dark';if(s<.165)return v>.60?'pale':v<.335||g>r+.008?'metal':'grey';
   if(b>=r&&g>=r)return b>=g*.86&&v>.34?'glass':'cool';if(g>=r)return'green';
   if(s<.36)return'tan';if(s<.47&&g/r>.78)return v>.52?'earth':'cloth';if(g/r>.74)return'amber';return g/r<.36?'red':g/r<.56&&s>.70?'rust':'ochre';}
- function of(d){const c=d.color;if(!c||(d.emissive||0)>.12)return ID.smooth;const s=d.scale||[1,1,1],mesh=d.mesh||'cube',[a,b,l]=[...s].map(Math.abs).sort((x,y)=>x-y),k=family(c),round=mesh==='sphere'||mesh==='cone',slab=s[1]<.8&&Math.min(s[0],s[2])>Math.max(1.4,s[1]*3),h=Math.abs(Math.sin((d.pos?.[0]||0)*12.9898+(d.pos?.[2]||0)*78.233)*43758.5453)%1;
+ function of(d){const c=d.color;if(!c||(d.emissive||0)>.12)return ID.smooth;if(d.fabric)return ID.fabric;const s=d.scale||[1,1,1],mesh=d.mesh||'cube',[a,b,l]=[...s].map(Math.abs).sort((x,y)=>x-y),k=family(c),round=mesh==='sphere'||mesh==='cone',slab=s[1]<.8&&Math.min(s[0],s[2])>Math.max(1.4,s[1]*3),h=Math.abs(Math.sin((d.pos?.[0]||0)*12.9898+(d.pos?.[2]||0)*78.233)*43758.5453)%1;
   if(mesh==='roof')return k==='metal'||k==='dark'||k==='grey'?ID.panel:ID.tile;
   if(d.v061Kind==='rock'||round&&l>.5&&['tan','grey','earth','cloth','pale'].includes(k))return ID.rock;
   // Même règle que le couvert végétal : l'herbe ne pousse pas sur un carrelage.

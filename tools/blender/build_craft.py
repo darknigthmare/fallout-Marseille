@@ -28,6 +28,7 @@ STYLE = {
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
     'toile': ('hessian_230', (.42, .34, .20), 0, 0, .5, .95), 'bache': ('caban', (.13, .16, .11), 0, 0, .5, .9), 'bache_r': ('caban', (.36, .075, .045), 0, 0, .5, .9), 'bache_b': ('caban', (.06, .13, .24), 0, 0, .5, .9), 'beton': ('dirty_concrete', None, 0, .4, 2., .9),
     'drap': ('caban', (.50, .46, .36), 0, 0, .5, .9), 'terre': ('dirty_concrete', (.44, .17, .075), 0, .2, 1., .75), 'email': ('dirty_concrete', (.035, .17, .15), 0, .3, 1., .22), 'email_j': ('dirty_concrete', (.52, .30, .04), 0, .3, 1., .25), 'calcaire': ('dirty_concrete', (.52, .46, .35), 0, .2, 1.6, .85), 'lentille': (None, (.85, .85, .85), 0, 0, 1, .15), 'craie': (None, (.86, .82, .70), 0, 0, 1, .9), 'papier': (None, (.56, .50, .37), 0, 0, 1, .9), 'chair': (None, (.60, .36, .23), 0, 0, 1, .55), 'cire': (None, (.75, .62, .42), 0, 0, 1, .45), 'corde': ('hessian_230', (.36, .25, .12), 0, 0, .3, .95),
+    'bois_rouge': ('wood_planks_grey', (.20, .075, .035), 0, .4, 1.4, .5),
     'vitre': ('dirty_concrete', (.055, .075, .075), 0, 0, 2., .62), 'brique': ('brick_wall_001', (.30, .15, .095), 0, .2, 1.6, .9), 'tuile': ('clay_roof_tiles_02', None, 0, .1, 1.6, .85),
     'tole': ('corrugated_iron', None, .5, .2, 1.6, .6), 'verre': (None, (.02, .035, .035), 0, 0, 1, .06), 'ecran': (None, (.015, .06, .045), 0, 0, 1, .12), 'lampe': (None, (.85, .62, .28), 0, 0, 1, .3), 'lampe_v': (None, (.22, .75, .55), 0, 0, 1, .3), 'blanc': ('rusty_painted_metal', (.60, .58, .52), 0, .7, 1.6, .5), 'os': ('tiger_rock', (.55, .48, .36), 0, .2, .8, .7),
 }
@@ -2911,6 +2912,152 @@ def f_charte():
         barre((-.30, 2.44 - k * .10), (.30 - k * .14, 2.44 - k * .10), .035, 'nuit')
 
 
+def g_vitrine():
+    """Vitrine de musée, 2,4 x 1,1 x 2,3 m : meuble mouluré, cage de laiton, réglette et cartel."""
+    box((0, 0, .06), (2.36, 1.10, .12), 'fonte', bevel=.02)
+    box((0, 0, .46), (2.24, .98, .70), 'bois_rouge', bevel=.02)
+    for y in (-.50, .50):
+        for x in (-.74, 0, .74):
+            box((x, y, .46), (.62, .035, .50), 'planche', bevel=.012)
+            ball((x, y * 1.06, .46), (.05, .05, .05), 'laiton', n=12)
+    box((0, 0, .85), (2.40, 1.12, .08), 'bois_rouge', bevel=.02)
+    box((0, 0, .90), (2.20, .94, .03), 'bache_r', bevel=.008)
+    for x in (-1.12, 1.12):
+        for y in (-.48, .48):
+            box((x, y, 1.56), (.045, .045, 1.34), 'laiton', bevel=.006)
+    for z in (.92, 2.24):
+        for y in (-.48, .48):
+            box((0, y, z), (2.28, .045, .045), 'laiton', bevel=.006)
+        for x in (-1.12, 1.12):
+            box((x, 0, z), (.045, 1.0, .045), 'laiton', bevel=.006)
+    box((0, 0, 2.27), (2.36, 1.08, .05), 'bois_rouge', bevel=.012)
+    box((0, 0, 2.21), (1.5, .10, .04), 'lampe', bevel=0)
+    for y in (-.57, .57):
+        box((.78, y, .85), (.34, .02, .06), 'craie', bevel=0)
+
+
+def g_caisse():
+    """Caisse de grande surface, 1 x 3 x 1,5 m : tapis de gomme, bac de sortie, tourniquet à sacs."""
+    box((0, 0, .07), (.86, 2.90, .14), 'fonte', bevel=.02)
+    box((0, 0, .50), (.92, 2.96, .74), 'creme', bevel=.03)
+    for s_ in (-1, 1):
+        box((s_ * .465, 0, .56), (.02, 2.90, .16), 'corail', bevel=.004)
+        box((s_ * .43, 0, .91), (.07, 2.96, .09), 'chrome', bevel=.015)
+    box((0, -.55, .90), (.78, 1.75, .05), 'gomme', bevel=.01)
+    for y in (-1.42, .33):
+        cyl((0, y, .89), .045, .78, 'chrome', FLANC, n=14, bevel=0)
+    box((0, 1.0, .74), (.74, .86, .04), 'acier', bevel=.01)
+    cyl((-.28, .42, 1.25), .028, .78, 'chrome', n=14, bevel=0)
+    box((-.28, .42, 1.68), (.36, .16, .24), 'sarcelle', bevel=.03)
+    box((-.28, .505, 1.68), (.28, .015, .16), 'lampe', bevel=0)
+    for k in range(3):
+        box((-.16 + k * .15, -.90 - .18 * (k % 2), 1.0), (.12, .10, .16 + .05 * k), ('safran', 'corail', 'olive')[k], bevel=.008)
+    cyl((.22, -.45, .98), .05, .13, 'acier', n=16, bevel=.004)
+
+
+def g_chariot():
+    """Chariot de magasin, 0,6 x 1 x 1 m : panier de fil, siège rabattu, quatre roulettes."""
+    c = [(-.21, -.36, .42), (.21, -.36, .42), (.26, .40, .48), (-.26, .40, .48)]
+    d = [(-.25, -.46, .74), (.25, -.46, .74), (.30, .44, .92), (-.30, .44, .92)]
+    for q in (c, d):
+        for k in range(4):
+            poutre([q[k], q[(k + 1) % 4]], .020, 'chrome')
+    for k in range(4):
+        a, b, e, f = c[k], c[(k + 1) % 4], d[k], d[(k + 1) % 4]
+        for i in range(8):
+            t = i / 7
+            poutre([tuple(a[j] + (b[j] - a[j]) * t for j in range(3)), tuple(e[j] + (f[j] - e[j]) * t for j in range(3))], .009, 'acier')
+        for t in (.35, .68):
+            poutre([tuple(a[j] + (e[j] - a[j]) * t for j in range(3)), tuple(b[j] + (f[j] - b[j]) * t for j in range(3))], .009, 'acier')
+    for i in range(7):
+        x = -.18 + i * .06
+        poutre([(x, -.36, .42), (x * 1.24, .40, .48)], .009, 'acier')
+    for s_ in (-1, 1):
+        poutre([(s_ * .26, .44, .90), (s_ * .26, .50, 1.02)], .026, 'chrome')
+        poutre([(s_ * .25, .40, .48), (s_ * .24, .34, .16)], .026, 'chrome')
+        poutre([(s_ * .24, .38, .16), (s_ * .19, -.36, .16)], .026, 'chrome')
+        poutre([(s_ * .19, -.34, .16), (s_ * .21, -.34, .42)], .026, 'chrome')
+        for y, x in ((.36, .24), (-.34, .19)):
+            cyl((s_ * x, y, .06), .06, .035, 'gomme', FLANC, n=16, bevel=.004)
+    cyl((0, .51, 1.02), .022, .54, 'corail', FLANC, n=14, bevel=0)
+
+
+def g_projecteur():
+    """Projecteur de cinéma sur pied, 1,9 m : carter, deux bobines, lanterne ventilée, objectif vers l'avant."""
+    for k in range(3):
+        a = math.radians(90 + k * 120)
+        poutre([(0, 0, 1.02), (math.cos(a) * .52, math.sin(a) * .52, .03)], .05, 'bois')
+        cyl((math.cos(a) * .52, math.sin(a) * .52, .02), .05, .04, 'gomme', n=14, bevel=0)
+    cyl((0, 0, 1.02), .12, .10, 'fonte', n=20)
+    box((0, .02, 1.28), (.26, .56, .42), 'nuit', bevel=.03)
+    box((0, -.42, 1.30), (.34, .36, .36), 'acier', bevel=.03)
+    for k in range(5):
+        box((0, -.55 + k * .065, 1.49), (.24, .025, .03), 'fonte', bevel=0)
+    cyl((0, .40, 1.32), .075, .24, 'fonte', FACE, n=22)
+    cyl((0, .55, 1.32), .095, .10, 'laiton', FACE, n=22)
+    cyl((0, .602, 1.32), .075, .01, 'verre', FACE, n=22, bevel=0)
+    for y, z in ((.22, 1.76), (-.34, 1.76)):
+        poutre([(0, y * .5, 1.44), (0, y, z)], .04, 'fonte')
+        ring((.05, y, z), .23, .014, 'chrome', FLANC, n=32)
+        ring((-.05, y, z), .23, .014, 'chrome', FLANC, n=32)
+        cyl((0, y, z), .185, .07, 'gomme', FLANC, n=28, bevel=0)
+        cyl((0, y, z), .05, .13, 'laiton', FLANC, n=16)
+        for k in range(5):
+            a = k * math.tau / 5
+            for x in (-.05, .05):
+                poutre([(x, y, z), (x, y + math.cos(a) * .22, z + math.sin(a) * .22)], .022, 'chrome')
+    cyl((.17, .10, 1.24), .045, .08, 'corail', FLANC, n=16)
+    tube([(0, -.58, 1.24), (.05, -.72, .80), (.10, -.62, .20), (.30, -.70, .02)], .014, 'gomme', n=8)
+
+
+def g_paravent():
+    """Paravent de toile à trois vantaux, 2,6 x 1,9 m."""
+    for k, (x, a) in enumerate(((-.84, .30), (0, -.30), (.84, .30))):
+        c, s_ = math.cos(a), math.sin(a)
+        for e in (-1, 1):
+            box((x + e * .42 * c, e * .42 * s_, .95), (.045, .045, 1.90), 'bois', (0, 0, a), bevel=.006)
+        for z in (.16, 1.00, 1.86):
+            box((x, 0, z), (.84, .035, .05), 'bois', (0, 0, a), bevel=.006)
+        for z in (.58, 1.43):
+            box((x, 0, z), (.80, .012, .80), ('drap', 'bache', 'drap')[k], (0, 0, a), bevel=0)
+
+
+def g_but():
+    """But de terrain vague, 5 x 1,6 x 2,2 m : tubes, filet rapiécé, sacs de lest."""
+    for x in (-2.45, 2.45):
+        cyl((x, .75, 1.08), .055, 2.16, 'blanc', n=16, bevel=0)
+        tube([(x, .75, 2.12), (x, .10, 2.06), (x, -.70, .06)], .030, 'blanc', n=8)
+        cyl((x, .02, .05), .030, 1.46, 'blanc', FACE, n=10, bevel=0)
+        ball((x, -.60, .14), (.62, .40, .28), 'toile', n=16)
+    cyl((0, .75, 2.14), .055, 4.96, 'blanc', FLANC, n=16, bevel=0)
+    cyl((0, -.70, .06), .030, 4.90, 'blanc', FLANC, n=10, bevel=0)
+    for k in range(25):
+        x = -2.4 + k * .2
+        poutre([(x, .72, 2.12), (x, .10, 2.03), ], .010, 'drap')
+        poutre([(x, .10, 2.03), (x, -.70, .06)], .010, 'drap')
+    for k in range(11):
+        t = k / 10
+        poutre([(-2.44, .10 - .80 * t, 2.03 - 1.97 * t), (2.44, .10 - .80 * t, 2.03 - 1.97 * t)], .010, 'drap')
+
+
+def g_tambour():
+    """Gros tambour de tribune sur chevalet, 1,1 x 0,7 x 1,3 m, mailloche posée."""
+    cyl((0, 0, .78), .48, .52, 'corail', FACE, n=36, bevel=.01)
+    for y in (-.27, .27):
+        cyl((0, y, .78), .47, .02, 'craie', FACE, n=36, bevel=0)
+        ring((0, y * .96, .78), .49, .024, 'bois', FACE, n=40)
+    for k in range(10):
+        a = k * math.tau / 10
+        x, z = math.cos(a) * .495, .78 + math.sin(a) * .495
+        poutre([(x, -.25, z), (x, .25, z)], .016, 'chrome')
+    for s_ in (-1, 1):
+        poutre([(-.52, s_ * .24, .03), (.34, s_ * .24, .62)], .05, 'bois')
+        poutre([(.52, s_ * .24, .03), (-.34, s_ * .24, .62)], .05, 'bois')
+    box((0, 0, .16), (.05, .50, .05), 'bois', bevel=.006)
+    poutre([(-.28, .02, 1.23), (.24, .08, 1.31)], .024, 'bois')
+    ball((.28, .085, 1.32), (.13, .13, .13), 'drap', n=16)
+
+
 def n_pupitre():
     """Pupitre de réglage : colonne de fonte, volant à cinq rayons, cadran incliné."""
     cyl((0, 0, .03), .30, .06, 'fonte', n=24, bevel=.01)
@@ -3322,6 +3469,8 @@ def b_souche():
 CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lambda: goeland(.20, -.16), 1800, 256), 'goeland_c': (lambda: goeland(-.34, -.62), 1800, 256), 'i_santon_s': (i_santon_s, 3600, 512), 'i_santon_p': (i_santon_p, 3600, 512), 'i_santon_e': (i_santon_e, 3600, 512), 'i_santon_c': (i_santon_c, 3600, 512), 'i_santon_i': (i_santon_i, 3600, 512), 'i_santon_a': (i_santon_a, 3600, 512), 'i_santon_l': (i_santon_l, 3600, 512),
          'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
          'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
+         'g_vitrine': (g_vitrine, 2200, 512), 'g_caisse': (g_caisse, 2200, 512), 'g_chariot': (g_chariot, 2600, 512), 'g_projecteur': (g_projecteur, 3400, 512),
+         'g_paravent': (g_paravent, 900, 512), 'g_but': (g_but, 2600, 512), 'g_tambour': (g_tambour, 2200, 512),
          's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),
          'f_communes': (f_communes, 2200, 512),
          'f_rade': (f_rade, 2200, 512),

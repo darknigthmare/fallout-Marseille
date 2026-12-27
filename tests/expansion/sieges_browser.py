@@ -18,6 +18,22 @@ SEATS = {'siege_virages': ('canebiere', 'nord sud petite', 'Sceller', 'fontaine'
          'siege_brigade': ('gemenos', 'chauffeur mere prisonnier', 'Le fourgon', 'ambulance'), 'siege_lys': ('chateauif', 'cuisine page comtesse', 'Condamner', 'table_cour')}
 
 
+def unreachable(plan, step=.2, r=.34):
+    """Remplissage au sol depuis l'arrivée : qui ne peut-on pas approcher à moins de 1,6 m ?"""
+    x0, x1, z0, z1 = plan['bounds']
+    free = lambda i, j: (x := x0 + i * step) <= x1 and i >= 0 and j >= 0 and (z := z0 + j * step) <= z1 and not any(
+        a - r < x < b + r and c - r < z < d + r for a, b, c, d in plan['solids'])
+    start = (round((plan['from'][0] - x0) / step), round((plan['from'][2] - z0) / step))
+    seen, todo = {start}, [start]
+    while todo:
+        i, j = todo.pop()
+        for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if n not in seen and free(*n):
+                seen.add(n)
+                todo.append(n)
+    return [k for k, p in plan['to'] if not any((x0 + i * step - p[0]) ** 2 + (z0 + j * step - p[2]) ** 2 < 2.56 for i, j in seen)]
+
+
 def main():
     checks, errors, html = [], [], (ROOT / 'index.html').read_text()
 
@@ -51,6 +67,8 @@ def main():
             debug('v082Talk', f'v082:{seat}:chef')
             check(f'{seat} : conséquence construite dans la salle', click(choice) and info()['built'] == built, info())
             click('Regarder')
+            lost = unreachable(debug('v082Plan'))
+            check(f'{seat} : tout le monde et la sortie atteignables à pied', not lost, lost)
             check(f'{seat} : arrivée et personnages hors du mobilier', not info()['stuck'], info()['stuck'])
             debug('v082Use', 'v082:out')
             pos = debug('getState')['player']['pos']
