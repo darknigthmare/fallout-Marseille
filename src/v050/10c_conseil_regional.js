@@ -175,12 +175,38 @@ const MistralCouncil=(()=>{
   if(base.charter&&base.status!=='ratified')base.status='ratified';
   return base;
  }
+ /* Acte III : qui a obtenu quel réseau. Les deux prétendants dans l'ordre de 38_network_war.js. */
+ const CLAIMS={
+  eau:[['communes','Communes du Mistral'],['arsenal','Arsenal de La Ciotat']],
+  sante:[['sociale','La Sociale'],['insulaires','Insulaires du Lazaret']],
+  transport:[['aiguilleurs','Aiguilleurs du Réseau'],['gilets','Gilets de Cendre']],
+  energie:[['commissariat','Commissariat des Atomes'],['syndicat','Syndicat Perpétuel']],
+  communication:[['vigies','Vigies des Crêtes'],['convention','Convention des Cendres']],
+  approvisionnement:[['amiraute','Amirauté du Levant'],['francs','Francs du Large']],
+  identite:[['concorde','Direction de la Continuité'],['sansdossier','Sans-Dossier']]
+ };
+ const SHARED={charte_vivants:1,republique_services:1,continuite:-1,levant:-1,technocratie:-1};
+ const warOf=campaign=>Object.fromEntries(Object.keys(CLAIMS).map(id=>[id,campaign?.v100War?.nets?.[id]?.choice]).filter(([,choice])=>[0,1,2].includes(choice)));
+ /* Une délégation servie est mieux disposée, une délégation écartée l'est moins ; un partage appelle une règle commune. */
+ function warSignal(path,delegate,registry){
+  for(const [id,choice] of Object.entries(registry.war||{})){const side=CLAIMS[id].findIndex(([claimant])=>claimant===delegate.id);if(side<0)continue;
+   if(choice===2)return{score:SHARED[path]||0,reason:'réseau partagé pendant la guerre des infrastructures'};
+   return choice===side?{score:1,reason:'réseau obtenu pendant la guerre des infrastructures'}:{score:-1,reason:'réseau perdu pendant la guerre des infrastructures'};}
+  return{score:0,reason:null};
+ }
+ /* Phrases du panneau : seules les délégations présentes au conseil sont annoncées comme votantes. */
+ function memory(campaign){return Object.entries(warOf(campaign)).map(([id,choice])=>{
+  const label=NETWORKS.find(network=>network.id===id).label,seated=CLAIMS[id].map(([delegate])=>DELEGATIONS.some(item=>item.id===delegate)),names=CLAIMS[id].map(([,name])=>name);
+  if(choice===2){const present=names.filter((_,side)=>seated[side]);return`${label} : règle commune. ${present.join(' et ')} : plus favorable${present.length>1?'s':''} à la Charte des Vivants et à la République des Services, moins à une autorité unique.`;}
+  return`${label} : ${names[choice]}${seated[choice]?' (voix plus favorable)':' (sans délégation au conseil)'} ; ${names[1-choice]}${seated[1-choice]?' (voix réticente)':' (sans délégation au conseil)'}.`;});}
  function registryOf(campaign={},madame=null){
   const registry=madame||campaign.v059Madame||{};
   const networks=registry.networks&&typeof registry.networks==='object'?registry.networks:{};
   const scores=registry.scores&&typeof registry.scores==='object'?registry.scores:{};
   const projection=registry.projection&&typeof registry.projection==='object'?registry.projection:{winner:'fragmentation',alternate:null,confidence:0,margin:0,label:'Fragmentation régionale'};
-  return{networks,scores,projection,identity:registry.identity||{}};
+  const war=warOf(campaign),named={...networks};
+  for(const [id,choice] of Object.entries(war))if(named[id])named[id]={...named[id],controller:choice===2?'Charte commune':CLAIMS[id][choice][1]};
+  return{networks:named,scores,projection,identity:registry.identity||{},war};
  }
  function unlocked(campaign={}){return !!(campaign.quest?.aubagneComplete||Number(campaign.quest?.main)>=59&&campaign.quest?.aubagneOutcome);}
  function synchronize(raw,campaign={},madame=null){
@@ -224,12 +250,14 @@ const MistralCouncil=(()=>{
   if(top&&top.adjusted-(ranked.find(item=>item.id===path)?.adjusted||0)>8)score--;
   for(const token of selectedTokens){if(delegate.likes.includes(token))score++;if(delegate.dislikes.includes(token))score--;}
   score+=networkSignal(path,delegate,registry);
+  const claim=warSignal(path,delegate,registry);score+=claim.score;
   const vote=score>=2?'for':score<=-2?'against':'abstain';
   const reasons=[];
   if(Number(delegate.aff[path]||0)>=3)reasons.push('orientation proche de son mandat');
   if(path===projection.winner)reasons.push('projection régionale favorable');
   if(selectedTokens.some(token=>delegate.likes.includes(token)))reasons.push('motions compatibles');
   if(selectedTokens.some(token=>delegate.dislikes.includes(token)))reasons.push('garanties contestées');
+  if(claim.reason)reasons.push(claim.reason);
   if(!reasons.length)reasons.push(vote==='abstain'?'mandat partagé':'équilibre des réseaux');
   return{id:delegate.id,label:delegate.label,vote,score,reasons};
  }
@@ -317,7 +345,7 @@ const MistralCouncil=(()=>{
   if(ledger.status==='deliberating')return`États généraux — les quatre motions sont adoptées. La ratification finale reste ouverte.`;
   return`États généraux — ${pathById(ledger.charter)?.label||ledger.charter} ratifiée, légitimité ${ledger.legitimacy}/100, vote ${ledger.tally?.for||0}-${ledger.tally?.against||0}-${ledger.tally?.abstain||0}.`;
  }
- return{SCHEMA,NETWORKS:copy(NETWORKS),PATHS:copy(PATHS),MOTIONS:copy(MOTIONS),DELEGATIONS:copy(DELEGATIONS),fresh,sanitize,synchronize,candidates,forecastVotes,buildSlides,reduce,bulletin};
+ return{SCHEMA,CLAIMS:copy(CLAIMS),NETWORKS:copy(NETWORKS),PATHS:copy(PATHS),MOTIONS:copy(MOTIONS),DELEGATIONS:copy(DELEGATIONS),fresh,sanitize,synchronize,candidates,memory,forecastVotes,buildSlides,reduce,bulletin};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralCouncil;
 
@@ -361,6 +389,7 @@ if(typeof baseState==='function'&&typeof MistralMadame!=='undefined'){
  const oldShowEnding=showEnding;showEnding=function(chapter=null){if(chapter==='regional')return showCouncilEnding();return oldShowEnding(...arguments);};
  function pathByCouncil(id){return MistralCouncil.PATHS.find(path=>path.id===id);}
  function escapeCouncil(value){return typeof v027Escape==='function'?v027Escape(String(value??'')):String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+ function memoryPanel(){const lines=MistralCouncil.memory(state);return lines.length?'<section class="v046-notice"><h3>Mémoire du terrain</h3><p>Les délégations se souviennent du partage des réseaux.</p>'+lines.map(line=>'<p>'+escapeCouncil(line)+'</p>').join('')+'</section>':'';}
  function motionPanel(council,deny){
   return Object.entries(MistralCouncil.MOTIONS).map(([id,motion])=>'<section class="v046-notice"><h3>'+escapeCouncil(motion.label)+'</h3><p>'+escapeCouncil(motion.choices[council.clauses[id]]?.text||'Aucune clause adoptée.')+'</p>'+Object.entries(motion.choices).map(([choice,data])=>v027Button((council.clauses[id]===choice?'✓ ':'')+data.label,'c60:motion',id+'|'+choice,!!deny||council.status==='ratified')).join('')+'</section>').join('');
  }
@@ -375,7 +404,7 @@ if(typeof baseState==='function'&&typeof MistralMadame!=='undefined'){
   if(council.status==='ratified'){
    const charter=pathByCouncil(council.charter);container.innerHTML='<div class="p27-long"><p class="p27-kicker">CHARTE RATIFIÉE</p><h2>'+esc(charter?.label||council.charter)+'</h2><p>Vote '+council.tally.for+' pour · '+council.tally.against+' contre · '+council.tally.abstain+' abstention(s) · légitimité '+council.legitimacy+'/100.</p>'+council.slides.map(slide=>'<section class="v046-notice"><h3>'+esc(slide.title)+'</h3><p>'+esc(slide.text)+'</p></section>').join('')+v027Button('Afficher l’épilogue régional','c60:ending')+'</div>';return;
   }
-  container.innerHTML='<div class="p27-long"><p class="p27-kicker">ÉTATS GÉNÉRAUX DU MISTRAL</p><h2>Quatre motions avant la charte</h2><p>Projection initiale : <strong>'+esc(council.projectionAtCouncil?.label||state.v059Madame.projection.label)+'</strong>. Les motions peuvent être amendées jusqu’à une ratification réussie.</p>'+(deny?'<p>'+esc(deny)+'</p>':'')+motionPanel(council,deny)+candidatesPanel(council,deny)+(council.failedVotes.length?'<h3>Votes rejetés</h3>'+council.failedVotes.map(vote=>'<p>'+esc(pathByCouncil(vote.path)?.label||vote.path)+' : '+vote.for+' pour, '+vote.against+' contre, '+vote.abstain+' abstention(s).</p>').join(''):'')+'</div>';
+  container.innerHTML='<div class="p27-long"><p class="p27-kicker">ÉTATS GÉNÉRAUX DU MISTRAL</p><h2>Quatre motions avant la charte</h2><p>Projection initiale : <strong>'+esc(council.projectionAtCouncil?.label||state.v059Madame.projection.label)+'</strong>. Les motions peuvent être amendées jusqu’à une ratification réussie.</p>'+(deny?'<p>'+esc(deny)+'</p>':'')+memoryPanel()+motionPanel(council,deny)+candidatesPanel(council,deny)+(council.failedVotes.length?'<h3>Votes rejetés</h3>'+council.failedVotes.map(vote=>'<p>'+esc(pathByCouncil(vote.path)?.label||vote.path)+' : '+vote.for+' pour, '+vote.against+' contre, '+vote.abstain+' abstention(s).</p>').join(''):'')+'</div>';
  }
  if(typeof V027_SUBS!=='undefined'&&V027_SUBS.data)V027_SUBS.data.council='CONSEIL RÉGIONAL';
  const oldData=v027Data;v027Data=function(container){if(V027.sub==='council')return councilPanel(container);const result=oldData(...arguments);if(['france','madame','services'].includes(V027.sub)&&state.quest?.aubagneComplete)container.insertAdjacentHTML('beforeend','<section class="v046-notice"><h2>États généraux du Mistral</h2><p>Les six chartes locales peuvent désormais être transformées en règle commune.</p>'+v027Button('Ouvrir le conseil régional','jump','data:council')+'</section>');return result;};

@@ -12,7 +12,7 @@ Base examinée : `da8e4f99b5d08480101910088c64a4012bbca301`, après la première
 |---|---|---|
 | A‑03 / M.A.D.A.M.E. | Registre civique, preuves, réseaux, projections | Pas une preuve de campagne humaine complète |
 | Conseil régional | Motions, délégations, ratification, épilogues | Pas de transformation physique automatique de toutes les villes |
-| Guerre des infrastructures (acte III) | Sept réseaux, quatorze prétendants, trois interventions chacun, partage et bilan | Ni reprise par un rival, ni effet sur les votes du conseil |
+| Guerre des infrastructures (acte III) | Sept réseaux, quatorze prétendants, trois interventions chacun, partage, bilan et poids sur les votes du conseil | Pas de reprise par un rival |
 | Continuité / services | Dossiers, coûts, choix, retours et bulletins | Les factions n’ont pas toutes leur territoire ou campagne complète |
 | Poste Restante | Sept lettres, copies, mobilier et contre-dons | Pas de facteurs, véhicules autonomes ou Camille recrutée |
 | Pharmacies | Garde, lot réservé, stocks et soins finis | Pas d’hôpital complet ni de guérison illimitée |

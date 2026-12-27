@@ -162,3 +162,18 @@ test('intégration statique: sauvegarde, Mireille, Pip-Boy, radio, journal et é
  const source=fs.readFileSync(path.join(__dirname,'../../src/v050/10c_conseil_regional.js'),'utf8');
  for(const token of ['v060Council','migrateState=function','saveGame=function','talkMireille=function','continueExplore=function','showEnding=function','CONSEIL RÉGIONAL','c60:motion','c60:ratify','V027_STATIONS.council','ÉTATS GÉNÉRAUX DU MISTRAL','v060CouncilInfo'])assert.match(source,new RegExp(token.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')));
 });
+
+test('la guerre des infrastructures pèse sur les votes sans réécrire une charte votée',()=>{
+ const War=require('../../src/v050/38_network_war.js'),seated=id=>Council.DELEGATIONS.some(d=>d.id===id);
+ assert.deepEqual(Object.keys(Council.CLAIMS).sort(),War.IDS.slice().sort());
+ for(const id of War.IDS)assert.deepEqual(Council.CLAIMS[id],War.NETS[id].sides.map(f=>[f.flag,f.name]));
+ const plain=campaign(),ledger=deliberate(plain),scores=camp=>Council.candidates(ledger,camp,camp.v059Madame),of=(list,path,id)=>list.find(c=>c.id===path).forecast.details.find(d=>d.id===id).score,before=scores(plain);
+ assert.deepEqual(scores({...plain,v100War:War.fresh()}),before,'aucun réseau attribué : aucun effet');
+ assert.deepEqual(scores({...plain,v100War:{nets:{eau:{choice:7},sante:null}}}),before,'état abîmé : aucun effet');
+ const give=choice=>({...plain,v100War:{nets:Object.fromEntries(War.IDS.map(id=>[id,{choice}]))}});
+ for(const choice of [0,1])for(const id of War.IDS)War.NETS[id].sides.forEach((side,k)=>{if(seated(side.flag))for(const path of Council.PATHS)assert.equal(of(scores(give(choice)),path.id,side.flag)-of(before,path.id,side.flag),k===choice?1:-1,side.flag);});
+ const shared=scores(give(2));assert.equal(of(shared,'charte_vivants','communes')-of(before,'charte_vivants','communes'),1);assert.equal(of(shared,'levant','communes')-of(before,'levant','communes'),-1);assert.equal(of(shared,'charte_vivants','a03'),of(before,'charte_vivants','a03'));
+ for(const choice of [0,1,2])assert(scores(give(choice)).some(c=>c.eligible&&c.forecast.passes),'une charte reste votable');
+ assert.equal(Council.memory(give(2)).length,7);assert.deepEqual(Council.memory(plain),[]);
+ const voted=Council.reduce(ledger,{type:'ratify',path:'charte_vivants'},plain,plain.v059Madame).ledger;assert.equal(voted.status,'ratified');assert.deepEqual(Council.synchronize(voted,give(1),plain.v059Madame),Council.synchronize(voted,plain,plain.v059Madame));
+});

@@ -55,7 +55,7 @@ Sept réseaux arrêtés, un par lieu (Huveaune, Longchamp, Saint-Charles, La Pen
 
 - Trois interventions sur place, dans un ordre propre à chaque réseau : dégager les abords, retrouver et remonter trois pièces, régler trois pupitres couplés, tenir pendant l’essai (48 s, deux vagues ; s’éloigner suspend sans rien perdre).
 - Le partage se tranche à l’installation : un camp, l’autre, ou une règle commune, ouverte seulement après avoir demandé à chacun ce qu’il céderait. L’étendard change sur place, la réputation aussi, et une petite part se retire une fois par jour.
-- Au septième réseau, un bilan s’affiche dans le journal. Il ne modifie pas les votes des États généraux.
+- Au septième réseau, un bilan s’affiche dans le journal. Aux États généraux, une délégation qui a obtenu son réseau vote plus volontiers la charte proposée (+1), une délégation écartée moins (−1) ; un réseau partagé pousse les deux camps vers la Charte des Vivants ou la République des Services. Une charte déjà ratifiée ne change pas. L’Arsenal et les Francs du Large n’ont pas de délégation au conseil.
 - Les installations et leur emplacement sont inventés. Aucune patrouille ne reprend un réseau attribué et la région ne change pas ailleurs.
 
 Fichier : `src/v050/38_network_war.js`. Contrôles : `tests/expansion/network_war.cjs`, `network_war_browser.py`. Capture : `verification/modeles-textures/guerre_infrastructures.jpg`.
