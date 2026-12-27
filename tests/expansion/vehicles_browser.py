@@ -45,7 +45,9 @@ def main():
                 debug('v088Drive', -1, wheel, 1)
                 best = max(best, gap(car()['pos'], start['pos']))
             check(name + ' : la voie est libre, elle se déplace', best > 8, best)
-            check(name + ' : le conducteur suit la voiture', gap(info()['player'], car()['pos']) < .1, info())
+            # Un seul relevé : la voiture roule encore entre deux appels.
+            now = info()
+            check(name + ' : le conducteur suit la voiture', gap(now['player'], next(c for c in now['cars'] if c['id'] == name)['pos']) < .1, now)
             debug('v088Drive', 1, 0, 12)
             check(name + ' : elle consomme des cellules', info()['cells'] < cells, (cells, info()['cells']))
             left = debug('v088Leave')
