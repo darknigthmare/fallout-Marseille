@@ -22,6 +22,7 @@ MATS = {}
 # matière : (scan, couleur ou None, métal, usure des arêtes, taille du motif en m, rugosité)
 STYLE = {
     'creme': ('rusty_painted_metal', (.62, .53, .36), 0, .8, 1.6, .5), 'sarcelle': ('rusty_painted_metal', (.055, .23, .24), 0, .9, 1.6, .42), 'corail': ('rusty_painted_metal', (.52, .11, .055), 0, .9, 1.6, .42),
+    'plume': (None, (.74, .74, .71), 0, 0, 1, .78), 'plume_grise': (None, (.33, .37, .41), 0, 0, 1, .74), 'plume_noire': (None, (.035, .036, .04), 0, 0, 1, .7),
     'safran': ('rusty_painted_metal', (.60, .30, .035), 0, .9, 1.6, .5), 'nuit': ('blue_metal_plate', (.035, .06, .11), 0, .8, 1.4, .5), 'olive': ('green_metal_rust', (.12, .14, .065), 0, .9, 1.4, .6),
     'acier': ('metal_plate_02', (.30, .30, .29), 1, .5, 1.2, .42), 'fonte': ('metal_plate_02', (.075, .075, .078), 1, .6, 1.2, .55), 'chrome': ('metal_plate_02', (.62, .61, .58), 1, .2, 2., .18), 'laiton': ('metal_plate_02', (.52, .34, .11), 1, .5, 1.2, .30),
     'rouille': ('rusty_metal', None, .4, .2, 1.2, .85), 'gomme': ('rubber_tiles', (.022, .021, .020), 0, .1, .8, .85), 'cuir': ('brown_leather', None, 0, .3, .6, .55), 'bois': ('wood_planks_grey', None, 0, .4, 1.4, .8), 'planche': ('weathered_brown_planks', None, 0, .4, 1.4, .75),
@@ -334,6 +335,48 @@ def station():
     box((-2.2, -1.0, .95), (1.7, 1.2, 1.7), 'tole', bevel=.03)
     box((-2.2, -1.0, 1.86), (1.95, 1.45, .10), 'fonte')
     box((-2.2, -.38, 1.15), (1.1, .06, .75), 'verre')
+
+
+def goeland(lift, bend):
+    """Goéland en vol, 1,4 m d'envergure, tête vers +Y. `lift` et `bend` : angles du bras et de la main de l'aile."""
+    loft([(-.27, 0, .035, .018), (-.18, .002, .062, .040), (-.04, 0, .082, .074), (.08, .002, .078, .076), (.17, .016, .052, .054), (.215, .026, .044, .046), (.265, .030, .040, .042), (.30, .026, .022, .022)], 'plume', n=18, axis='y', power=2.1)
+    loft([(.285, .022, .015, .017), (.33, .017, .011, .013), (.352, .008, .004, .007)], 'safran', n=10, axis='y')
+    for s in (-1, 1):
+        ball((s * .034, .268, .040), (.012, .014, .014), 'nuit', n=10)
+        ball((s * .022, -.16, -.035), (.022, .10, .018), 'safran', n=10)
+    for k in range(5):  # queue en éventail
+        a = (k - 2) * .15
+        box((math.sin(a) * .13, -.24 - math.cos(a) * .07, .004 + abs(k - 2) * -.003), (.052, .17, .007), 'plume', (0, 0, a), bevel=.003)
+    # Aile : profils (distance le long de l'aile, corde, avancée du bord d'attaque, épaisseur, matière).
+    P = [(0, .20, .075, .034), (.12, .195, .105, .028), (.27, .175, .125, .022), (.40, .150, .095, .017), (.53, .115, .025, .012), (.64, .072, -.060, .008), (.72, .022, -.140, .004)]
+    for s in (-1, 1):
+        x, z, last, rows = .045, .028, 0, []
+        for d, c, y, t in P:
+            a = lift if d <= .271 else bend
+            x, z, last = x + math.cos(a) * (d - last), z + math.sin(a) * (d - last), d
+            rows.append((s * x, y, z, c, t))
+        for lo, hi, mat in ((0, 5, 'plume_grise'), (4, 7, 'plume_noire')):
+            V, F, n, R = [], [], 12, rows[lo:hi]
+            for X, Y, Z, c, t in R:
+                for k in range(n):
+                    u = k / n * 2 * math.pi
+                    V.append((X, Y - c * (.5 - .5 * math.cos(u)), Z + t * .5 * math.sin(u) * (1.25 - .55 * (.5 - .5 * math.cos(u)) * 2) + .10 * c * math.sin(math.pi * (.5 - .5 * math.cos(u)))))
+            for j in range(len(R) - 1):
+                for k in range(n):
+                    q = (j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k)
+                    F.append(q if s > 0 else q[::-1])
+            F += [tuple(range(n))[::s], tuple(range((len(R) - 1) * n, len(R) * n))[::-s]]
+            m = bpy.data.meshes.new('aile')
+            m.from_pydata(V, [], F)
+            m.validate()
+            o = bpy.data.objects.new('aile', m)
+            bpy.context.collection.objects.link(o)
+            put(o, mat, 60)
+            C.only([o])
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_all(action='SELECT')
+            bpy.ops.mesh.normals_make_consistent(inside=False)
+            bpy.ops.object.mode_set(mode='OBJECT')
 
 
 def gabian():
@@ -3031,7 +3074,7 @@ def b_souche():
     box((0, 0, .06), (1.12, .70, .12), 'acier', bevel=.01)
 
 
-CRAFT = {'i_santon_s': (i_santon_s, 3600, 512), 'i_santon_p': (i_santon_p, 3600, 512), 'i_santon_e': (i_santon_e, 3600, 512), 'i_santon_c': (i_santon_c, 3600, 512), 'i_santon_i': (i_santon_i, 3600, 512), 'i_santon_a': (i_santon_a, 3600, 512), 'i_santon_l': (i_santon_l, 3600, 512),
+CRAFT = {'goeland_a': (lambda: goeland(.62, .28), 1800, 256), 'goeland_b': (lambda: goeland(.20, -.16), 1800, 256), 'goeland_c': (lambda: goeland(-.34, -.62), 1800, 256), 'i_santon_s': (i_santon_s, 3600, 512), 'i_santon_p': (i_santon_p, 3600, 512), 'i_santon_e': (i_santon_e, 3600, 512), 'i_santon_c': (i_santon_c, 3600, 512), 'i_santon_i': (i_santon_i, 3600, 512), 'i_santon_a': (i_santon_a, 3600, 512), 'i_santon_l': (i_santon_l, 3600, 512),
          'i_socle': (i_socle, 700, 512), 'i_revue': (i_revue, 500, 256), 'i_bouteille': (i_bouteille, 1500, 256),
          'b_socle': (b_socle, 260, 512), 'b_chaine': (b_chaine, 200, 512), 'b_bandeau': (b_bandeau, 90, 256), 'b_balcon': (b_balcon, 2600, 512), 'b_souche': (b_souche, 700, 512),
          's_literie': (s_literie, 1200, 512), 's_presse': (s_presse, 3000, 1024), 's_grille': (s_grille, 3000, 1024), 's_respirateur': (s_respirateur, 3000, 1024), 's_lutrin': (s_lutrin, 3000, 1024), 's_trone': (s_trone, 3000, 1024),

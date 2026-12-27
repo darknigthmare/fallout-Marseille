@@ -99,3 +99,13 @@ Au repos, `v080Stand` remplace la garde fléchie du clip d'attente : appui sur u
 - `build_trees.py` : le pin a des grappes plus fines, coupées le long des rameaux.
 - `23l_humans.js` : le corps suit mieux le prénom et le titre (Maëlys, Inès, Manon, Docteure… ; Yacine, Sofiane).
 - Capture : `verification/modeles-textures/calanques.jpg`.
+
+## Quais des camps, relief et goélands
+
+- `35_dry_feet.js` : les camps bâtis dans un bassin reposent sur un terre-plein au ras de l'eau ; leurs occupants y
+  restent. Les personnages isolés dans l'eau rejoignent le rivage.
+- `23d_relief.js`, `36_relief.js` : les falaises posées dans le terrain (Marseille, Garlaban, Calanques, Mugel, île
+  Verte) gardent leur emprise d'origine et sont solides ; les massifs de fond ne débordent plus sur le terrain. Points
+  d'intérêt, personnages et ennemis restent accessibles. Le relief relevé par l'IGN n'est pas concerné.
+- `37_gulls.js`, modèles `goeland_a/b/c` : cinq goélands planent et battent des ailes, à la place de pavés blancs.
+- Captures : `verification/modeles-textures/relief_quais.jpg`, `goelands.jpg`.

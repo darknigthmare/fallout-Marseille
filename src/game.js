@@ -19584,6 +19584,23 @@ class V060Ground{
   this.revision=S.revision;const[n,f]=this.levels;return{uZoneN:n.tex[0],uMarkN:n.tex[1],uZoneF:f.tex[0],uMarkF:f.tex[1],uZoneSpan:[n.span,f.span],uZoneAt:[n.at[0]-cam[0],n.at[1]-cam[2],f.at[0]-cam[0],f.at[1]-cam[2]]};}
 }
 
+/* Relief des lieux d'instance : une falaise posée dans le terrain garde son emprise et devient solide ;
+   un massif de fond recule jusqu'à ne plus déborder sur le terrain. Aucun relief relevé n'est concerné. */
+const MistralRelief=(()=>{
+ const inner=(d,b)=>{const cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2;return Math.max(Math.abs(d.pos[0]-cx)/((b[1]-b[0])/2),Math.abs(d.pos[2]-cz)/((b[3]-b[2])/2))<.8;};
+ function covers(x,z,r,rot,b){const c=Math.cos(rot),t=Math.sin(rot);for(let X=b[0];X<=b[1];X+=3)for(let Z=b[2];Z<=b[3];Z+=3){const dx=X-x,dz=Z-z;if(Math.abs((dx*c-dz*t)/r.sx)<.47&&Math.abs((dx*t+dz*c)/r.sz)<.47)return true;}return false;}
+ function fit(d,b){const q=d.scale,r={x:d.pos[0],z:d.pos[2],sx:q[0]*3.1,sz:q[2]*1.15};if(!b)return r;
+  if(inner(d,b)){r.sx=q[0];r.sz=q[2];r.inner=true;return r;}
+  const x=r.x-(b[0]+b[1])/2,z=r.z-(b[2]+b[3])/2,l=Math.hypot(x,z)||1;for(let k=0;k<40&&covers(r.x,r.z,r,d.rotY||0,b);k++){r.x+=x/l*3;r.z+=z/l*3;}return r;}
+ /* Emprise solide d'une falaise en cellules de 2 m fusionnées par rangée ; les abords des points d'intérêt restent ouverts. */
+ function solid(d,keep,cell=2,clear=3){const out=[],a=d.scale[0]*.36,c=d.scale[2]*.36,[x0,,z0]=d.pos;
+  // Point enfermé dans la falaise : un passage droit le relie au bord le plus proche.
+  keep=keep.flatMap(p=>{const u=p[0]-x0,v=p[2]-z0,l=Math.hypot(u,v),k=[p];if((u/a)**2+(v/c)**2>=1)return k;const i=l>.1?u/l:0,j=l>.1?v/l:1;for(let s=2;s<=2*Math.max(a,c);s+=2)k.push([p[0]+i*s,0,p[2]+j*s]);return k;});
+  for(let z=-c;z<c;z+=cell){let from=null;for(let x=-a;x<=a+cell;x+=cell){const u=x+cell/2,v=z+cell/2,X=x0+u,Z=z0+v,on=x<a&&(u/a)**2+(v/c)**2<1&&!keep.some(p=>Math.abs(p[0]-X)<clear+cell/2&&Math.abs(p[2]-Z)<clear+cell/2);if(on&&from===null)from=x;if(!on&&from!==null){out.push([x0+(from+x)/2,z0+v,x-from,cell]);from=null;}}}return out;}
+ return{fit,solid,inner};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralRelief;
+
 /* Modèles sculptés à l'exécution : champs de distance → maillage continu → squelette.
    Aucun modèle importé. Les assemblages d'origine restent la référence des zones de
    tir, des collisions et du rendu historique ; seule l'image change ici. */
@@ -20074,7 +20091,7 @@ class V061Models{
   this.data=new Float32Array(V061_SLOTS*4*V061_ROWS*4);this.bones=pipe.tex2D(V061_SLOTS*4,V061_ROWS,gl.RGBA32F,gl.NEAREST);
   this.cube=r.createMesh(v061BevelCube());this.cyl=[r.createMesh(v061BevelCylinder(28)),r.createMesh(v061BevelCylinder(14))];this.cube.bevel=true;this.cyl.forEach(m=>m.bevel=true);
   this.kinds={leaf:[L('leaf',18,26),L('leaf',10,14),L('leaf',6,8)],conifer:[L('conifer',32,28),L('conifer',16,14),L('conifer',8,8)],rock:[L('rock',16,22),L('rock',9,12),L('rock',5,7)],...Object.fromEntries([1,2,3].map(k=>['mount'+k,[[150,44],[90,28],[44,14]].map(([x,z])=>r.createMesh(v063Ridge(x,z,k*3.7)))]))};}
- scan(){const l=world?.staticDraws;if(!l||this.scanned===l&&this.seen===l.length)return;this.scanned=l;this.seen=l.length;for(const d of l)if(d.v061Kind===undefined){d.v061Kind=v061Classify(d);if(d.v061Kind==='mount'){const q=d.scale,h=q[1]*.64,k=1+Math.abs(Math.round(d.pos[0]*7+d.pos[2]*3))%3;d.v063Ridge={mesh:'cone',v061Kind:'mount'+k,color:d.color,rotY:d.rotY||0,scale:[q[0]*3.1,h,q[2]*1.15],pos:[d.pos[0],d.pos[1]-q[1]/2+h/2-.4,d.pos[2]]};}}}
+ scan(){const l=world?.staticDraws;if(!l||this.scanned===l&&this.seen===l.length)return;this.scanned=l;this.seen=l.length;for(const d of l)if(d.v061Kind===undefined){d.v061Kind=v061Classify(d);if(d.v061Kind==='mount'){const q=d.scale,h=q[1]*.64,k=1+Math.abs(Math.round(d.pos[0]*7+d.pos[2]*3))%3,r=MistralRelief.fit(d,world.v046?null:world.bounds);d.v063Ridge={mesh:'cone',v061Kind:'mount'+k,color:d.color,rotY:d.rotY||0,scale:[r.sx,h,r.sz],pos:[r.x,d.pos[1]-q[1]/2+h/2-.4,r.z]};}}}
  key(t){return t.plan?'espèce:'+t.species:t.kind==='auto'?'auto:'+t.type+':'+t.boss+':'+t.pieces.map(d=>d.mesh[0]+d.mesh[1]).join(''):t.kind+(MistralSculpt.BEASTS[t.kind]||MistralSculpt.BUGS[t.kind]||t.kind==='titan'?'':':'+t.variant+(t.gear?':'+t.gear:''));}
  want(t){const k=this.key(t);let r=this.rigs.get(k);if(r){this.rigs.delete(k);this.rigs.set(k,r);r.used=this.pipe.frame;return r;}
   const S=MistralSculpt,job={kind:t.kind,variant:t.variant,plan:t.plan,look:t.look,gear:t.gear,pos:t.pos,yaw:t.yaw,pieces:t.pieces?.map(d=>({mesh:d.mesh,pos:d.pos,scale:d.scale,rotY:d.rotY,emissive:d.emissive,alpha:d.alpha}))},rig=S.rigOf(job);r={rig,job,key:k,gpu:[],at:0,used:this.pipe.frame,ready:!rig.meshes.length&&'vide'};if(rig.meshes.reduce((n,m)=>n+m.shapes.length,0)>V061_SLOTS)r.ready='vide';this.rigs.set(k,r);
@@ -23376,25 +23393,63 @@ const V092=(()=>{
 {const base=buildWorld;buildWorld=function(){return V092.dress(base(...arguments));};}
 if(typeof module!=='undefined')module.exports={V092};
 
-/* Personnages placés dans un bassin : ramenés au point sec et libre le plus proche ; arbres en pleine mer retirés.
+/* Camps bâtis dans un bassin : un terre-plein passe dessous. Personnage isolé dans l'eau : ramené au point sec et
+   libre le plus proche. Arbres en pleine mer : retirés.
    Appliqué à chaque construction du lieu, sans tirage : la place est la même à chaque visite. */
 const MistralDryFeet=(()=>{
  const over=(d,x,z,m=0)=>Math.abs(x-d.pos[0])<d.scale[0]/2+m&&Math.abs(z-d.pos[2])<d.scale[2]/2+m,top=d=>d.pos[1]+d.scale[1]/2;
  /* Dans l'eau : aucun ponton ni quai entre la surface et les pieds. */
  const wet=(p,pools,solids)=>pools.some(d=>over(d,p[0],p[2])&&Math.abs(p[1]-top(d))<.6&&!solids.some(e=>over(e,p[0],p[2])&&top(e)>=top(d)-.02&&top(e)<p[1]+.5));
  function find(p,pools,free,reach=30){for(let r=.8;r<=reach;r+=.8)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=p[0]+Math.cos(a)*r,z=p[2]+Math.sin(a)*r;if(!pools.some(d=>over(d,x,z,1.2))&&free(x,z))return[x,z];}return null;}
- return{wet,find};
+ /* Dalles de 4 m sous les points donnés, regroupées en rectangles sans recouvrement, dans les limites du bassin. */
+ function quays(points,pool,cell=4){const x0=pool.pos[0]-pool.scale[0]/2,z0=pool.pos[2]-pool.scale[2]/2,nx=Math.ceil(pool.scale[0]/cell),nz=Math.ceil(pool.scale[2]/cell),on=new Set(),out=[];
+  for(const p of points){if(!over(pool,p[0],p[2]))continue;const i=Math.floor((p[0]-x0)/cell),j=Math.floor((p[2]-z0)/cell);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(i+a>=0&&j+b>=0&&i+a<nx&&j+b<nz)on.add((j+b)*nx+i+a);}
+  for(const k of[...on].sort((a,b)=>a-b)){if(!on.has(k))continue;const i=k%nx,j=(k-i)/nx;let w=1,h=1;while(i+w<nx&&on.has(k+w))w++;
+   for(;j+h<nz;h++){let full=true;for(let a=0;a<w;a++)full=full&&on.has(k+h*nx+a);if(!full)break;}
+   for(let b=0;b<h;b++)for(let a=0;a<w;a++)on.delete(k+b*nx+a);
+   const X=x0+i*cell,Z=z0+j*cell,W=Math.min(w*cell,pool.scale[0]-i*cell),H=Math.min(h*cell,pool.scale[2]-j*cell);out.push([X+W/2,Z+H/2,W,H]);}
+  return out;}
+ return{wet,find,quays};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralDryFeet;
 if(typeof window!=='undefined'&&typeof buildWorld==='function'){
  const build=buildWorld;buildWorld=function(...a){const w=build.apply(this,a);if(!w?.npcs||w.v046||w.vehicleMode||w.isShelter)return w;
   const pools=w.staticDraws.filter(d=>v077Pool(d));if(!pools.length)return w;const solids=w.staticDraws.filter(d=>(d.mesh||'cube')==='cube'&&!pools.includes(d)&&d.scale),b=w.bounds;
+  // Le bâti et le mobilier des camps ; bouées, barques, rochers et plantes restent à l'eau.
+  const built=w.staticDraws.map(d=>d.v080).filter((t,i,l)=>t&&l.indexOf(t)===i).flatMap(t=>t.list).filter(p=>/^(z_mur|z_maison|z_lot|bench|sacks|palette|barrel|firepit|couchettes|shelf|compressor|kiosque|charrette|benne|b_socle|peche|casiers|crate|carton)/.test(p.asset)&&MistralDryFeet.wet([p.pos[0],p.pos[1]<1?0:9,p.pos[2]],pools,solids)).map(p=>p.pos);
+  if(built.length)for(const q of pools){const top=q.pos[1]+q.scale[1]/2;for(const[x,z,a,c]of MistralDryFeet.quays(built,q)){addBox(w,[x,top-.12,z],[a,.34,c],COLORS.concrete);solids.push(w.staticDraws[w.staticDraws.length-1]);}}
   // Arbres d'habillage semés en pleine mer : retirés, ils n'ont pas de collision.
   const drowned=new Set(w.staticDraws.map(d=>d.v080).filter(t=>t&&!t.keep&&t.list.every(p=>p.asset.startsWith('tree_')&&MistralDryFeet.wet([p.pos[0],p.pos[1]+.05,p.pos[2]],pools,solids))));if(drowned.size)w.staticDraws=w.staticDraws.filter(d=>!drowned.has(d.v080));
   for(const n of w.npcs){if(!MistralDryFeet.wet(n.pos,pools,solids))continue;
    const at=MistralDryFeet.find(n.pos,pools,(x,z)=>(!b||x>b[0]+3&&x<b[1]-3&&z>b[2]+3&&z<b[3]-3)&&Math.abs(detailGround(w,x,z)-n.pos[1])<.7&&!(w.colliders||[]).some(c=>x>c.minX-.7&&x<c.maxX+.7&&z>c.minZ-.7&&z<c.maxZ+.7&&(c.maxY??9)>.3)&&!w.npcs.some(o=>o!==n&&Math.hypot(o.pos[0]-x,o.pos[2]-z)<1.6));
    if(at){const y=detailGround(w,at[0],at[1]);n.pos=[at[0],y,at[1]];n.home=n.pos.slice();}}
   return w;};
+}
+
+/* Falaises solides : appliqué à chaque construction du lieu, après tous les personnages et objets. */
+if(typeof window!=='undefined'&&typeof buildWorld==='function'){
+ const build=buildWorld;buildWorld=function(...a){const w=build.apply(this,a);if(!w?.staticDraws||w.v046||w.vehicleMode||w.isShelter||w.indoor||!w.bounds)return w;
+  const cliffs=w.staticDraws.filter(d=>v061Classify(d)==='mount'&&MistralRelief.inner(d,w.bounds));if(!cliffs.length)return w;
+  const keep=[w.spawn,...['npcs','enemies','interactables','loot','subzones','gates'].flatMap(k=>(w[k]||[]).flatMap(o=>[o.pos,o.home,...(Array.isArray(o.route)?o.route:[])]))];
+  if(state?.player?.zone===w.id)keep.push(state.player.pos);
+  const points=keep.filter(p=>Array.isArray(p)&&p.length>2);
+  for(const d of cliffs)for(const[x,z,sx,sz]of MistralRelief.solid(d,points))addCollider(w,x,z,sx,sz,{maxY:d.pos[1]+d.scale[1]*.1});
+  return w;};
+}
+
+/* Goélands en vol au-dessus des lieux maritimes : planent, puis battent des ailes par séries. Décor seul, sans collision. */
+const MistralGulls=(()=>{
+ const TAU=Math.PI*2,BEAT=['goeland_b','goeland_a','goeland_b','goeland_c'];
+ /* Position, cap et pose du goéland i au temps t. Le cap suit la trajectoire. */
+ function at(a,i,t,calm=false){const b=a.base||[0,8,0],ph=a.phase||0,dir=i%2?-1:1,g=dir*t*(.20-.014*i)+ph+i*TAU/5,r=19+i*6.5,vx=Math.cos(g)*dir,vz=-Math.sin(g)*dir,k=(t*.9+ph*3+i*1.7)%7;
+  return{pos:[b[0]+Math.sin(g)*r,b[1]+i*1.1+Math.sin(g*2+i)*2.3,b[2]+Math.cos(g)*r],yaw:Math.atan2(-vx,-vz),asset:!calm&&k<2?BEAT[Math.floor(k*10)%4]:'goeland_b'};}
+ return{at,COUNT:5};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MistralGulls;
+if(typeof window!=='undefined'&&typeof ambientDetailParts==='function'){
+ const base=ambientDetailParts;ambientDetailParts=function(draws,a,t){const at=draws.length;base(draws,a,t);if(a.type!=='gulls'||draws.length===at)return;
+  const list=[];for(let i=0;i<MistralGulls.COUNT;i++){const g=MistralGulls.at(a,i,t,!!settings.reduceMotion);list.push(v080At(...g.pos,g.yaw,0,0,0,g.asset,1.05));}
+  const tag={list,keep:false,frame:-1,ok:false};for(let i=at;i<draws.length;i++)draws[i].v080=tag;};
 }
 
 init();
