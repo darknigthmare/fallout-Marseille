@@ -42,7 +42,7 @@ globalThis.window=globalThis;window.__MISTRAL_DEBUG={};
 `;
  harness+=core.slice(core.indexOf('function computeDerived()'),core.indexOf('\nfunction saveGame(',core.indexOf('function computeDerived()')));
  harness+=core.slice(core.indexOf('function addPart('),core.indexOf('function addFloorZone('));
- for(const name of['v017PointInPoly','v017PointSegDist','v017ColliderHit','addInteract'])harness+='\n'+core.split('\n').find(line=>line.startsWith('function '+name+'('));
+ for(const name of['v017PointInPoly','v017PointSegDist','v017ColliderHit','waterBasin','addInteract'])harness+='\n'+core.split('\n').find(line=>line.startsWith('function '+name+'('));
  harness+='\n'+core.split('\n').filter(line=>line.startsWith('function collidesAt(')).at(-1);
  harness+='\n'+barter.split('\n').find(line=>line.startsWith('function v026TradeReady('));harness+='\n'+barter.split('\n').find(line=>line.startsWith('buyTradeItem=function'));const selling=barter.indexOf('sellTradeItem=function');harness+='\n'+barter.slice(selling,barter.indexOf('\n};',selling)+4);
  vm.runInContext(harness,c);vm.runInContext(script,c,{filename:'12_iconic_ecosystem.js'});vm.runInContext('v053IconicAfterInit();globalThis.d=window.__MISTRAL_DEBUG;',c);

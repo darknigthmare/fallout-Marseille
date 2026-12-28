@@ -58,15 +58,15 @@ with sync_playwright() as pw:
    d=ev('(id)=>__C71_QA.near(id)',id);print('NEAR',id,d,flush=True);check('reachable E interaction '+id,d['selected']==(expected or 'c71:'+id) and not d['collision'] and d['los']);page.keyboard.press('e')
   port=ev('__C71_QA.setup()');check('actual Font de Mai identity retained',port['site']=='v042-garlaban-caravan-01');old=ev('__C71_QA.info().old');page.keyboard.press('e');choose('Vigies · Le faux midi');check('failed entry save preserves departure',ev('__C71_QA.failEntry()'));choose('Rejoindre le relais')
   check('dedicated scene with three native targetable creatures',ev('__C71_QA.info().local') and len(ev('__C71_QA.info().enemies'))==3)
-  ev('__MISTRAL_DEBUG.v071CigalesOpen()');check('field journal accessible','Le faux midi' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px no page-wide overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+  ev('__MISTRAL_DEBUG.v071CigalesOpen()');check('field journal accessible','Le faux midi' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-carnet.png'));page.set_viewport_size({'width':390,'height':844});check('390px no page-wide overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
   go('sortie');check('early exit restores exact retained Font de Mai',ev('__LYS_QA.atOrigin()'));ev('__LYS_QA.focusPort()');page.keyboard.press('e');choose('Vigies · Le faux midi');choose('Rejoindre le relais')
-  ev('__C71_QA.render()');page.screenshot(path=str(a.output/'03-relais.png'));ev('__C71_QA.render("insect")');page.screenshot(path=str(a.output/'04-cymbalier.png'))
+  ev('__C71_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-relais.png'));ev('__C71_QA.render("insect")');page.screenshot(timeout=45_000,path=str(a.output/'04-cymbalier.png'))
   go('aline','npc:c71:aline');choose('Chercher la cause');choose('Revenir.')
   for id in ['mue','signal']:go(id);choose('Consigner cette observation');choose('Revenir.')
   check('two observations retained',len(ev('__C71_QA.info().ledger.notes'))==2);start=ev('__C71_QA.snapshot()')
   rig=ev('__C71_QA.rig()');check('real regional target groups, not humanoid placeholder',any(p['label']=='TYMBAL' for p in rig) and any(p['label']=='AILE GAUCHE' for p in rig) and len(rig)>=8)
   pulse=ev('__C71_QA.threat("hit")');check('telegraphed crissement actually damages HP and AP',pulse['announced'] and pulse['after']['hp']<pulse['before']['hp'] and pulse['after']['ap']<pulse['before']['ap'])
-  check('new pulse has visible warning before discharge',ev('__C71_QA.threaten()'));ev('__C71_QA.render("insect")');page.screenshot(path=str(a.output/'05-crissement.png'))
+  check('new pulse has visible warning before discharge',ev('__C71_QA.threaten()'));ev('__C71_QA.render("insect")');page.screenshot(timeout=45_000,path=str(a.output/'05-crissement.png'))
   for kind in ['dodge','wall','distance']:
    r=ev('(kind)=>__C71_QA.threat(kind)',kind);check('crissement avoidable by '+kind,r['announced'] and r['after']==r['before'])
   r=ev('__C71_QA.threat("menu")');check('menus stop windup and damage',r['after']==r['before'] and r['wind']);ev('(s)=>__C71_QA.restore(s)',start)
@@ -95,5 +95,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Real authored scene, existing cicada rig, native E/dialogue/shooting/hitboxes/collisions, custom encounter FSM and original save routines. Scripted guide/aim positions; synthetic Font de Mai relay; isolated MemoryStorage, software renderer. No real IGN traversal or human campaign.'}
   (a.output/'CIGALES_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__C71_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__C71_QA?.info()'),flush=True);raise
  finally:browser.close()

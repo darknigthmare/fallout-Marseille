@@ -70,8 +70,8 @@ with sync_playwright() as pw:
   page.set_content(shim+html,wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v066VoisinsInfo');page.evaluate('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(2200)
   locked=page.evaluate('__V66_QA.setup(false)');check('no festive props before notarial closure',locked['props']==0)
   start=page.evaluate('__V66_QA.setup(true)');old=start['old'];homes=start['npcs'];check('local props created once without extra people',start['props']>40 and len(start['npcs'])==5 and not start['staged'])
-  page.evaluate('__MISTRAL_DEBUG.v066VoisinsOpen()');check('Pip-Boy fête chapter accessible','La fête des voisins' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-carnet-desktop.png'))
-  page.set_viewport_size({'width':390,'height':844});check('390px viewport no global horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__V66_QA.close()')
+  page.evaluate('__MISTRAL_DEBUG.v066VoisinsOpen()');check('Pip-Boy fête chapter accessible','La fête des voisins' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-carnet-desktop.png'))
+  page.set_viewport_size({'width':390,'height':844});check('390px viewport no global horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__V66_QA.close()')
   def choose(text):
    print('CLICK',text,flush=True);page.locator('#dialogueChoices button').filter(has_text=text).click()
   def go(id,expected):
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
   for id,text in [('source','Choisir : Micro'),('sortie','Choisir : Haut-parleurs'),('niveau','Choisir : Limiteur')]:
    go(id,'v66:'+id);choose(text);choose('Revenir.')
   go('console','v66:console');choose('Tester les trois réglages');choose('Revenir.');check('manual physical wiring secures only local limited audio',page.evaluate('__V66_QA.info().ledger.sound')=='limitee')
-  page.evaluate('__V66_QA.render("console")');page.screenshot(path=str(a.output/'03-sonorisation.png'))
+  page.evaluate('__V66_QA.render("console")');page.screenshot(timeout=45_000,path=str(a.output/'03-sonorisation.png'))
   prepared=page.evaluate('__V66_QA.snapshot()')
   # Collision route visits upper level without crossing the table footprint.
   path=[[0,1.65,25],[18,1.65,24],[18,1.65,9],[0,4.85,0],[-18,4.85,-8],[-18,4.85,-24],[10,8.05,-24],[10,8.05,-28]]
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
   choose('Confirmer la mise en place');check('same five actors staged on terrace, not duplicated',len(page.evaluate('__V66_QA.info().staged'))==5 and len(page.evaluate('__V66_QA.info().npcs'))==5)
   check('stale setup confirmation cannot replay action',page.evaluate('__V66_QA.stale()'))
   check('four portions and pennants visible on shared table',page.evaluate('__V66_QA.info().food')==4 and page.evaluate('__V66_QA.info().pennants')==11)
-  page.evaluate('__V66_QA.render()');page.screenshot(path=str(a.output/'04-table-et-voisins.png'))
+  page.evaluate('__V66_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'04-table-et-voisins.png'))
   guest('karim');choose('Servir sa portion');choose('Rendre l’origine');choose('Revenir.')
   check('one physical dish removed and answer preserved',page.evaluate('__V66_QA.info().food')==3 and page.evaluate('__V66_QA.info().ledger.answers.karim')=='comptes')
   restored=page.evaluate('__V66_QA.reload()');check('mid-service reload restores staging, portion and answer',len(restored['staged'])==5 and restored['food']==3 and restored['ledger']['answers']['karim']=='comptes')
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
   for who in ['lucie','nadia','salome']:
    guest(who);choose('Servir sa portion')
    if who=='salome':
-    check('Salomé still recalls her old exclusion','exclu du vote' in page.locator('#dialogueLine').inner_text());choose('Dire publiquement');page.screenshot(path=str(a.output/'05-salome-et-reserves.png'))
+    check('Salomé still recalls her old exclusion','exclu du vote' in page.locator('#dialogueLine').inner_text());choose('Dire publiquement');page.screenshot(timeout=45_000,path=str(a.output/'05-salome-et-reserves.png'))
    choose('Revenir.')
   guest('josiane');caps=page.evaluate('__V66_QA.info().caps');choose('Terminer la soirée')
   final=page.evaluate('__V66_QA.info()');check('shared-table outcome and exact one-time thirty capsules',final['ledger']['outcome']=='table_ouverte' and final['caps']==caps+30)
@@ -143,5 +143,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Actual authored Radieuse, existing NPCs staged/restored, E interaction, real buttons, inventory and isolated MemoryStorage. Prerequisites via original reducers; scripted positioning plus explicit native collision route. Native portal round-trip uses a synthetic retained exterior. Software renderer; not a full human campaign or IGN exterior traversal.'}
   (a.output/'VOISINS_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__V66_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__V66_QA?.info()'),flush=True);raise
  finally:browser.close()

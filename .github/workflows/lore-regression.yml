@@ -53,14 +53,31 @@ jobs:
           node --test tests/expansion/creature_coats.cjs
           node --test tests/expansion/port_icons.cjs
           node --test tests/expansion/pack_beast.cjs
+          node --test tests/expansion/machines.cjs
+          node --test tests/expansion/vehicles.cjs
+          node --test tests/expansion/two_eras.cjs
+          node --test tests/expansion/measured_roofs.cjs
+          node --test tests/expansion/power_frame.cjs
+          node --test tests/expansion/shipyard.cjs
+          node --test tests/expansion/skyline.cjs
+          node --test tests/expansion/banners.cjs
           node --test tests/expansion/sieges.cjs
+          node --test tests/expansion/network_war.cjs
+          node --test tests/expansion/stable_places.cjs
+          node --test tests/expansion/sea_operations.cjs
+          node --test tests/expansion/rail_line.cjs
           python tests/expansion/next_gen_browser.py
           python tests/expansion/fps_view_browser.py
           python tests/expansion/materials_finishes_browser.py
           python tests/expansion/textured_models_browser.py
           python tests/expansion/port_icons_browser.py
           python tests/expansion/pack_beast_browser.py
+          python tests/expansion/vehicles_browser.py
           python tests/expansion/sieges_browser.py
+          python tests/expansion/network_war_browser.py
+          python tests/expansion/stable_places_browser.py
+          python tests/expansion/sea_operations_browser.py
+          python tests/expansion/rail_line_browser.py
 
       - name: Rapports et captures y compris en cas d echec
         if: always()

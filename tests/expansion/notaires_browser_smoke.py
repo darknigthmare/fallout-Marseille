@@ -60,13 +60,13 @@ with sync_playwright() as pw:
   locked=page.evaluate('__N65_QA.setup(false)');check('no notary before Mutuelle receipt is delivered',locked['notaries']==0)
   start=page.evaluate('__N65_QA.setup(true)');check('one new notary after correct prerequisite',start['notaries']==1)
   old=start['old'];page.evaluate('__MISTRAL_DEBUG.v065NotairesOpen()');check('dedicated Pip-Boy chapter','Les clés ne font pas un titre' in page.locator('#pipboy').inner_text())
-  page.screenshot(path=str(a.output/'01-notaires-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('390px viewport has no page-wide overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-notaires-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__N65_QA.close()')
+  page.screenshot(timeout=45_000,path=str(a.output/'01-notaires-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('390px viewport has no page-wide overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-notaires-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__N65_QA.close()')
   def choose(text):
    print('CLICK',text,flush=True);page.locator('#dialogueChoices button').filter(has_text=text).click()
   def go(id,expected):
    data=page.evaluate('(id)=>__N65_QA.near(id)',id);print('NEAR',id,data,flush=True);check('reachable E interaction '+id,data['selected']==expected and not data['collision'] and data['los']);page.keyboard.press('e')
   go('notaire','npc:n65:notaire');choose('Ouvrir');check('accepted by real NPC button',page.evaluate('__N65_QA.info().ledger.opened'));choose('Revenir.')
-  page.evaluate('__N65_QA.render()');page.screenshot(path=str(a.output/'03-notaire-hall.png'))
+  page.evaluate('__N65_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-notaire-hall.png'))
   go('desk','n65:desk');choose('Conserver une copie');choose('Revenir.')
   go('registre','r63:registre');check('original equipment and Mutuelle topics preserved',page.locator('#dialogueChoices button').filter(has_text='Mutuelle ·').count()==1);choose('Notaires ·');choose('Conserver une copie');choose('Revenir.')
   go('assurance','m64:dossier');choose('Notaires ·');choose('Conserver une copie');choose('Revenir.')
@@ -81,11 +81,11 @@ with sync_playwright() as pw:
   check('dials retain 76 48 86',page.evaluate('__N65_QA.info().ledger.dials')==['76','48','86'])
   fail=page.evaluate('__N65_QA.fail("unseal","sequence")');check('failed save leaves door closed and inventory unchanged',not fail['result'] and fail['same'] and page.evaluate('__N65_QA.info().door')==1)
   choose('Respecter l’ordre');check('cabinet door collision removed and original visible',page.evaluate('__N65_QA.info().door')==0 and page.evaluate('__N65_QA.info().paper')==1)
-  choose('Revenir.');page.evaluate('__N65_QA.render("vault")');page.screenshot(path=str(a.output/'04-coffre-ouvert.png'))
+  choose('Revenir.');page.evaluate('__N65_QA.render("vault")');page.screenshot(timeout=45_000,path=str(a.output/'04-coffre-ouvert.png'))
   reopened=page.evaluate('__N65_QA.reload()');check('reload before pickup preserves open cabinet and paper',reopened['door']==0 and reopened['paper']==1 and not reopened['ledger']['original'])
   go('vault','n65:vault');choose('Prélever la minute');check('pickup removes physical original without creating saleable item',page.evaluate('__N65_QA.info().paper')==0 and page.evaluate('__N65_QA.info().ledger.original'));choose('Revenir.')
   before_decision=page.evaluate('__N65_QA.snapshot()')
-  go('notaire','npc:n65:notaire');choose('Examiner : Convention');check('confirmation retains original roof exclusion','exclu du scrutin' in page.locator('#dialogueLine').inner_text());page.screenshot(path=str(a.output/'05-convention-et-exclusion.png'))
+  go('notaire','npc:n65:notaire');choose('Examiner : Convention');check('confirmation retains original roof exclusion','exclu du scrutin' in page.locator('#dialogueLine').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'05-convention-et-exclusion.png'))
   page.evaluate('__N65_QA.remember()');failed=page.evaluate('__N65_QA.fail("decide","usage")');check('failed decision write changes no old source or new ledger',not failed['result'] and failed['same']);choose('Confirmer');check('stale confirmation rejected',page.evaluate('__N65_QA.stale()'));choose('Revenir.')
   check('insurance and prior vote untouched after new usage agreement',page.evaluate('__N65_QA.info().old')==old)
   for who in ['salome','josiane']:
@@ -105,5 +105,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Actual Radieuse interior, models, dialogue buttons, E inputs, save/load, visuals and collisions. Prerequisites through real quest reducers, scripted positions, isolated MemoryStorage. Software renderer; no human full-campaign or real IGN exterior validation.'}
   (a.output/'NOTAIRES_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__N65_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__N65_QA?.info()'),flush=True);raise
  finally:browser.close()

@@ -21,7 +21,7 @@ import math
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-BBOX = [43.125, 5.2287, 43.3911, 5.735]  # south, west, north, east: every game region
+BBOX = [43.12, 5.2287, 43.4403, 5.7663]  # south, west, north, east: every game region
 ZOOM = 14
 POINTS = {
     ('natural', 'tree'): 'tree', ('highway', 'street_lamp'): 'lamp', ('highway', 'crossing'): 'crossing',

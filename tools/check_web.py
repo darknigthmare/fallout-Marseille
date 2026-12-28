@@ -41,7 +41,7 @@ def main():
         origin = args.base_url.rstrip('/')
         # Cover every runtime map family, including a real nonempty PBF and a
         # large native terrain tile. Check decoded bytes against the manifest.
-        families = ('france-vector/', 'cadastre/', 'terrain/', 'enrichment/', 'city/', 'precise/')
+        families = ('france-vector/', 'cadastre/', 'terrain/', 'enrichment/', 'city/', 'region/', 'precise/')
         selected = [max((name for name in expected if ('data/map_pack/' + family) in name
                          and rows[name]['bytes'] > 200 and not name.endswith('.empty.json')),
                         key=lambda name: rows[name]['bytes']) for family in families]

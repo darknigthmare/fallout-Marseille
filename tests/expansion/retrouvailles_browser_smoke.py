@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         choose('Remettre en main propre')
         check('Éloi recognises his bent key','dent tordue' in page.locator('#dialogueLine').inner_text())
         check('stale handoff callback is harmless',ev('__OWNERS_QA.stale()'))
-        page.screenshot(path=str(a.output/'01-eloi-clef.png'));choose('Revenir.')
+        page.screenshot(timeout=45_000,path=str(a.output/'01-eloi-clef.png'));choose('Revenir.')
         ev('__G73_QA.run("return","bague")');owner('bague');choose('Passer depuis le comptoir')
         check('Mina recognises her private engraving','marque à l’intérieur' in page.locator('#dialogueLine').inner_text());choose('Revenir.')
         owner('sifflet');choose('Remettre en main propre')
@@ -88,10 +88,10 @@ with sync_playwright() as pw:
             owner(key);check('no repeat handoff '+key,page.locator('#dialogueChoices button').filter(has_text='en main propre').count()==0);choose('Revenir.')
         ev('__MISTRAL_DEBUG.v073GabiansOpen()')
         check('Pip-Boy names the actual recipients',all('remis à '+n in page.locator('#pipboy').inner_text() for n in ['Éloi','Mina','Rachid']))
-        page.screenshot(path=str(a.output/'02-carnet-restitutions.png'));page.set_viewport_size({'width':390,'height':844})
+        page.screenshot(timeout=45_000,path=str(a.output/'02-carnet-restitutions.png'));page.set_viewport_size({'width':390,'height':844})
         check('390px journal without horizontal overflow',ev('document.documentElement.scrollWidth<=innerWidth'))
-        page.screenshot(path=str(a.output/'03-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
-        ev('__OWNERS_QA.render()');page.screenshot(path=str(a.output/'04-proprietaires-comptoir.png'))
+        page.screenshot(timeout=45_000,path=str(a.output/'03-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+        ev('__OWNERS_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'04-proprietaires-comptoir.png'))
         # Upgrade a previously completed save, then play the optional epilogue.
         ev('(s)=>__G73_QA.restore(s)',initial)
         for key in ['clef','bague','sifflet']:ev('(k)=>__G73_QA.run("return",k)',key)
@@ -107,5 +107,5 @@ with sync_playwright() as pw:
         (a.output/'RETROUVAILLES_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
         print(json.dumps(report,ensure_ascii=False,indent=2))
     except Exception:
-        page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__OWNERS_QA?.info()'),flush=True);raise
+        page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__OWNERS_QA?.info()'),flush=True);raise
     finally:browser.close()

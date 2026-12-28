@@ -58,8 +58,8 @@ with sync_playwright() as pw:
    page.evaluate('__LYS_QA.focusPort()');page.keyboard.press('e');choose('Passage maritime');choose('Embarquer');page.wait_for_timeout(150)
   page.keyboard.press('e');check('original representative dialogue preserved',page.locator('#dialogueChoices button').filter(has_text='Parler du secteur').count()==1);choose('Passage maritime');check('crossing advertised as narrative not navigable','sans navigation libre' in page.locator('#dialogueLine').inner_text());check('failed save cancels boarding at origin',page.evaluate('__LYS_QA.failBoard()'));choose('Embarquer')
   initial=page.evaluate('__LYS_QA.info()');check('native ferry arrival builds distinct court and four residents',initial['local'] and initial['npcs']==4)
-  page.evaluate('__MISTRAL_DEBUG.v068LysOpen()');check('Pip-Boy contains new independent chapter','La Cour du Lys' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-carnet-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('390 pixel page has no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__LYS_QA.close()')
-  page.evaluate('__LYS_QA.render()');page.screenshot(path=str(a.output/'03-cour-insulaire.png'))
+  page.evaluate('__MISTRAL_DEBUG.v068LysOpen()');check('Pip-Boy contains new independent chapter','La Cour du Lys' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-carnet-desktop.png'));page.set_viewport_size({'width':390,'height':844});check('390 pixel page has no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-carnet-mobile.png'));page.set_viewport_size({'width':1280,'height':800});page.evaluate('__LYS_QA.close()')
+  page.evaluate('__LYS_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-cour-insulaire.png'))
   go('apolline','npc:lys68:apolline');choose('Ouvrir');choose('Revenir.');check('no requirement to finish the Cité chain',page.evaluate('__LYS_QA.info().ledger.opened') and page.evaluate('__LYS_QA.info().old')==old)
   # Return is available with an unfinished audience; no exile or one-way loading.
   go('sortie');page.wait_for_timeout(100);check('early return restores exact retained departure point',page.evaluate('__LYS_QA.atOrigin()'));embark();check('return visit preserves opened audience',page.evaluate('__LYS_QA.info().ledger.opened'))
@@ -75,12 +75,12 @@ with sync_playwright() as pw:
   walk=page.evaluate('(p)=>__LYS_QA.walk(p)',[[15.5,1.65,-6],[15.5,1.65,-14],[16,1.65,-21]])[-1];check('opened archives traversable through native collision',abs(walk[2]+21)<.3)
   go('programme');choose('Conserver cette preuve');choose('Revenir.')
   stair=page.evaluate('(p)=>__LYS_QA.walk(p)',[[0,1.65,12],[0,1.65,-5],[-8,1.65,-5],[-8,1.65,-19],[-8,4.85,-23]])[-1];print('STAIR',stair,flush=True);check('royal gallery reachable without jumping',abs(stair[0]+8)<.3 and abs(stair[1]-4.85)<.2 and abs(stair[2]+23)<.3)
-  page.evaluate('__LYS_QA.render("king")');page.screenshot(path=str(a.output/'04-louis-pedagogique.png'))
+  page.evaluate('__LYS_QA.render("king")');page.screenshot(timeout=45_000,path=str(a.output/'04-louis-pedagogique.png'))
   ready=page.evaluate('__LYS_QA.snapshot()')
-  go('louis');choose('Examiner : Le musée');check('confirmation limits scope to local rule','ancienne' in page.locator('#dialogueLine').inner_text() or 'anciens votes' in page.locator('#dialogueLine').inner_text());page.screenshot(path=str(a.output/'05-reglement-local.png'));page.evaluate('__LYS_QA.remember()')
+  go('louis');choose('Examiner : Le musée');check('confirmation limits scope to local rule','ancienne' in page.locator('#dialogueLine').inner_text() or 'anciens votes' in page.locator('#dialogueLine').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'05-reglement-local.png'));page.evaluate('__LYS_QA.remember()')
   fail=page.evaluate('__LYS_QA.fail("decide","commune")');check('failed save does not remove crown or alter sources',not fail['result'] and fail['same']);choose('Confirmer');check('stale confirmation cannot reapply choice',page.evaluate('__LYS_QA.stale()'));choose('Revenir.')
   info=page.evaluate('__LYS_QA.info()');check('communal outcome visibly removes crown and displays guide',info['crown']==0 and info['guide']==1);check('previous regional and local records unchanged',info['old']==old)
-  page.evaluate('__LYS_QA.render("king")');page.screenshot(path=str(a.output/'06-louis-guide.png'))
+  page.evaluate('__LYS_QA.render("king")');page.screenshot(timeout=45_000,path=str(a.output/'06-louis-guide.png'))
   for who in ['jeanne','basile','sana']:
    go(who,'npc:lys68:'+who);choose('Présenter le règlement');choose('Revenir.')
   go('apolline','npc:lys68:apolline');caps=page.evaluate('__LYS_QA.info().caps');choose('Clore l’audience');choose('Revenir.');check('completion grants exactly fifty-five caps',page.evaluate('__LYS_QA.info().caps')==caps+55)
@@ -98,5 +98,5 @@ with sync_playwright() as pw:
   result={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':'Actual authored Cour du Lys, models, UI, E, native movement/collision, four actors, saves and visible alternatives. Two synthetic port scenes with real catalogue identities and native retained-world entry/exit. Scripted positions, isolated MemoryStorage, software renderer; no IGN sea traversal or human full campaign.'}
   (a.output/'LYS_BROWSER.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__LYS_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',page.evaluate('window.__LYS_QA?.info()'),flush=True);raise
  finally:browser.close()

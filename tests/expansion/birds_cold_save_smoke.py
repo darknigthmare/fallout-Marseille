@@ -124,7 +124,7 @@ try:
                         point=info['points']['mirette' if postal else 'nora'];caps=live['player']['caps']
                         result=page.evaluate('''(a)=>{const d=__MISTRAL_DEBUG;if(d.getMode()!=='PLAYING')d.pause();d.teleport(a.p[0],a.p[2]+2);const mode=d.getMode(),r=a.postal?d.v074PigeonsAction('finish','annonce'):d.v073GabiansAction('finish');d.pause();return{mode,result:r,caps:d.getState().player.caps};}''',{'p':point,'postal':postal})
                         check(scenario+': duplicate reward rejected in valid gameplay context',result['mode']=='PLAYING' and result['result'] is False and result['caps']==caps)
-                    page.screenshot(path=str(a.output/(scenario+'-continue.png')))
+                    page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-continue.png')))
                     runs.append({'scenario':scenario,'storage_key':saved['key'],'same_disk_profile':True,'native_continue':True,'resume_html_sha256':sha})
                 finally:context.close()
         check('no JavaScript exceptions in any cold restart',not errors)

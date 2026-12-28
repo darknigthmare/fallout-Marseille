@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  def invariant():
   s=state();return {k:s.get(k) for k in ['inventory','ammo','equipment','quest','rep','flags','v073Gabians','v074Pigeons','v076Consigne']}|{'caps':s['player']['caps']}
  def shot(name):
-  path=a.output/(name+'.png');page.screenshot(path=str(path));shots.append({'path':path.name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+  path=a.output/(name+'.png');page.screenshot(timeout=45_000,path=str(path));shots.append({'path':path.name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
  try:
   page.set_content(shim+production.decode(),wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v056FirstPersonInfo');debug('startStory');page.wait_for_function('__MISTRAL_DEBUG.getState().v035.prologue.titleSeen && document.getElementById("v35pTitle").classList.contains("hidden")')
   debug('setRenderPaused',True);debug('v047Control',{'auto':False});debug('v018LoadInstance','aubagne');safe=[0,1.65,85];debug('v018CaptureAt',safe,0,0);tick(1)

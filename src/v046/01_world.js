@@ -56,7 +56,7 @@ function v046SourceRoad(w,path,props,color,key,layerName){
  const {vertices,faces,...profile}=geometry,bounds=v017PolyBounds([path]),d={mesh:'geoSurface',pos:[bounds.cx,0,bounds.cz],scale:[1,1,1],color:layerName==='waterway'?COLORS.water:color,vertices,faces,roadPath:path.map(p=>p.slice()),roadProperties:{...props},roadWidth:geometry.width,widthAssumed:geometry.widthAssumed,elevationAssumed:geometry.elevationAssumed,sourceProfile:profile,geoTile:key,geoLayer:layerName,revision:0,alpha:1};w.staticDraws.push(d);return d;
 }
 function v046SourceBuilding(w,rings,f,key){
- const props=f.props||{},profile=MistralIntegrity.buildingProfile(props),bounds=v017PolyBounds(rings),bank=w.v047TerrainBank||V046.terrain,[lat,lon]=v015GeoUnproject(w.id,bounds.cx,bounds.cz),ground=profile.groundElevation??bank.read(lat,lon).height;
+ const props=f.props||{},profile=MistralMeasuredRoofs.apply(MistralIntegrity.buildingProfile(props),rings,props),bounds=v017PolyBounds(rings),bank=w.v047TerrainBank||V046.terrain,[lat,lon]=v015GeoUnproject(w.id,bounds.cx,bounds.cz),ground=profile.groundElevation??bank.read(lat,lon).height;
  if(ground===null){w.v050MissingGroundBuildings=(w.v050MissingGroundBuildings||0)+1;return null;}
  const roof=MistralIntegrity.roofMesh(rings,profile,ground,v018Triangulate),base=ground+profile.minHeight,height=roof?profile.eavesHeight:profile.height;
  const d=V017_PRISM_BASE(w,rings,base,height,cMix(COLORS.plaster,COLORS.limestone,(detailHash(String(f.id))%100)/150),{id:`cad:${f.id}:${MistralIntegrity.hash(rings)}`,geoTile:key,roofColor:COLORS.roof});

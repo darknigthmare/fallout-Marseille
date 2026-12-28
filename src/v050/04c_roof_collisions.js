@@ -82,7 +82,7 @@ const MistralRoofSolids=(()=>{
    return y!==null&&y<=feet+(allowStep?.72:EPS)?{id:this.id,height:y,measured:true}:null;
   }
  }
- function explicit(body,cap){const p=body?.sourceProfile;return !!(p&&cap?.geoLayer==='roof'&&p.estimated===false&&p.roofEstimated===false&&p.roofHeight>0&&Number.isFinite(p.roofDirection)&&['gabled','skillion'].includes(p.roofShape));}
+ function explicit(body,cap){const p=body?.sourceProfile;return !!(p&&cap?.geoLayer==='roof'&&p.estimated===false&&(p.roofEstimated===false||p.roofMeasuredHeights===true)&&p.roofHeight>0&&Number.isFinite(p.roofDirection)&&['gabled','skillion'].includes(p.roofShape));}
  return{EPS,face,plane,projected,rayFace,diskHeight,Solid,explicit};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralRoofSolids;

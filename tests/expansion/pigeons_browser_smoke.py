@@ -51,9 +51,9 @@ with sync_playwright() as pw:
   page.set_content(shim+html,wait_until='load');page.wait_for_function('!!window.__MISTRAL_DEBUG?.v074PigeonsInfo');ev('__MISTRAL_DEBUG.startStory()');page.wait_for_timeout(2300)
   r=ev('__P74_QA.setup()');check('existing Saint-Charles identity',r['site']=='v042-marseille-caravan-02');old=ev('__P74_QA.info().old');page.keyboard.press('e');check('old relay conversations remain',page.locator('#dialogueChoices button').filter(has_text='Parler du secteur').count()==1);choose('Poste Restante · La bonne');check('entry rollback when save refused',ev('__P74_QA.failEntry()'));choose('Rejoindre la cour')
   check('actual courtyard, three people and neutral birds',ev('__P74_QA.info().local') and ev('__P74_QA.info().npcs')==3 and ev('__P74_QA.info().enemies')==0 and len(ev('__P74_QA.info().birdDraws'))==2)
-  ev('__MISTRAL_DEBUG.v074PigeonsOpen()');check('dedicated Pip-Boy with two messages','Deux places au sec' in page.locator('#pipboy').inner_text() and 'poignée' in page.locator('#pipboy').inner_text());page.screenshot(path=str(a.output/'01-journal.png'));page.set_viewport_size({'width':390,'height':844});check('390px layout has no page overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
+  ev('__MISTRAL_DEBUG.v074PigeonsOpen()');check('dedicated Pip-Boy with two messages','Deux places au sec' in page.locator('#pipboy').inner_text() and 'poignée' in page.locator('#pipboy').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'01-journal.png'));page.set_viewport_size({'width':390,'height':844});check('390px layout has no page overflow',ev('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(timeout=45_000,path=str(a.output/'02-mobile.png'));page.set_viewport_size({'width':1280,'height':800});ev('__LYS_QA.close()')
   go('sortie');check('early exit restores exact retained exterior',ev('__LYS_QA.atOrigin()'));ev('__LYS_QA.focusPort()');page.keyboard.press('e');choose('Poste Restante · La bonne');choose('Rejoindre la cour')
-  ev('__P74_QA.render()');page.screenshot(path=str(a.output/'03-cour.png'));ev('__P74_QA.render("bird")');page.screenshot(path=str(a.output/'04-pigeon.png'))
+  ev('__P74_QA.render()');page.screenshot(timeout=45_000,path=str(a.output/'03-cour.png'));ev('__P74_QA.render("bird")');page.screenshot(timeout=45_000,path=str(a.output/'04-pigeon.png'))
   go('mirette','npc:p74:mirette');choose('Accepter');choose('Revenir.');start=ev('__P74_QA.snapshot()')
   route=ev('__LYS_QA.walk([[0,1.65,25],[20,1.65,25],[20,1.65,13],[20,1.65,-6],[21,4.85,-9]])');print('STAIRS',route,flush=True);check('native stairs climb to inhabited upper terrace',abs(route[-1][0]-21)<.3 and abs(route[-1][1]-4.85)<.2 and abs(route[-1][2]+9)<.3)
   route=ev('__LYS_QA.walk([[21,4.85,-9],[20,4.85,-6],[20,4.85,13],[20,1.65,25]])');check('native stairs descend safely',abs(route[-1][1]-1.65)<.2 and abs(route[-1][2]-25)<.3)
@@ -67,9 +67,9 @@ with sync_playwright() as pw:
   for id in ['soins','pompes']:
    go(id,'npc:p74:'+id);choose('Remettre le pli');check('recipient has a personal response '+id,'sign' in page.locator('#dialogueLine').inner_text());choose('Conserver le reçu')
   check('two physical signed receipts appear',ev('__P74_QA.info().receipts')==2);check('no mail left on source trays',ev('__P74_QA.info().envelopes')==0)
-  ready=ev('__P74_QA.snapshot()');go('mirette','npc:p74:mirette');choose('Afficher un bilan');check('confirmation forbids private addresses','Ni noms' in page.locator('#dialogueLine').inner_text());page.screenshot(path=str(a.output/'05-reponses.png'));ev('__P74_QA.remember()');caps=ev('__P74_QA.info().caps');failure=ev('__P74_QA.fail("finish","annonce")');check('failed final write retains capsules and decision',failure['same'] and not failure['result']);choose('Confirmer le traitement');check('exactly fifty capsules once',ev('__P74_QA.info().caps')==caps+50);check('stale confirmation refused',ev('__P74_QA.stale()'));choose('Revenir.');check('public board visible only for anonymised choice',ev('__P74_QA.info().panel'))
+  ready=ev('__P74_QA.snapshot()');go('mirette','npc:p74:mirette');choose('Afficher un bilan');check('confirmation forbids private addresses','Ni noms' in page.locator('#dialogueLine').inner_text());page.screenshot(timeout=45_000,path=str(a.output/'05-reponses.png'));ev('__P74_QA.remember()');caps=ev('__P74_QA.info().caps');failure=ev('__P74_QA.fail("finish","annonce")');check('failed final write retains capsules and decision',failure['same'] and not failure['result']);choose('Confirmer le traitement');check('exactly fifty capsules once',ev('__P74_QA.info().caps')==caps+50);check('stale confirmation refused',ev('__P74_QA.stale()'));choose('Revenir.');check('public board visible only for anonymised choice',ev('__P74_QA.info().panel'))
   ev('__P74_QA.reload()');go('mirette','npc:p74:mirette');check('no repeated reward after reload',page.locator('#dialogueChoices button').filter(has_text='Afficher un bilan').count()==0);choose('Revenir.');check('all earlier ledgers untouched',ev('__P74_QA.info().old')==old)
-  ev('__P74_QA.render("stairs")');page.screenshot(path=str(a.output/'06-terrasse.png'))
+  ev('__P74_QA.render("stairs")');page.screenshot(timeout=45_000,path=str(a.output/'06-terrasse.png'))
   # Complete free on-foot alternative, using real dialogs and a single mailbag.
   ev('(s)=>__P74_QA.restore(s)',start)
   for id in ['pompes','soins']:
@@ -90,5 +90,5 @@ with sync_playwright() as pw:
   report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'browser':browser.version,'scope':__doc__}
   (a.output/'PIGEONS_BROWSER.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
  except Exception:
-  page.screenshot(path=str(a.output/'failure.png'));print('STATE',ev('window.__P74_QA?.info()'),flush=True);raise
+  page.screenshot(timeout=45_000,path=str(a.output/'failure.png'));print('STATE',ev('window.__P74_QA?.info()'),flush=True);raise
  finally:browser.close()

@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory(prefix='mistral-offline-delivery-') as delivery
      # Diagnostic failure must never mask the original navigation/save failure.
      print('SEED FAILURE',repr(failure),flush=True)
      try:
-      page.screenshot(path=str(a.output/(scenario+'-seed-failure.png')))
+      page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-seed-failure.png')))
       print('SEED DIAGNOSTIC',page.evaluate('({mode:window.__MISTRAL_DEBUG?.getMode(),rats:window.__MISTRAL_DEBUG?.v072RatsInfo(),continue:window.__MISTRAL_DEBUG?.v050ContinueInfo()})'),flush=True)
      except Exception as diagnostic:
       print('DIAGNOSTIC UNAVAILABLE',repr(diagnostic),flush=True)
@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory(prefix='mistral-offline-delivery-') as delivery
      check(scenario+': inventory and capsules unchanged',live['inventory']==expected['inv'] and live['player']['caps']==expected['caps'])
      old_keys=['v071Cigales','v070Secours','v069Parts','v068Lys','v067Devoir','v066Voisins','v065Notaires','v064Mutuelle','v063Radieuse','v062Pharmacy','v061Poste','v060Council']
      check(scenario+': earlier ledgers remain unchanged',all(live[k]==stored[k] for k in old_keys))
-     page.screenshot(path=str(a.output/(scenario+'-continue.png')))
+     page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-continue.png')))
      if scenario=='completed':
       check('completed: zero living enemies or resurrected rats',all(not e['alive'] for e in got['enemies']))
       p=seed_state['points']['djamila'];page.evaluate('(p)=>{__MISTRAL_DEBUG.pause();__MISTRAL_DEBUG.teleport(p[0],p[2]+2);}',p)
@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory(prefix='mistral-offline-delivery-') as delivery
      # Diagnostic failure must never mask the original navigation/save failure.
      print('RESUME FAILURE',repr(failure),flush=True)
      try:
-      page.screenshot(path=str(a.output/(scenario+'-resume-failure.png')))
+      page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-resume-failure.png')))
       print('RESUME DIAGNOSTIC',page.evaluate('({mode:window.__MISTRAL_DEBUG?.getMode(),rats:window.__MISTRAL_DEBUG?.v072RatsInfo(),continue:window.__MISTRAL_DEBUG?.v050ContinueInfo()})'),flush=True)
      except Exception as diagnostic:
       print('DIAGNOSTIC UNAVAILABLE',repr(diagnostic),flush=True)

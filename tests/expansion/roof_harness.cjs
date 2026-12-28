@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
+const MEASURED=fs=>fs.readFileSync(require('node:path').resolve(__dirname,'../../src/v046/00a_measured_roofs.js'),'utf8');
 const root=path.resolve(__dirname,'../..');
 function script(){
  const core=fs.readFileSync(path.join(root,'src/core-v017.js'),'utf8'),patch=fs.readFileSync(path.join(root,'src/patches/01_geometry.js'),'utf8'),geo=fs.readFileSync(path.join(root,'src/v046/01_world.js'),'utf8');
@@ -14,7 +15,7 @@ function script(){
  `;
  out+=core.slice(core.indexOf('function v3('),core.indexOf('function m4('));
  out+=core.slice(core.indexOf('function flatMesh('),core.indexOf('function cubeData('));
- for(const name of ['v017SignedArea','v017PolyBounds','v017AddPrism','v017PointInPoly','v017PointSegDist','v017ColliderHit','collidesAt','rayAABB','firstObstacle','lineOfSight']){
+ for(const name of ['v017SignedArea','v017PolyBounds','v017AddPrism','v017PointInPoly','v017PointSegDist','v017ColliderHit','waterBasin','collidesAt','rayAABB','firstObstacle','lineOfSight']){
   const lines=core.split('\n').filter(line=>line.startsWith('function '+name+'('));
   out+='\n'+(name==='collidesAt'?lines.at(-1):lines[0]);
  }
@@ -22,6 +23,7 @@ function script(){
  out+=patch.slice(0,patch.indexOf('const v018OriginalGLRender'));
  out+=patch.slice(patch.indexOf('v017AddPolyCollider=function'),patch.indexOf('SoftwareRenderer.prototype.render=function'));
  out+=fs.readFileSync(path.join(root,'src/v046/00_integrity.js'),'utf8');
+  out+=MEASURED(fs);
  out+='\nconst V046={terrain:{read:()=>({height:0})}};';
  out+=geo.slice(geo.indexOf('function v046SourceBuilding('),geo.indexOf('function v046Import('));
  out+=core.slice(core.indexOf('function tryPlayerMove('),core.indexOf('function tryEnemyMove('));

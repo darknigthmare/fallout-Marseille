@@ -98,7 +98,7 @@ const MistralFirstPerson=(()=>{
 if(typeof module!=='undefined'&&module.exports)module.exports=MistralFirstPerson;
 if(typeof document!=='undefined')(()=>{
  const runtime={canvas:null,ctx:null,scene:null,owner:null,weapon:null,aimSources:new Set(),aim:0,speed:0,sway:0,lastYaw:null,lastTime:null,reloadTotal:0,lastReload:0,stats:null,pose:null,meshKey:null,mesh:null,proximity:0,visible:false,reason:'initialisation'};
- function eligible(){return!!(world&&gameStarted&&mode==='PLAYING'&&!zoneTransitioning&&state.player.hp>0&&state.player.cameraMode!=='third'&&world.vehicleMode!=='boat'&&!(world.id==='vault_prologue'&&state.v035?.prologue?.stage<7));}
+ function eligible(){return!!(world&&gameStarted&&mode==='PLAYING'&&!zoneTransitioning&&state.player.hp>0&&state.player.cameraMode!=='third'&&world.vehicleMode!=='boat'&&!(world.id==='vault_prologue'&&state.v035?.prologue?.stage<7)&&!state.v104Memory);}
  function aiming(){return eligible()&&!currentWeapon().melee&&reloadTimer<=0&&runtime.proximity<.5;}
  function setAim(value,source='interface'){if(value&&aiming())runtime.aimSources.add(source);else runtime.aimSources.delete(source);return runtime.aimSources.size>0;}
  function clear(){runtime.aimSources.clear();runtime.aim=0;runtime.speed=0;runtime.sway=0;runtime.lastYaw=null;runtime.lastTime=null;runtime.reloadTotal=0;runtime.lastReload=0;runtime.mesh=null;runtime.meshKey=null;runtime.proximity=0;}

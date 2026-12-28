@@ -1,5 +1,7 @@
 # Marseille : couverture communale et architecture jouable — 2 novembre 2026
 
+> 27 décembre 2026 : la région hors Marseille est livrée avec les mêmes contrôles, et se visite avant ou après les bombes. Voir [région et deux époques](REGION_ET_DEUX_EPOQUES.md).
+
 Le territoire supplémentaire couvre la commune officielle **13055, Marseille, îles comprises**. Les bâtiments, routes, relief et littoral proviennent de données IGN réellement téléchargées. Les façades et intérieurs ajoutent une interprétation jouable stable, à l’échelle métrique, dans les emprises disponibles. Les détails inventés sont distingués des annotations documentées.
 
 La poursuite du 2 novembre ajoute quatre surfaces supérieures supplémentaires dans les contextes Bourse/Opéra, des menuiseries inventées en relief et le programme domestique layout 6. Les anciens lots de relief, services, dépôts et plans restent présents. Le [bilan du 2 novembre](../verification/expansion/city_continuation_20261102/CITY_INTEGRATION.json) rattache **3 318 contrôles descriptifs réussis, 13 méthodes et 100 événements de capture native**, sans échec, au HTML `4581c0c29ce5c74da3aba7430227fba844aed1eb40f1b1fc4d7965c7a6600d78`. Les modèles avec fixtures, comparaisons de sources, parcours assistés et entrées émulées gardent leurs périmètres ; leur somme ne représente pas autant de parties humaines. Les six contrôles supplémentaires de livraison du service worker restent hors de ces totaux. L’[état de production](STATUT_PRODUCTION.md) suit les résultats confirmés.

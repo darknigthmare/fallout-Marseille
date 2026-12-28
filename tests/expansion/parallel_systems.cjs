@@ -23,7 +23,7 @@ function escapeHtml(s){return String(s??'').replace(/[<>&"']/g,'?');}
 v023Skill=function(){return 40;};
 `;
 const missingHelpers=[['v026SafeKey',loot],['v026CleanItems',loot],['v026Key',containers],['v026NewContainer',containers],['detailHash',core],['detailRng',core],['persistAmmoCache',core]].map(([n,s])=>definition(s,n)).join('\n');
-const graphics=core.slice(core.indexOf('function addPart('),core.indexOf('function addFloorZone('))+['v017PointInPoly','v017PointSegDist','v017ColliderHit','addInteract'].map(n=>definition(core,n)).join('\n')+'\n'+core.split('\n').filter(s=>s.startsWith('function collidesAt(')).at(-1);
+const graphics=core.slice(core.indexOf('function addPart('),core.indexOf('function addFloorZone('))+['v017PointInPoly','v017PointSegDist','v017ColliderHit','waterBasin','addInteract'].map(n=>definition(core,n)).join('\n')+'\n'+core.split('\n').filter(s=>s.startsWith('function collidesAt(')).at(-1);
 const derived=core.slice(core.indexOf('function computeDerived()'),core.indexOf('\nfunction saveGame(',core.indexOf('function computeDerived()')));
 const experience=definition(core,'xpNeeded')+'\n'+core.slice(core.indexOf('function gainXP('),core.indexOf('\nfunction buyPerk(',core.indexOf('function gainXP(')));
 const powerUI=read('src/v030/04_interface.js'),powerDispatch=powerUI.slice(powerUI.indexOf('const v030Dispatch='),powerUI.indexOf('const v030Close='));

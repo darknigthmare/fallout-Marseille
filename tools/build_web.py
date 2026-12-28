@@ -19,13 +19,14 @@ import subprocess
 from prepare_local_pack_v050 import prepare_if_bundled as prepare_base
 from validate_real_map_v046 import audit as audit_base
 from world_source_bundle import prepare_if_bundled as prepare_world, audit_details as audit_world
+from region_atlas import install as prepare_region
 from city_sources import prepare_if_bundled as prepare_city, audit_details as audit_city
 from precise_terrain_sources import prepare_if_bundled as prepare_precise, audit_details as audit_precise
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / '.vercel-static'
 REPORT_NAMES = ('local-data', 'world-sources', 'city-sources', 'precise-terrain')
-EXCLUDED_DATA_DIRECTORIES = {'archives', 'enrichment_archives', 'city_archives', 'precision_archives', '.chunks_v041'}
+EXCLUDED_DATA_DIRECTORIES = {'archives', 'enrichment_archives', 'city_archives', 'region_archives', 'precision_archives', '.chunks_v041'}
 
 
 def digest(raw):
@@ -74,6 +75,8 @@ def main():
         raise ValueError('Bundled base geography is incomplete')
     prepare_world(ROOT)
     prepare_city(ROOT)
+    if prepare_region().get('audit', {}).get('valid') is not True:
+        raise ValueError('Bundled geography family absent or invalid: region')
     prepare_precise(ROOT)
     pack = ROOT / 'data/map_pack'
     reports = {

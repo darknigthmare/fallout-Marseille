@@ -1,5 +1,7 @@
 # Territoire et exploration : état de l’implémentation
 
+> 27 décembre 2026 : la région hors Marseille est livrée avec les mêmes contrôles, et se visite avant ou après les bombes. Voir [région et deux époques](REGION_ET_DEUX_EPOQUES.md).
+
 **Bilan historique de la livraison `bb122d0`.** L’extension communale suivante, ses façades et ses intérieurs sont décrits dans [Marseille entière](MARSEILLE_ENTIERE.md), avec un [bilan de validation distinct](../verification/expansion/city/CITY_INTEGRATION.json). Les chiffres et tests ci-dessous concernent l’acquisition précédente d’Aubagne.
 
 Les changements prolongent le jeu existant et ses sauvegardes. Le pack géographique livré reste la base, enrichie par des **sources IGN réellement acquises autour d’Aubagne** : 1 404 objets bâtiment, 472 tronçons de route et deux grilles de relief détaillées. Cette acquisition locale ne certifie pas une reproduction exhaustive de Marseille « 1:1 », ni l’achèvement de tout le contenu d’un jeu Fallout.

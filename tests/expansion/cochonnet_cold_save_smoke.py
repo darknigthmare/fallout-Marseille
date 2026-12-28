@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='cochonnet-delivery-') as delivery:
      expected=page.evaluate('(s)=>__B73_COLD.prepare(s)',scenario);envelope=json.loads(expected['raw']);stored=envelope.get('snapshot',envelope)
      check(scenario+': native disk storage contains full ledger',page.evaluate('localStorage instanceof Storage') and stored['v073Boules']==expected['ledger'])
     except Exception:
-     page.screenshot(path=str(a.output/(scenario+'-seed-failure.png')));raise
+     page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-seed-failure.png')));raise
     finally:context.close()
     entry.write_bytes(production);context=pw.chromium.launch_persistent_context(profile,**opts)
     try:
@@ -69,9 +69,9 @@ with tempfile.TemporaryDirectory(prefix='cochonnet-delivery-') as delivery:
      check(scenario+': old victory counters unchanged',live['v046']['lore']['petanque']==expected['legacy'])
      check(scenario+': inventory capsules ammunition unchanged',live['inventory']==stored['inventory'] and all(live['player'][k]==stored['player'][k] for k in ['caps','ammoClip','ammoReserve','xp']))
      check(scenario+': earlier campaign ledgers unchanged',all(live[k]==stored[k] for k in ['v072Rats','v071Cigales','v070Secours','v069Parts','v068Lys','v067Devoir','v066Voisins','v065Notaires','v064Mutuelle','v063Radieuse','v062Pharmacy','v061Poste','v060Council']))
-     page.screenshot(path=str(a.output/(scenario+'-continue.png')))
+     page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-continue.png')))
     except Exception:
-     page.screenshot(path=str(a.output/(scenario+'-resume-failure.png')));print('RESUME',page.evaluate('__MISTRAL_DEBUG.v073BoulesInfo()'),flush=True);raise
+     page.screenshot(timeout=45_000,path=str(a.output/(scenario+'-resume-failure.png')));print('RESUME',page.evaluate('__MISTRAL_DEBUG.v073BoulesInfo()'),flush=True);raise
     finally:context.close()
 check('no JavaScript errors during cold resumes',not errors)
 report={'html_sha256':sha,'passed':len(checks),'checks':checks,'errors':errors,'scope':__doc__}

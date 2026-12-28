@@ -12,6 +12,7 @@ Base examinée : `da8e4f99b5d08480101910088c64a4012bbca301`, après la première
 |---|---|---|
 | A‑03 / M.A.D.A.M.E. | Registre civique, preuves, réseaux, projections | Pas une preuve de campagne humaine complète |
 | Conseil régional | Motions, délégations, ratification, épilogues | Pas de transformation physique automatique de toutes les villes |
+| Guerre des infrastructures (acte III) | Sept réseaux, quatorze prétendants, trois interventions chacun, partage, bilan et poids sur les votes du conseil | Pas de reprise par un rival |
 | Continuité / services | Dossiers, coûts, choix, retours et bulletins | Les factions n’ont pas toutes leur territoire ou campagne complète |
 | Poste Restante | Sept lettres, copies, mobilier et contre-dons | Pas de facteurs, véhicules autonomes ou Camille recrutée |
 | Pharmacies | Garde, lot réservé, stocks et soins finis | Pas d’hôpital complet ni de guérison illimitée |
@@ -84,7 +85,7 @@ Base : `38a0bd2aff02303dc6c80357915eaf45225eeef2` (Le faux midi fusionné après
 
 **Ce qui reste ouvert dans le bestiaire :** Rat-couronné, Roi des Égouts, nouveaux comportements urbains hors des scènes dédiées, pigeons et gabians avec interactions de récupération, nymphes et Midi-Zéro, habitats reliés et inventaire complet des armes/espèces. Trois individus nommés ne sont pas trois modèles ou espèces supplémentaires.
 
-**Ce qui reste ouvert chez les Aiguilleurs :** fonctionnement des trains, trafic, dépôts supplémentaires et campagne de souveraineté ferroviaire. Les circuits de cette annexe ne remettent aucun train en service. Les campagnes politiques, opérations maritimes, recrutements et vérification réelle des accès IGN demeurent des chantiers distincts.
+**Ce qui reste ouvert chez les Aiguilleurs :** trafic de fret, dépôts supplémentaires et campagne de souveraineté ferroviaire. Les circuits de cette annexe ne remettent aucun train en service ; une ligne de secours distincte roule entre Aubagne et le Quai Zéro ([La Ceinture](BIBLE_EN_JEU.md)). Les campagnes politiques, opérations maritimes, recrutements et vérification réelle des accès IGN demeurent des chantiers distincts.
 
 
 ## Mise à jour COCHONNET — 10 novembre 2026
@@ -160,4 +161,4 @@ L’inventaire détaille 49 concepts d’armes et 98 désignations de bestiaire 
 
 Les [modules 26 à 30](BIBLE_EN_JEU.md) ferment plusieurs lignes ouvertes ci-dessus : armes et espèces nommées sans entrée, compagnons non recrutables, Général Biset, Roi des Égouts, Midi-Zéro et nymphes, factions de la priorité 3 sans aucune scène, badges d’holobandes.
 
-**Reste ouvert :** sièges et campagnes complètes des factions, opérations maritimes et trains, écologie régionale, animations de métiers et de repas, doublage, conduite d’autres véhicules, accès réels sur les données IGN et test humain de l’équilibrage.
+**Reste ouvert :** campagnes complètes des factions, écologie régionale, animations de métiers et de repas, doublage, conduite d’autres véhicules, accès réels sur les données IGN et test humain de l’équilibrage.

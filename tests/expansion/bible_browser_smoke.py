@@ -26,7 +26,7 @@ with sync_playwright() as pw:
  zone=lambda z:d('v018LoadInstance',z)
  def tick(n,dt=.05):p.evaluate('([n,dt])=>{for(let i=0;i<n;i++)__MISTRAL_DEBUG.v020Tick(dt,true)}',[n,dt])
  def shot(name,pos,yaw=0,pitch=-.08):
-  d('v018CaptureAt',pos,yaw,pitch);p.wait_for_timeout(300);p.screenshot(path=str(out/(name+'.png')),timeout=30000);captures.append(name+'.png')
+  d('v018CaptureAt',pos,yaw,pitch);p.wait_for_timeout(300);p.screenshot(timeout=45_000,path=str(out/(name+'.png')));captures.append(name+'.png')
  qa=lambda:[x for x in d('b27Info')['actors'] if '-qa-' in x['id']]
  d('startStory');p.wait_for_function('__MISTRAL_DEBUG.getState().v035.prologue.titleSeen && document.getElementById("v35pTitle").classList.contains("hidden")')
  d('v047Control',{'auto':False});d('setRenderPaused',True)
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
  keys=['b26','b27','b28','b29','b30'];before={k:S(k) for k in keys};check('sauvegarde acceptée',d('b30SaveReload'));after={k:S(k) for k in keys};check('les cinq registres survivent à la relecture',before==after,[k for k in keys if before[k]!=after[k]])
  for sub in ['bestiaire','viepublique','materiel']:
   t=d('b30Panel',sub);check('panneau '+sub+' : rempli',len(t)>400)
- p.wait_for_timeout(200);p.screenshot(path=str(out/'pip-materiel.png'),timeout=30000);captures.append('pip-materiel.png')
+ p.wait_for_timeout(200);p.screenshot(timeout=45_000,path=str(out/'pip-materiel.png'));captures.append('pip-materiel.png')
  check('aucune erreur JavaScript',not errors,errors[:2]);version=b.version;b.close()
 (out/'bible-smoke.json').write_text(json.dumps({'passed':len(checks),'checks':checks,'errors':errors,'captures':captures,'html_sha256':sha,'browser':'Chromium '+version,'complete':True,'scope':'Modules 26–30 : navigateur réel, positions scriptées, stockage isolé, rendu logiciel ; pas un test humain.'},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'passed':len(checks),'errors':errors,'captures':captures}))

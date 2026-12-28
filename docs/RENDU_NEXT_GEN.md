@@ -33,6 +33,8 @@ Aucune image n'est importée.
 | Herbe et feuilles | Lumière transmise à contre-jour | Toutes |
 | Brume | Volume parcouru sur 16 pas : nappe basse, volutes, soleil et six lumières locales ; aussi en intérieur | Haute |
 | Reflet plan | Scène redessinée dans le miroir de l'eau à 60 % ; tracé dans l'image pour les plans d'eau à une autre hauteur | Haute |
+| Rayons du soleil | Ciel clair suivi sur 16 prises vers le disque, masqué par toits, arbres et nuages ; la brume reçoit aussi l'ombre des nuages | Haute |
+| Embruns | Paquets de gouttes et de brume levés par le vent au-delà de 5 m/s, le long du contour de mer IGN ou OSM et des bassins d'instance, à moins de 36 m | Moyenne et haute |
 | Caustiques | Sur les fonds immergés, et renvoyées sur les quais et coques des bassins d'instance | Toutes |
 | Image | ACES (ajustement RRT + ODT), dehors comme dedans ; halo des surfaces lumineuses | Toutes |
 
@@ -42,6 +44,10 @@ Aucune image n'est importée.
 - **Immeubles de décor** : le shader dessine des fenêtres sur les blocs nus des instances. Jamais sur le bâti relevé.
 - **Bassins des instances** : la mer des calanques et du Vieux-Port d'instance utilise la même eau que le territoire.
   Leur profondeur visuelle est supposée.
+- **Embruns** (`25d_spray.js`) : purement visuels, aucun effet sur le jeu. Pas d'embruns d'étrave ni de crête au large ;
+  leur débit est réglé à l'œil, pas mesuré.
+- **Déjà présents avant cette passe** : albédo des modèles et des matières, instanciation sur la carte graphique, ombres
+  projetées, diffusion atmosphérique, diffusion sous la peau, tone mapping filmique (ACES).
 - La diffusion sous la peau et les caustiques sont des approximations, pas un calcul de trajets lumineux.
 
 ## Mer et eau
